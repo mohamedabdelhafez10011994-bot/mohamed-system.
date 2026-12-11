@@ -19,7 +19,8 @@
   async function clearAll(){const db=await DB();return new Promise((res,rej)=>{const t=db.transaction(['docs','queue','blobs'],'readwrite');['docs','queue','blobs'].forEach(n=>t.objectStore(n).clear());t.oncomplete=res;t.onerror=()=>rej(t.error);});}
 
   /* ---------- state ---------- */
-  let sb=null,uid=null,email='',docs={},queue={},lastW={},status='ok',offlineMode=false;
+  let sb=null,uid=null,email='',docs={},queue={},lastW={},status='ok',offlineMode=false,lastErr='',chSt='-';
+  const noteErr=e=>{lastErr=String((e&&e.message)||e||'');try{window.dispatchEvent(new Event('whcloud'));}catch(_){}};
   const subs=new Set();
   let resolveReady;const readyP=new Promise(r=>{resolveReady=r;});
   const ready=()=>readyP;
@@ -183,9 +184,9 @@
         }
         if(queue[k]===q){delete queue[k];await idb('queue','readwrite',s=>s.delete(k));}
       }
-      setSt('ok');
+      setSt('ok');lastErr='';
     }catch(e){
-      failed=true;setSt(navigator.onLine===false?'offline':'error');
+      failed=true;noteErr(e);setSt(navigator.onLine===false?'offline':'error');
       clearTimeout(retryT);retryT=setTimeout(flush,15000);
     }finally{flushing=false;}
     if(!failed&&(again||pending()))setTimeout(flush,50);
@@ -225,8 +226,8 @@
             docs[id]=p.new.data;persist([{s:'docs',k:id,v:p.new.data}]).then(()=>{fire();bcast();});
           }
         }catch(e){}
-      }).subscribe();
-    }catch(e){}
+      }).subscribe((s,e)=>{chSt=s+(e&&e.message?': '+e.message:'');try{window.dispatchEvent(new Event('whcloud'));}catch(_){}});
+    }catch(e){noteErr(e);}
   }
 
   /* ---------- enter after login ---------- */
@@ -237,7 +238,7 @@
     const first=prev!==uid;
     await loadLocal();
     hideLogin();
-    const pullP=pull(first).then(()=>{if(first){LS.set('wh_uid',uid);LS.set('wh_email',email);}setSt('ok');}).catch(()=>{setSt(navigator.onLine===false?'offline':'error');});
+    const pullP=pull(first).then(()=>{if(first){LS.set('wh_uid',uid);LS.set('wh_email',email);}setSt('ok');}).catch(e=>{noteErr(e);setSt(navigator.onLine===false?'offline':'error');});
     if(!first){LS.set('wh_uid',uid);LS.set('wh_email',email);}
     await Promise.race([pullP,sleep(5000)]);
     resolveReady();
@@ -286,7 +287,11 @@
     get email(){return email||LS.get('wh_email')||'';},
     get status(){return status;},
     get pending(){return pending();},
-    syncNow:async()=>{if(!sb||!uid)return;try{setSt('syncing');await pull(false);await flush();await pullBlobs();if(!pending())setSt('ok');}catch(e){setSt(navigator.onLine===false?'offline':'error');}},
+    get error(){return lastErr;},
+    syncNow:async()=>{if(!sb||!uid)return;try{setSt('syncing');await pull(false);await flush();await pullBlobs();if(!pending())setSt('ok');}catch(e){noteErr(e);setSt(navigator.onLine===false?'offline':'error');}},
+    diag:async()=>{const o={account:(uid||'').slice(0,8),email:email,local:Object.keys(docs).length,waiting:pending(),live:chSt,status:status,error:lastErr||'-',cloud:'?'};
+      try{const r=await sb.from('docs').select('id',{count:'exact',head:true});o.cloud=r.error?('ERR '+r.error.message):(typeof r.count==='number'?r.count:(r.data?r.data.length:'?'));}catch(e){o.cloud='ERR '+((e&&e.message)||e);}
+      return o;},
     changePassword:async pw=>{if(!sb)throw new Error('offline');const r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error;},
     logout:async force=>{
       if(!sb)return {};
@@ -314,8 +319,8 @@
     }
     if(ses){try{await enter(ses);}catch(e){showLogin();}}else showLogin();
     window.addEventListener('online',()=>{if(uid)flush();});
-    setInterval(()=>{if(!document.hidden&&uid&&sb&&!offlineMode&&navigator.onLine!==false){pull(false).then(()=>flush()).catch(()=>{});}},60000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&sb&&!offlineMode){pull(false).then(()=>flush()).catch(()=>{});}});
+    setInterval(()=>{if(!document.hidden&&uid&&sb&&!offlineMode&&navigator.onLine!==false){pull(false).then(()=>flush()).catch(noteErr);}},20000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&sb&&!offlineMode){pull(false).then(()=>flush()).catch(noteErr);}});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 

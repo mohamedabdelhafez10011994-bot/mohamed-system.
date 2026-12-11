@@ -1725,8 +1725,8 @@ function renderShBox(){
 (function(){const bk=$('#bkBox');if(bk&&!$('#shBox'))bk.before(h('div',{id:'shBox',style:'margin-top:16px'}));const ra=renderAll;renderAll=function(){ra();try{renderShBox();}catch(e){}};renderShBox();})();
 (function(){
   if(!window.WH_CLOUD||!WH_CLOUD.enabled)return;
-  const X={en:{t:'Account',as:'Signed in as',ok:'Synced ✓',syncing:'Syncing…',offline:'Offline. Changes will upload when you are online.',error:'Sync problem. Will retry automatically.',pend:'changes waiting to upload',now:'Sync now',npw:'New password (8+ characters)',chg:'Change password',done:'Password changed ✓',short:'Password must be at least 8 characters.',fail:'Could not change the password.',out:'Log out',sure:'Tap again to log out',lost:'changes are not uploaded yet. Tap again to log out anyway and lose them.'},
-         ar:{t:'الحساب',as:'مسجل دخول بـ',ok:'متزامن ✓',syncing:'بيتزامن…',offline:'مفيش نت. التغييرات هتترفع لما النت يرجع.',error:'في مشكلة في المزامنة. هيحاول تاني لوحده.',pend:'تغييرات مستنية الرفع',now:'زامن دلوقتي',npw:'كلمة سر جديدة (8 حروف أو أكتر)',chg:'غير كلمة السر',done:'اتغيرت كلمة السر ✓',short:'كلمة السر لازم تكون 8 حروف على الأقل.',fail:'مقدرتش أغير كلمة السر.',out:'تسجيل خروج',sure:'اضغط تاني للخروج',lost:'تغييرات لسه ما اترفعتش. اضغط تاني للخروج وتضيع.'}};
+  const X={en:{t:'Account',as:'Signed in as',ok:'Synced ✓',syncing:'Syncing…',offline:'Offline. Changes will upload when you are online.',error:'Sync problem. Will retry automatically.',pend:'changes waiting to upload',now:'Sync now',npw:'New password (8+ characters)',chg:'Change password',done:'Password changed ✓',short:'Password must be at least 8 characters.',fail:'Could not change the password.',out:'Log out',sure:'Tap again to log out',lost:'changes are not uploaded yet. Tap again to log out anyway and lose them.',det:'Sync details'},
+         ar:{t:'الحساب',as:'مسجل دخول بـ',ok:'متزامن ✓',syncing:'بيتزامن…',offline:'مفيش نت. التغييرات هتترفع لما النت يرجع.',error:'في مشكلة في المزامنة. هيحاول تاني لوحده.',pend:'تغييرات مستنية الرفع',now:'زامن دلوقتي',npw:'كلمة سر جديدة (8 حروف أو أكتر)',chg:'غير كلمة السر',done:'اتغيرت كلمة السر ✓',short:'كلمة السر لازم تكون 8 حروف على الأقل.',fail:'مقدرتش أغير كلمة السر.',out:'تسجيل خروج',sure:'اضغط تاني للخروج',lost:'تغييرات لسه ما اترفعتش. اضغط تاني للخروج وتضيع.',det:'تفاصيل المزامنة'}};
   let ui=null,armed=false,armT=null;
   const m=()=>X[lang==='en'?'en':'ar'];
   function build(){
@@ -1736,9 +1736,11 @@ function renderShBox(){
     const msg=h('div',{class:'sub',style:'margin-top:6px'});
     const chg=h('button',{onclick:async()=>{const m0=m();if(pw.value.length<8){msg.textContent='⚠ '+m0.short;return;}try{await WH_CLOUD.changePassword(pw.value);pw.value='';msg.textContent=m0.done;}catch(e){msg.textContent='⚠ '+m0.fail;}}});
     const out=h('button',{onclick:async()=>{const m0=m();if(!armed){const r=await WH_CLOUD.logout(false);if(r&&r.pending){armed=true;out.textContent=r.pending+' '+m0.lost;clearTimeout(armT);armT=setTimeout(()=>{armed=false;upd();},8000);}return;}await WH_CLOUD.logout(true);}});
+    const dt=h('pre',{style:'margin-top:8px;white-space:pre-wrap;word-break:break-all;font-size:12px;direction:ltr;text-align:left'});
+    const det=h('button',{onclick:async()=>{dt.textContent='…';try{const o=await WH_CLOUD.diag();dt.textContent=Object.keys(o).map(k=>k+': '+o[k]).join('\n');}catch(e){dt.textContent=String(e&&e.message||e);}}});
     const title=h('h2');
-    const box=$('#acBox');box.replaceChildren(title,who,st,h('div',{class:'row',style:'margin-top:8px'},now),pw,h('div',{class:'row',style:'margin-top:8px'},chg),msg,h('div',{class:'row',style:'margin-top:14px'},out));
-    ui={title,who,st,now,pw,chg,out,msg};
+    const box=$('#acBox');box.replaceChildren(title,who,st,h('div',{class:'row',style:'margin-top:8px'},now,det),dt,pw,h('div',{class:'row',style:'margin-top:8px'},chg),msg,h('div',{class:'row',style:'margin-top:14px'},out));
+    ui={title,who,st,now,pw,chg,out,msg,det};
   }
   function upd(){
     const bk=$('#bkBox');if(!bk)return;
@@ -1747,11 +1749,11 @@ function renderShBox(){
     const c=m(),s=WH_CLOUD.status,n=WH_CLOUD.pending;
     ui.title.textContent=c.t;ui.who.textContent=c.as+' '+WH_CLOUD.email;
     ui.st.textContent=(c[s]||c.ok)+(n?' • '+n+' '+c.pend:'');
-    ui.now.textContent=c.now;ui.pw.placeholder=c.npw;ui.chg.textContent=c.chg;
+    ui.now.textContent=c.now;ui.det.textContent=c.det;ui.pw.placeholder=c.npw;ui.chg.textContent=c.chg;
     if(!armed)ui.out.textContent=c.out;
   }
   function deco(){const el=$('#status');if(!el||stKey!=='sync')return;const c=m(),st=WH_CLOUD.status,n=WH_CLOUD.pending,bad=st==='error'||st==='offline';const d=new Date(syncAt);
-    el.textContent=bad?'⚠ '+c[st]+(n?' • '+n+' '+c.pend:''):(n?c.syncing+' ('+n+' '+c.pend+')':t('sync')+(syncAt?' • '+pad(d.getHours())+':'+pad(d.getMinutes()):''))+' • '+WH_CLOUD.email;
+    el.textContent=bad?'⚠ '+c[st]+(n?' • '+n+' '+c.pend:'')+(WH_CLOUD.error?' ['+WH_CLOUD.error.slice(0,110)+']':''):(n?c.syncing+' ('+n+' '+c.pend+')':t('sync')+(syncAt?' • '+pad(d.getHours())+':'+pad(d.getMinutes()):''))+' • '+WH_CLOUD.email;
     el.className='sub '+(bad?'bad':'ok');}
   const ss0=setStatus;setStatus=function(k,cl){ss0(k,cl);try{deco();}catch(e){}};
   window.addEventListener('whcloud',()=>{try{upd();deco();}catch(e){}});
