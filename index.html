@@ -1750,7 +1750,11 @@ function renderShBox(){
     ui.now.textContent=c.now;ui.pw.placeholder=c.npw;ui.chg.textContent=c.chg;
     if(!armed)ui.out.textContent=c.out;
   }
-  window.addEventListener('whcloud',()=>{try{upd();}catch(e){}});
+  function deco(){const el=$('#status');if(!el||stKey!=='sync')return;const c=m(),st=WH_CLOUD.status,n=WH_CLOUD.pending,bad=st==='error'||st==='offline';const d=new Date(syncAt);
+    el.textContent=bad?'⚠ '+c[st]+(n?' • '+n+' '+c.pend:''):(n?c.syncing+' ('+n+' '+c.pend+')':t('sync')+(syncAt?' • '+pad(d.getHours())+':'+pad(d.getMinutes()):''))+' • '+WH_CLOUD.email;
+    el.className='sub '+(bad?'bad':'ok');}
+  const ss0=setStatus;setStatus=function(k,cl){ss0(k,cl);try{deco();}catch(e){}};
+  window.addEventListener('whcloud',()=>{try{upd();deco();}catch(e){}});
   const ra=renderAll;renderAll=function(){ra();try{upd();}catch(e){}};
   try{upd();}catch(e){}
 })();
