@@ -1,7 +1,7 @@
-const V='wh-v1',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='wh-v2',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','config.js','supabase.js','cloud.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
-function blobFromDb(id){return new Promise(res=>{const r=indexedDB.open('whapp',1);r.onerror=()=>res(null);r.onsuccess=()=>{try{const q=r.result.transaction('blobs','readonly').objectStore('blobs').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(e){res(null);}};});}
+function blobFromDb(id){return new Promise(res=>{const r=indexedDB.open('whapp');r.onerror=()=>res(null);r.onsuccess=()=>{try{const q=r.result.transaction('blobs','readonly').objectStore('blobs').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(e){res(null);}};});}
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(u.origin!==location.origin)return;

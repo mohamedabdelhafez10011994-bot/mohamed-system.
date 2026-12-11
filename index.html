@@ -155,43 +155,7 @@ textarea{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(
   </div>
   </div></div>
 </main>
-<script>/* Standalone runtime: local-first replacement for the claude.ai artifact APIs */
-(function(){
-  if(window.claude)return;
-  window.WH_STANDALONE=true;
-  const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('whapp',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs');r.result.createObjectStore('blobs');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
-  let dbp=null;const DB=()=>dbp||(dbp=open());
-  const tx=async(st,mode,fn)=>{const db=await DB();return new Promise((res,rej)=>{const t=db.transaction(st,mode),s=t.objectStore(st);let out;try{out=fn(s);}catch(e){rej(e);return;}t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);});};
-  const docs={};let loaded=null;const subs=new Set();
-  const bc=('BroadcastChannel' in window)?new BroadcastChannel('whapp'):null;
-  const load=()=>loaded||(loaded=(async()=>{const db=await DB();await new Promise((res,rej)=>{const t=db.transaction('docs','readonly'),s=t.objectStore('docs'),q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){docs[c.key]=c.value;c.continue();}};t.oncomplete=res;t.onerror=()=>rej(t.error);});})());
-  const snap=()=>({docs:Object.keys(docs).map(id=>({id:id,data:()=>JSON.parse(JSON.stringify(docs[id]))}))});
-  const fire=()=>{const s=snap();subs.forEach(cb=>{try{cb(s);}catch(e){}});};
-  if(bc)bc.onmessage=async e=>{if(e.data==='chg'){loaded=null;Object.keys(docs).forEach(k=>delete docs[k]);await load();fire();}};
-  const col=()=>({
-    doc:id=>({
-      set:async d=>{await load();docs[id]=JSON.parse(JSON.stringify(d));await tx('docs','readwrite',s=>s.put(docs[id],id));setTimeout(fire,0);if(bc)bc.postMessage('chg');},
-      delete:async()=>{await load();delete docs[id];await tx('docs','readwrite',s=>s.delete(id));setTimeout(fire,0);if(bc)bc.postMessage('chg');},
-      get:async()=>{await load();return {exists:id in docs,data:()=>docs[id]};}
-    }),
-    onSnapshot:(cb)=>{subs.add(cb);load().then(()=>cb(snap()));return ()=>subs.delete(cb);}
-  });
-  const assets={
-    upload:async blob=>{const id=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');await tx('blobs','readwrite',s=>s.put({blob:blob,type:blob.type||'application/octet-stream'},id));return {id:id,url:'/_blob/'+id,sizeBytes:blob.size,contentType:blob.type};},
-    delete:async id=>{await tx('blobs','readwrite',s=>s.delete(id));},
-    list:async()=>({assets:[],usage:{}})
-  };
-  const downloads={save:async o=>{const d=o.data;const blob=d instanceof Blob?d:new Blob([d],{type:'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=o.filename||'file';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}};
-  window.claude={use:async name=>{
-    if(name==='user')return {id:async()=>'local'};
-    if(name==='db')return {collection:()=>col()};
-    if(name==='assets')return assets;
-    if(name==='downloads')return downloads;
-    return null;
-  }};
-  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
-})();
-</script>
+<script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script>
 <script>
 const T={
 ar:{title:'محمد عبد الحفيظ',sub:'سجل ساعات العمل والإضافي',load:'جاري التحميل…',sync:'متزامن — نفس البيانات على كل أجهزتك (بنفس الحساب)',loc:'وضع محلي: البيانات على الجهاز ده بس (سجّل دخول للمزامنة)',syncerr:'مشكلة في المزامنة',saveerr:'تعذّر الحفظ، حاول تاني',nodl:'التنزيل مش متاح هنا',
@@ -241,6 +205,7 @@ Object.assign(T.ar,{nMon:'حركة الفلوس',nAcc:'الحسابات',nDbt:'�
 Object.assign(T.en,{nMon:'Cash flow',nAcc:'Accounts',nDbt:'Debts & loans',nGl:'Savings goals',mnT:'Monthly cash flow',mnIn:'Income',mnOut:'Expense',mnTr:'Transfer',mnSal:'Expected work salary',mnTotIn:'Total in',mnTotOut:'Total out',mnNet:'Net',mnSalN:'If you log your actual salary as income (category salary), it replaces the expected one.',mnAdd:'Add entry',mnNote:'Note',mnNoAcc:'— no account —',mnFrom:'From account',mnTo:'To account',mnTrErr:'Pick two different accounts',mnCats:'Expenses by category (and last month)',mnPrev:'prev',mnNoOut:'No expenses this month',mnList:'All entries',mnSearch:'Search (name, type, amount, date)',mnPlan:'planned',mnPayFrom:'Pay from account',mc_food:'Food',mc_transport:'Transport',mc_shopping:'Shopping',mc_bills:'Bills',mc_health:'Health',mc_fun:'Fun',mc_other:'Other',mc_salary:'Salary',mc_bonus:'Bonus',mc_gift:'Gift',mc_loan:'Loan',mc_tr:'Transfer',acT:'Accounts & wallets',acTot:'Total balance',acOpen:'Opening balance',acName:'Account name (cash, bank, wallet)',acAdd:'Add account',acNone:'No accounts yet, add the first one.',acHint:'Balance = opening + income − expenses ± transfers − paid commitments linked to the account.',dbT:'Debts & loans',dbForMe:'Owed to me',dbOnMe:'I owe',dbMe:'Owed to me',dbThey:'I owe',dbWho:'Name',dbDue:'Due',dbPay:'Payment',dbPayB:'Record',dbDone:'Settled',dbDoneL:'Settled',dbNone:'No open debts',dbAdd:'Add debt / loan',glT:'Savings goals',glNone:'No goals yet',glAdd:'New goal',glName:'Goal name',glTarget:'Target amount',glDep:'Deposit',glDepB:'Add',glNeed:'Need',glMo:'month',glLate:'Past deadline',glDone:'Goal reached',mnBarT:'🔔 Debts due soon',mnOpen:'Open'});
 const APPURL=window.WH_STANDALONE?location.origin+location.pathname:'https://claude.ai/artifact/2nRc26okCysGaUeJXGDAtD';
 if(window.WH_STANDALONE){T.ar.sync='محفوظ على الجهاز ده. لنقل البيانات لجهاز تاني استخدم النسخ الاحتياطي من الإعدادات';T.en.sync='Saved on this device. To move data to another device use Backup in Settings';T.ar.instTxt='📱 أندرويد: افتح اللينك في Chrome ← القايمة ⋮ ← Install app (تثبيت التطبيق).\n💻 اللاب توب: Chrome ← القايمة ← Cast, save and share ← Install page as app.\n⚠ البيانات بتتخزن على كل جهاز لوحده. استخدم النسخ الاحتياطي في الإعدادات لنقلها.';T.en.instTxt='📱 Android: open the link in Chrome → menu ⋮ → Install app.\n💻 Laptop: Chrome → menu → Cast, save and share → Install page as app.\n⚠ Data is stored on each device separately. Use Backup in Settings to move it.';}
+if(window.WH_CLOUD&&WH_CLOUD.enabled){T.ar.sync='متزامن مع حسابك';T.en.sync='Synced to your account';T.ar.instTxt='📱 أندرويد: افتح اللينك في Chrome ← القايمة ⋮ ← Install app.\n💻 اللاب توب: Chrome ← القايمة ← Cast, save and share ← Install page as app.\n☁ سجل دخول بنفس الإيميل على كل جهاز وبياناتك بتتزامن لوحدها.';T.en.instTxt='📱 Android: open the link in Chrome → menu ⋮ → Install app.\n💻 Laptop: Chrome → menu → Cast, save and share → Install page as app.\n☁ Log in with the same email on every device and your data syncs automatically.';}
 const t=k=>T[lang][k];
 Object.assign(T.ar,{gWork:'الشغل',gMe:'حياتي الشخصية',lnkCopy:'📋 نسخ لينك السيستم',lnkOk:'✅ اتنسخ',lnkMan:'انسخه يدوي من فوق',lnkShare:'📤 مشاركة اللينك لتليفوني',lay:'طريقة العرض',layPro:'احترافي (HERZ)',layPlain:'بسيط',dens:'الكثافة',densCozy:'مريح',densComp:'مدمج',stL:'بداية التتبع (أول شهر ناقص)',prL:'راتب أول شهر',prNo:'الراتب كامل',prYes:'نسبة وتناسب من يوم البداية',perN:'الشهر بيتحسب من يوم 1 لآخر يوم في الشهر. لو بدأت التتبع في نص الشهر وعاوز الراتب الأساسي يتحسب بنسبة الأيام، اختار نسبة وتناسب.',ringOf:'من',per:'الفترة'});
 Object.assign(T.en,{gWork:'Work',gMe:'Personal',lnkCopy:'📋 Copy app link',lnkOk:'✅ Copied',lnkMan:'Copy it manually above',lnkShare:'📤 Share link',lay:'Layout',layPro:'Pro (HERZ)',layPlain:'Plain',dens:'Density',densCozy:'Comfortable',densComp:'Compact',stL:'Tracking start (first partial month)',prL:'First month salary',prNo:'Full salary',prYes:'Prorated from start day',perN:'Each month runs from day 1 to the last day. If you started tracking mid-month and want base salary prorated, choose prorated.',ringOf:'of',per:'Period'});
@@ -1758,6 +1723,37 @@ function renderShBox(){
     h('div',{class:'sub',style:'margin-top:6px',textContent:m.note}));
 }
 (function(){const bk=$('#bkBox');if(bk&&!$('#shBox'))bk.before(h('div',{id:'shBox',style:'margin-top:16px'}));const ra=renderAll;renderAll=function(){ra();try{renderShBox();}catch(e){}};renderShBox();})();
+(function(){
+  if(!window.WH_CLOUD||!WH_CLOUD.enabled)return;
+  const X={en:{t:'Account',as:'Signed in as',ok:'Synced ✓',syncing:'Syncing…',offline:'Offline. Changes will upload when you are online.',error:'Sync problem. Will retry automatically.',pend:'changes waiting to upload',now:'Sync now',npw:'New password (8+ characters)',chg:'Change password',done:'Password changed ✓',short:'Password must be at least 8 characters.',fail:'Could not change the password.',out:'Log out',sure:'Tap again to log out',lost:'changes are not uploaded yet. Tap again to log out anyway and lose them.'},
+         ar:{t:'الحساب',as:'مسجل دخول بـ',ok:'متزامن ✓',syncing:'بيتزامن…',offline:'مفيش نت. التغييرات هتترفع لما النت يرجع.',error:'في مشكلة في المزامنة. هيحاول تاني لوحده.',pend:'تغييرات مستنية الرفع',now:'زامن دلوقتي',npw:'كلمة سر جديدة (8 حروف أو أكتر)',chg:'غير كلمة السر',done:'اتغيرت كلمة السر ✓',short:'كلمة السر لازم تكون 8 حروف على الأقل.',fail:'مقدرتش أغير كلمة السر.',out:'تسجيل خروج',sure:'اضغط تاني للخروج',lost:'تغييرات لسه ما اترفعتش. اضغط تاني للخروج وتضيع.'}};
+  let ui=null,armed=false,armT=null;
+  const m=()=>X[lang==='en'?'en':'ar'];
+  function build(){
+    const who=h('div',{class:'sub'}),st=h('div',{class:'sub',style:'margin-top:4px'});
+    const now=h('button',{onclick:()=>{WH_CLOUD.syncNow();}});
+    const pw=h('input',{type:'password',autocomplete:'new-password',style:'margin-top:10px;width:100%;box-sizing:border-box'});
+    const msg=h('div',{class:'sub',style:'margin-top:6px'});
+    const chg=h('button',{onclick:async()=>{const m0=m();if(pw.value.length<8){msg.textContent='⚠ '+m0.short;return;}try{await WH_CLOUD.changePassword(pw.value);pw.value='';msg.textContent=m0.done;}catch(e){msg.textContent='⚠ '+m0.fail;}}});
+    const out=h('button',{onclick:async()=>{const m0=m();if(!armed){const r=await WH_CLOUD.logout(false);if(r&&r.pending){armed=true;out.textContent=r.pending+' '+m0.lost;clearTimeout(armT);armT=setTimeout(()=>{armed=false;upd();},8000);}return;}await WH_CLOUD.logout(true);}});
+    const title=h('h2');
+    const box=$('#acBox');box.replaceChildren(title,who,st,h('div',{class:'row',style:'margin-top:8px'},now),pw,h('div',{class:'row',style:'margin-top:8px'},chg),msg,h('div',{class:'row',style:'margin-top:14px'},out));
+    ui={title,who,st,now,pw,chg,out,msg};
+  }
+  function upd(){
+    const bk=$('#bkBox');if(!bk)return;
+    if(!$('#acBox'))bk.before(h('div',{id:'acBox',style:'margin-top:16px'}));
+    if(!ui||!ui.title.isConnected){build();}
+    const c=m(),s=WH_CLOUD.status,n=WH_CLOUD.pending;
+    ui.title.textContent=c.t;ui.who.textContent=c.as+' '+WH_CLOUD.email;
+    ui.st.textContent=(c[s]||c.ok)+(n?' • '+n+' '+c.pend:'');
+    ui.now.textContent=c.now;ui.pw.placeholder=c.npw;ui.chg.textContent=c.chg;
+    if(!armed)ui.out.textContent=c.out;
+  }
+  window.addEventListener('whcloud',()=>{try{upd();}catch(e){}});
+  const ra=renderAll;renderAll=function(){ra();try{upd();}catch(e){}};
+  try{upd();}catch(e){}
+})();
 setInterval(()=>{shPush();},8000);
 
 init();
