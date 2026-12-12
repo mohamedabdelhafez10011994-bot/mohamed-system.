@@ -6,7 +6,8 @@
   const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
   const ico=(k,sz)=>{const s=document.createElement('span');s.className='ico';s.innerHTML='<svg viewBox="0 0 24 24" width="'+(sz||20)+'" height="'+(sz||20)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICONS[k]||'')+'</svg>';return s;};
   const retrig=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);};
-  let built='',firstPlace=true;
+  let built='',firstPlace=true,openG=null,lastG=null;
+  const chev=()=>{const s=document.createElement('span');s.className='chev';s.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';return s;};
 
   /* sliding highlight: moves to the active item */
   function place(box,pill,btn,instant){
@@ -25,13 +26,19 @@
     const rn=$('#rnav'),gp=$('#grp');if(!rn||!gp)return;
     rn.replaceChildren(h('i',{class:'pill','aria-hidden':'true'}));
     GROUPS.forEach(g=>{
-      const box=h('div',{class:'rg'+(g.items.length<2?' one':'')});
-      if(g.items.length>1)box.append(h('div',{class:'rl',textContent:t(g.k)}));
+      const single=g.items.length<2;
+      const box=h('div',{class:'rg'+(single?' one':'')});box.dataset.g=g.id;
+      if(!single){
+        const hd=h('button',{class:'rh',type:'button',onclick:()=>toggleG(g.id)},ico('g_'+g.id,19),h('span',{class:'tx',textContent:t(g.k)}),chev());
+        hd.dataset.g=g.id;box.append(hd);
+      }
+      const inner=h('div',{class:'rin'});
       g.items.forEach(id=>{
         const s=SECTIONS.find(x=>x.id===id);if(!s)return;
         const b=h('button',{class:'ri',type:'button',onclick:()=>go(id)},ico(id,20),h('span',{class:'tx',textContent:t(s.k)}));
-        b.dataset.id=id;box.append(b);
+        b.dataset.id=id;inner.append(b);
       });
+      box.append(h('div',{class:'rb'},inner));
       rn.append(box);
     });
     gp.replaceChildren(h('i',{class:'pill','aria-hidden':'true'}),...GROUPS.map(g=>{
@@ -40,6 +47,15 @@
     }));
   }
 
+  function applyOpen(){
+    all('#rnav .rg').forEach(b=>{const on=b.classList.contains('one')||b.dataset.g===openG;b.classList.toggle('open',on);const hd=b.querySelector('.rh');if(hd)hd.setAttribute('aria-expanded',on?'true':'false');});
+    const sel=$('#rnav .ri.sel'),pl=$('#rnav .pill');
+    if(pl)pl.classList.toggle('hid',!(sel&&sel.closest('.rg.open')));
+  }
+  function toggleG(id){
+    openG=openG===id?null:id;applyOpen();
+    setTimeout(()=>placeAll(false),390);
+  }
   function foot(){
     const f=$('#rfoot');if(!f)return;
     const C=window.WH_CLOUD,on=!!(C&&C.enabled),em=on?(C.email||''):'';
@@ -62,6 +78,8 @@
     if(built!==lang){buildNav();built=lang;firstPlace=true;}
     all('#rnav .ri').forEach(b=>{const on=b.dataset.id===sec;b.classList.toggle('sel',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     all('#grp .gb').forEach(b=>b.classList.toggle('sel',b.dataset.g===g.id));
+    if(g.id!==lastG){openG=g.id;lastG=g.id;}
+    applyOpen();
     $('#side').replaceChildren(...items.map(s=>h('button',{class:'chip'+(s.id===sec?' sel':''),type:'button',onclick:()=>go(s.id)},ico(s.id,17),h('span',{textContent:t(s.k)}))));
     const cur=SECTIONS.find(s=>s.id===sec);
     const pt=$('#pgT');if(pt&&cur&&pt.textContent!==t(cur.k))pt.textContent=t(cur.k);
@@ -69,7 +87,7 @@
     if(ps){try{ps.textContent=new Date().toLocaleDateString(lang==='ar'?'ar-u-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){ps.textContent='';}}
     foot();
     requestAnimationFrame(()=>{
-      placeAll(firstPlace);firstPlace=false;
+      placeAll(firstPlace);firstPlace=false;setTimeout(()=>placeAll(false),390);
       const sd=$('#side'),c=$('#side .chip.sel');
       if(c&&sd&&sd.offsetParent&&sd.scrollWidth>sd.clientWidth)c.scrollIntoView({inline:'center',block:'nearest'});
     });
