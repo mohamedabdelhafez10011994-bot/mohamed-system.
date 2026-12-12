@@ -100,15 +100,21 @@ textarea{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline:10px 4px;vertical-align:middle;border:1px solid var(--bd)}
 @media print{.side,.noprint,#status,#ttl,#sub,#langTop{display:none!important}.shell{display:block}main{padding:0}.card{border:0;padding:0}}
 </style>
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
 <div id="lock" hidden></div>
+<div class="app">
+<aside class="rail" id="rail">
+  <div class="brand"><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
+  <nav class="rnav" id="rnav" aria-label="Main"></nav>
+  <div class="rfoot" id="rfoot"></div>
+</aside>
 <main>
-  <div class="row sp">
-    <div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
-    <button id="langTop"></button>
-  </div>
-  <div class="sub" id="status" style="margin:4px 0 12px"></div>
+  <header class="pg" id="pg">
+    <div class="pgt"><h2 id="pgT"></h2><div class="sub" id="pgS"></div></div>
+    <div class="pga"><span class="sub" id="status"></span><button id="langTop"></button></div>
+  </header>
   <div class="card" id="alertBar" hidden style="border-color:var(--bad)"></div>
   <div class="card" id="fgBar" hidden style="border-color:var(--bad)"></div>
   <div class="card" id="bkBar" hidden></div>
@@ -155,6 +161,7 @@ textarea{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(
   </div>
   </div></div>
 </main>
+</div>
 <script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script>
 <script>
 const T={
@@ -1764,6 +1771,7 @@ setInterval(()=>{shPush();},8000);
 
 init();
 </script>
+<script src="ui.js"></script>
 </body>
 </html>
 
