@@ -448,7 +448,7 @@
         card('',s('e4T'),s('e4D'),h('button',{textContent:s('e4B'),onclick:exportCsv}),ex.d)),
       ...secH(s('impH'),s('impSub')).map((x,i)=>i===0?Object.assign(x,{style:'margin-top:26px'}):x),
       h('div',{id:'dxImp'},...importView()),
-      h('div',{id:'snapBox'}),h('div',{id:'undoBox'}));
+      h('div',{id:'driveBox'}),h('div',{id:'snapBox'}),h('div',{id:'undoBox'}));
     try{window.WHX&&WHX.renderData();}catch(e){}
     updStats();if(imp.stage==='working')prog();
     b.dataset.sig=lang;

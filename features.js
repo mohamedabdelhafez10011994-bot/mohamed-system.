@@ -31,6 +31,10 @@
       undone:'تم التراجع ✓',toastSaved:'اتحفظ',
       snT:'نسخ تلقائية على حسابك',snSub:'كل أسبوع بيتحفظ نسخة كاملة على حسابك لوحدها (آخر 8 نسخ). تقدر ترجع لأي واحدة منهم.',
       snNow:'احفظ نسخة الآن',snNone:'مفيش نسخ محفوظة لسه. أول نسخة هتتعمل لوحدها.',snRest:'استرجاع',snDel:'حذف',snAuto:'تلقائية',snMan:'يدوية',snBusy:'بنحفظ النسخة…',snOk:'تم حفظ النسخة على حسابك ✓',snAutoOk:'اتحفظت نسخة أسبوعية على حسابك ✓',snNoCloud:'محتاج تكون مسجّل دخول عشان النسخ على الحساب',snNoData:'مفيش بيانات لحفظها',snMiss:'الملف ده لسه ماوصلش للجهاز ده. افتح التطبيق على الجهاز اللي اتحفظت منه.',snDays:'يوم',
+      drT:'نسخة على Google Drive',drSub:'بيرفع نسخة كاملة كل أسبوع على الدرايف بتاعك، في فولدر اسمه "Mohamed System Backups". بيشوف الفولدر ده بس، مش باقي ملفاتك.',
+      drCid:'Client ID',drSave:'حفظ',drSaved:'اتحفظ ✓',drNow:'ارفع نسخة على Drive الآن',drBusy:'بنرفع النسخة…',drOk:'تم الرفع على Drive ✓',drLast:'آخر رفع',drNever:'لسه ماتعملش',
+      drFail:'مقدرناش نرفع على Drive. اتأكد من الـClient ID ومن إن العنوان مضاف في جوجل، وجرب تاني.',drPop:'المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة وجرب تاني.',drNeed:'عندك نسخة أسبوعية جاهزة للرفع على Drive',drGo:'ارفع',drDis:'فصل',
+      drSteps:'إزاي تجيب الـClient ID (مرة واحدة)',drOrigin:'العنوان اللي لازم تضيفه في جوجل',drAuto:'بيرفع لوحده كل أسبوع لما تفتح التطبيق. لو جوجل طلبت تأكيد هيظهرلك زرار "ارفع".',
       lockHide:'اقفل التطبيق لما أطلع منه (بعد 8 ثواني)',
       pdfB:'طباعة / PDF',pdfTip:'هتفتح شاشة الطباعة. اختار "Save as PDF" (حفظ كـ PDF).',
       yrSum:'ملخص السنة',yrBestOt:'أكتر شهر أوفر تايم',yrBestPay:'أعلى شهر دخل',yrAvgOt:'متوسط الأوفر في الشهر',yrLv:'إجازات السنة',yrSave:'نسبة الصافي من الدخل',yrExp:'إجمالي المصروفات',yrNet:'الصافي',
@@ -59,6 +63,10 @@
       undone:'Undone ✓',toastSaved:'Saved',
       snT:'Automatic backups on your account',snSub:'A full copy is saved to your account by itself every week (last 8 copies). You can restore any of them.',
       snNow:'Save a copy now',snNone:'No copies yet. The first one is made automatically.',snRest:'Restore',snDel:'Delete',snAuto:'Automatic',snMan:'Manual',snBusy:'Saving the copy…',snOk:'Copy saved to your account ✓',snAutoOk:'Weekly copy saved to your account ✓',snNoCloud:'You need to be logged in to save copies to your account',snNoData:'No data to save',snMiss:'That file has not reached this device yet. Open the app on the device that saved it.',snDays:'days',
+      drT:'Backup to Google Drive',drSub:'Uploads a full copy to your Drive every week, inside a folder named "Mohamed System Backups". It can only see that folder, not your other files.',
+      drCid:'Client ID',drSave:'Save',drSaved:'Saved ✓',drNow:'Upload a copy to Drive now',drBusy:'Uploading…',drOk:'Uploaded to Drive ✓',drLast:'Last upload',drNever:'Not yet',
+      drFail:'Could not upload to Drive. Check the Client ID and that this address is added in Google, then try again.',drPop:'The browser blocked the Google window. Allow pop-ups and try again.',drNeed:'A weekly copy is ready to upload to Drive',drGo:'Upload',drDis:'Disconnect',
+      drSteps:'How to get the Client ID (one time)',drOrigin:'The address you must add in Google',drAuto:'Uploads by itself every week when you open the app. If Google asks for a confirmation, an "Upload" button appears.',
       lockHide:'Lock the app when I leave it (after 8 seconds)',
       pdfB:'Print / PDF',pdfTip:'The print screen opens. Choose "Save as PDF".',
       yrSum:'Year summary',yrBestOt:'Best overtime month',yrBestPay:'Top income month',yrAvgOt:'Average overtime per month',yrLv:'Leaves this year',yrSave:'Net share of income',yrExp:'Total expenses',yrNet:'Net',
@@ -277,12 +285,12 @@
     }catch(e){}
   }
   let tEl=null,tT=null;
-  function toast(msg,undoable){
+  function toast(msg,undoable,act){
     if(!tEl){tEl=h('div',{id:'xToast',hidden:true});document.body.append(tEl);}
     const e=ulog[0];
-    tEl.replaceChildren(h('span',{textContent:msg}),(!undoable&&e&&!e.big)?h('button',{textContent:s('undoB'),onclick:()=>{tEl.hidden=true;undo(0);}}):'');
+    tEl.replaceChildren(h('span',{textContent:msg}),act?h('button',{textContent:act.l,onclick:()=>{tEl.hidden=true;act.f();}}):((!undoable&&e&&!e.big)?h('button',{textContent:s('undoB'),onclick:()=>{tEl.hidden=true;undo(0);}}):''));
     tEl.hidden=false;tEl.classList.remove('in');void tEl.offsetWidth;tEl.classList.add('in');
-    clearTimeout(tT);tT=setTimeout(()=>{tEl.hidden=true;},7000);
+    clearTimeout(tT);tT=setTimeout(()=>{tEl.hidden=true;},act?20000:7000);
   }
 
   /* ================= cloud snapshots ================= */
@@ -341,10 +349,94 @@
     renderData();
   }
 
+
+  /* ================= Google Drive backup ================= */
+  const GF='Mohamed System Backups',GS='https://www.googleapis.com/auth/drive.file';
+  let gTok=null,gExp=0,gMsg='',gBusy=false;
+  const gLast=()=>{try{return JSON.parse(localStorage.getItem('whgdrive')||'null');}catch(e){return null;}};
+  const gLoad=()=>new Promise((res,rej)=>{
+    if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+    const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>res();sc.onerror=()=>rej(new Error('load'));document.head.append(sc);
+  });
+  async function gToken(interactive){
+    if(gTok&&Date.now()<gExp-60000)return gTok;
+    await gLoad();
+    return new Promise((res,rej)=>{
+      const tc=google.accounts.oauth2.initTokenClient({client_id:P.gClient,scope:GS,prompt:interactive?'':'none',
+        callback:r=>{if(r&&r.access_token){gTok=r.access_token;gExp=Date.now()+(r.expires_in||3600)*1000;res(gTok);}else rej(new Error((r&&r.error)||'auth'));},
+        error_callback:e=>rej(new Error((e&&e.type)||'auth'))});
+      tc.requestAccessToken();
+    });
+  }
+  async function gApi(url,opt,tok){
+    const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},(opt&&opt.headers)||{})}));
+    if(!r.ok)throw new Error('http '+r.status);
+    return r.status===204?null:r.json();
+  }
+  async function gFolder(tok){
+    const q=encodeURIComponent("name='"+GF+"' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    const l=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)&spaces=drive',{},tok);
+    if(l.files&&l.files.length)return l.files[0].id;
+    const c=await gApi('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:GF,mimeType:'application/vnd.google-apps.folder'})},tok);
+    return c.id;
+  }
+  async function driveUpload(interactive){
+    if(gBusy||!P.gClient)return false;
+    if(!hasD()){gMsg=s('snNoData');renderData();return false;}
+    gBusy=true;gMsg=s('drBusy');renderData();
+    try{
+      const tok=await gToken(interactive),folder=await gFolder(tok);
+      const d=new Date(),nm='mohamed-system-backup-'+ymd(d)+'-'+pad(d.getHours())+pad(d.getMinutes())+'.json';
+      const bd='whb'+Math.random().toString(36).slice(2);
+      const body='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:nm,parents:[folder]})+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+bkData()+'\r\n--'+bd+'--';
+      const up=await gApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:body},tok);
+      try{
+        const q=encodeURIComponent("'"+folder+"' in parents and trashed=false"),l=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=createdTime desc&pageSize=100&fields=files(id)',{},tok);
+        for(const x of (l.files||[]).slice(12)){try{await gApi('https://www.googleapis.com/drive/v3/files/'+x.id,{method:'DELETE'},tok);}catch(e){}}
+      }catch(e){}
+      try{localStorage.setItem('whgdrive',JSON.stringify({at:Date.now(),name:up.name}));}catch(e){}
+      gMsg=s('drOk');return true;
+    }catch(e){
+      const m=String(e&&e.message||'');gMsg=m.indexOf('popup')>=0?s('drPop'):s('drFail');
+      if(!interactive)gMsg='';return false;
+    }finally{gBusy=false;renderData();}
+  }
+  async function driveAuto(){
+    try{
+      if(!P.gClient||gBusy||!hasD()||!loggedIn())return;
+      const l=gLast();if(l&&Date.now()-l.at<7*864e5)return;
+      const ok=await driveUpload(false);
+      if(ok)toast(s('drOk'),1);else toast(s('drNeed'),1,{l:s('drGo'),f:()=>driveUpload(true)});
+    }catch(e){}
+  }
+  function renderDrive(){
+    const b=$('#driveBox');if(!b)return;
+    const inp=h('input',{type:'text',value:P.gClient||'',placeholder:'xxxxxxxx.apps.googleusercontent.com',style:'width:100%;direction:ltr'});
+    const msg=h('div',{class:'sub',style:'margin-top:8px',textContent:gMsg});
+    const l=gLast();
+    const steps=lang==='ar'
+      ?['افتح console.cloud.google.com وسجّل بنفس إيميل الجيميل بتاعك، واعمل مشروع جديد (اسمه أي حاجة).','من القايمة: APIs & Services ← Library، دوّر على Google Drive API واضغط Enable.','APIs & Services ← OAuth consent screen: النوع External، اكتب اسم التطبيق وإيميلك، وكمّل. في Test users ضيف إيميلك.','APIs & Services ← Credentials ← Create credentials ← OAuth client ID، النوع Web application.','في Authorized JavaScript origins ضيف العنوان اللي فوق بالظبط، واضغط Create.','انسخ الـClient ID (بينتهي بـ googleusercontent.com) والصقه هنا واضغط حفظ.']
+      :['Open console.cloud.google.com with your Gmail account and create a new project.','APIs & Services → Library: find Google Drive API and press Enable.','APIs & Services → OAuth consent screen: type External, add an app name and your email, continue. Under Test users add your email.','APIs & Services → Credentials → Create credentials → OAuth client ID, type Web application.','Under Authorized JavaScript origins add the address above exactly, then Create.','Copy the Client ID (ends with googleusercontent.com), paste it here and press Save.'];
+    b.replaceChildren(
+      h('h3',{class:'dx-h',style:'margin-top:26px',textContent:s('drT')}),
+      h('div',{class:'sub',style:'margin:-4px 0 12px',textContent:s('drSub')}),
+      h('div',{class:'fld'},h('label',{textContent:s('drCid')}),inp),
+      h('div',{class:'row',style:'margin-top:8px'},
+        h('button',{textContent:s('drSave'),onclick:()=>{P.gClient=inp.value.trim();saveSettings();gMsg=s('drSaved');gTok=null;renderDrive();}}),
+        P.gClient?h('button',{class:'pri',disabled:gBusy,textContent:s('drNow'),onclick:()=>driveUpload(true)}):'',
+        P.gClient?h('button',{textContent:s('drDis'),onclick:()=>{P.gClient='';saveSettings();gTok=null;try{localStorage.removeItem('whgdrive');}catch(e){}gMsg='';renderDrive();}}):''),
+      msg,
+      P.gClient?h('div',{class:'sub',style:'margin-top:6px',textContent:s('drLast')+': '+(l?new Date(l.at).toLocaleString(t('loc2'),{dateStyle:'medium',timeStyle:'short'}):s('drNever'))+' — '+s('drAuto')}):'',
+      h('details',{style:'margin-top:10px'},h('summary',{textContent:s('drSteps'),style:'cursor:pointer;font-weight:700'}),
+        h('div',{class:'sub',style:'margin:8px 0'},h('b',{textContent:s('drOrigin')+': '}),h('code',{textContent:location.origin,style:'direction:ltr;display:inline-block'})),
+        h('ol',{style:'margin:0;padding-inline-start:20px;line-height:1.9'},steps.map(x=>h('li',{textContent:x})))));
+  }
+
   /* ================= Data tab sections (snapshots + undo list) ================= */
   let snapList=[];
   async function renderData(){
     const sb=$('#snapBox'),ub=$('#undoBox');
+    try{renderDrive();}catch(e){}
     if(sb){
       try{snapList=await regGet();}catch(e){snapList=[];}
       sb.replaceChildren(h('h3',{class:'dx-h',style:'margin-top:26px',textContent:s('snT')}),h('div',{class:'sub',style:'margin:-4px 0 12px',textContent:s('snSub')}),
@@ -368,7 +460,7 @@
   document.addEventListener('visibilitychange',safe(()=>{
     if(document.hidden){hidAt=Date.now();return;}
     if(P.lockHide&&pinHash&&unlocked&&hidAt&&Date.now()-hidAt>8000)lockNow();
-    setTimeout(autoSnap,4000);
+    setTimeout(autoSnap,4000);setTimeout(driveAuto,6000);
   }));
   const rs0=renderSec;
   renderSec=function(){rs0();try{
@@ -438,7 +530,7 @@
   safe(mountBulk)();safe(mkQp)();
   setInterval(safe(hook),700);hook();
   safe(()=>{renderNav();})();
-  setTimeout(safe(autoSnap),12000);
+  setTimeout(safe(autoSnap),12000);setTimeout(safe(driveAuto),16000);
   setTimeout(safe(renderData),600);
   setTimeout(()=>{try{renderAll();}catch(e){}},300);
   const al1=applyLang;
