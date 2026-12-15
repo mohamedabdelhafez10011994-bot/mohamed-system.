@@ -303,3 +303,9 @@ h2{font-size:16px}
   #rnav .ri{font-weight:800;color:var(--tx)}
   #rnav .ri.sel{color:var(--pri)}
 }
+
+/* ===== v7 ===== */
+#leaves{display:none!important}
+.seg2{display:flex;gap:4px;padding:4px;margin:0 0 10px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.seg2 button{flex:1;border:0;background:transparent;padding:9px;border-radius:10px;font-weight:700;color:var(--mut)}
+.seg2 button.sel{background:var(--pri);color:var(--onpri,#fff)}

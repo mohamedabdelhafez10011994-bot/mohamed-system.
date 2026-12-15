@@ -972,21 +972,132 @@
   const raP=renderAll;renderAll=function(){fillPlan();return raP.apply(this,arguments);};
   const edP=renderEditor;renderEditor=function(){edP.apply(this,arguments);try{if(days[selDate]&&days[selDate].__plan){const c=$('#editor');const hd=c&&c.firstElementChild;const n=h('div',{class:'warn',style:'margin:8px 0',textContent:s('plAuto')});if(hd)hd.after(n);}}catch(e){}};
 
+
+  /* ================= v7: professional attendance report ================= */
+  Object.assign(L.ar,{rpTitle:'تقرير الحضور والانصراف والعمل الإضافي',rpEmp:'بيانات الموظف',rpName:'الاسم',rpId:'الرقم الوظيفي',rpPos:'الوظيفة',rpCo:'جهة العمل',rpPer:'الفترة',rpIss:'تاريخ الإصدار',rpRef:'رقم المرجع',rpDate:'التاريخ',rpDay:'اليوم',rpSch:'الدوام المجدول',rpAct:'الحضور الفعلي',rpHrs:'ساعات العمل',rpOt:'عمل إضافي',rpSt:'الحالة',rpNote:'ملاحظات',
+    stAtt:'حضور',stSch:'حسب الجدول',stRest:'راحة',stAbs:'بدون تسجيل',rpSum:'ملخص الفترة',kSchH:'الساعات المجدولة',kActH:'ساعات العمل',kOt:'إضافي الدوام',kXt:'إضافي خارج الدوام',kAllOt:'إجمالي العمل الإضافي',kWd:'أيام العمل',kRest:'أيام الراحة',kLv:'أيام الإجازات',kAbs:'أيام بدون تسجيل',
+    rpXT:'عمل إضافي خارج الدوام',rpRules:'أساس الحساب',rpRulesTxt:'الدوام الأساسي {h} ساعات يوميا، وما زاد عنها يُحتسب عملا إضافيا، والعمل في يوم الراحة يُحتسب كله عملا إضافيا. الأيام المعلّمة "حسب الجدول" لم تُسجَّل فيها بصمة، وحُسبت ساعاتها من جدول الدوام الصادر من جهة العمل.',
+    rpPay:'الملخص المالي',rpSigE:'توقيع الموظف',rpSigM:'المدير المباشر',rpSigH:'الموارد البشرية',rpSigD:'التاريخ',rpInfo:'البيانات اللي تظهر في التقرير',rpIncPay:'إظهار المبالغ في التقرير',rpTotal:'الإجمالي',rpPrint:'طباعة / PDF',rpHtml:'تنزيل التقرير',rpXls:'تنزيل Excel',rpH:'التقارير',rpTip:'التقرير بيشمل كل يوم في الفترة: البصمة، والدوام المجدول، والأيام المحسوبة من الجدول، والراحة والإجازات. للـ PDF اضغط "طباعة / PDF" واختار حفظ كـ PDF.',rpPage:'صفحة',
+    salM:'الشهر',salY:'السنة',
+    nTk:'المهام'});
+  Object.assign(L.en,{rpTitle:'Attendance and overtime report',rpEmp:'Employee details',rpName:'Name',rpId:'Employee ID',rpPos:'Position',rpCo:'Employer',rpPer:'Period',rpIss:'Issued on',rpRef:'Reference',rpDate:'Date',rpDay:'Day',rpSch:'Scheduled shift',rpAct:'Actual attendance',rpHrs:'Hours worked',rpOt:'Overtime',rpSt:'Status',rpNote:'Notes',
+    stAtt:'Present',stSch:'Per schedule',stRest:'Rest day',stAbs:'Not recorded',rpSum:'Period summary',kSchH:'Scheduled hours',kActH:'Hours worked',kOt:'Shift overtime',kXt:'Extra overtime',kAllOt:'Total overtime',kWd:'Days worked',kRest:'Rest days',kLv:'Leave days',kAbs:'Days not recorded',
+    rpXT:'Overtime outside the shift',rpRules:'Basis of calculation',rpRulesTxt:'The basic shift is {h} hours a day; time above it counts as overtime, and all work on a rest day counts as overtime. Days marked "Per schedule" have no punch; their hours come from the employer-issued work schedule.',
+    rpPay:'Financial summary',rpSigE:'Employee signature',rpSigM:'Direct manager',rpSigH:'Human resources',rpSigD:'Date',rpInfo:'Details shown in the report',rpIncPay:'Show amounts in the report',rpTotal:'Total',rpPrint:'Print / PDF',rpHtml:'Download report',rpXls:'Download Excel',rpH:'Reports',rpTip:'The report covers every day of the period: punches, the scheduled shift, days counted from the schedule, rest days and leaves. For a PDF press "Print / PDF" and choose Save as PDF.',rpPage:'Page',
+    salM:'Month',salY:'Year',nTk:'Tasks'});
+  const tm2=m=>hm(m%1440)+(m>=1440?'⁺¹':'');
+  repData=function(){
+    const td=today();
+    let ds=period==='week'?weekDates():monthDates(month);
+    ds=ds.filter(d=>d<=td&&!(P.startDate&&d<P.startDate));
+    const rows=[];let tot=0,ot=0,sch=0,wd=0,rest=0,lvn=0,abs=0;
+    ds.forEach(d=>{
+      const pun=days[d]||[],fromPlan=!!(pun.__plan),pl=RS.plan[d],lv=leaves[d];
+      const r=pun.length?total(d):{t:0},o=pun.length?otOf(r.t,d):0;
+      let st,cls;
+      if(pun.length&&r.t>0){st=fromPlan?s('stSch'):s('stAtt');cls=fromPlan?'sch':'att';wd++;}
+      else if(lv&&lv.type!=='off'){st=t(LK[lv.type]);cls='lv';lvn++;}
+      else if(isOff(d)){st=s('stRest');cls='rest';rest++;}
+      else{st=s('stAbs');cls='abs';abs++;}
+      if(pl&&!pl.off)sch+=minsOf(pl);
+      tot+=r.t;ot+=o;
+      rows.push({d:d,n:dn(d),sch:pl?fmtP(pl):'—',p:pun.length&&!fromPlan?pun.map(x=>tm2(x.i)+' – '+(x.o==null?'…':tm2(x.o))).join('  ،  '):'—',t:r.t,o:o,st:st,cls:cls,note:(notes[d]||'')+(lv&&lv.note?(notes[d]?' • ':'')+lv.note:'')});
+    });
+    const xs=Object.values(extras).filter(x=>ds.indexOf(x.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
+    const wdates=rows.filter(r=>r.t>0).map(r=>r.d);
+    const label=period==='week'?(ds[0]||'')+' → '+(ds[ds.length-1]||''):month;
+    return {lv:ds.filter(d=>leaves[d]&&leaves[d].type!=='off'),pay:payFor(wdates,xs),payT:payParts(wdates,xs,period==='month'?month:'').total,mp:period==='month'?monthPay(month):null,
+      rows:rows,xs:xs,tot:tot,ot:ot,sch:sch,wd:wd,rest:rest,lvn:lvn,abs:abs,xt:xs.reduce((a,x)=>a+x.mins,0),label:label};
+  };
+  const RCSS='.rp2{font-family:"IBM Plex Sans Arabic",system-ui,Segoe UI,Tahoma,Arial,sans-serif;color:#101828;background:#fff;padding:26px 28px;line-height:1.5;font-size:12.5px;max-width:1000px;margin:0 auto}'
+   +'.rp2 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:12px;border-bottom:3px solid #0b3d91}.rp2 .lg{display:flex;gap:12px;align-items:center}.rp2 .mk{width:44px;height:44px;border-radius:10px;background:#0b3d91;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}'
+   +'.rp2 .tt{font-size:19px;font-weight:800;color:#0b3d91}.rp2 .st{color:#475467;font-size:12px}.rp2 .mt{text-align:end;font-size:11.5px;color:#344054}.rp2 .mt b{color:#101828}'
+   +'.rp2 .emp{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #d0d5dd;border-radius:8px;margin:14px 0;overflow:hidden}.rp2 .emp div{padding:7px 10px;border-inline-end:1px solid #eaecf0}.rp2 .emp div:last-child{border:0}.rp2 .emp small{display:block;color:#667085;font-size:10.5px}.rp2 .emp b{font-size:12.5px}'
+   +'.rp2 h3{font-size:13.5px;margin:16px 0 8px;color:#0b3d91;border-inline-start:4px solid #0b3d91;padding-inline-start:8px}'
+   +'.rp2 .ks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rp2 .k{border:1px solid #eaecf0;border-radius:8px;padding:8px 10px;background:#f9fafb}.rp2 .k small{display:block;color:#667085;font-size:10.5px}.rp2 .k b{font-size:15px}.rp2 .k.o b{color:#b54708}'
+   +'.rp2 table{width:100%;border-collapse:collapse;font-size:11.5px}.rp2 th{background:#0b3d91;color:#fff;font-weight:700;padding:7px 6px;text-align:start;white-space:nowrap}.rp2 td{padding:6px;border-bottom:1px solid #eaecf0;vertical-align:top}.rp2 tbody tr:nth-child(even) td{background:#f8fafc}.rp2 tfoot td{font-weight:800;background:#eef2f9;border-top:2px solid #0b3d91}'
+   +'.rp2 td.n{white-space:nowrap;font-variant-numeric:tabular-nums}.rp2 td.o{color:#b54708;font-weight:700}.rp2 .c{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap}.rp2 .c.att{background:#dcfae6;color:#067647}.rp2 .c.sch{background:#e0eaff;color:#1d3fa8}.rp2 .c.rest{background:#f2f4f7;color:#475467}.rp2 .c.lv{background:#fef0c7;color:#93370d}.rp2 .c.abs{background:#fee4e2;color:#b42318}'
+   +'.rp2 .nt{font-size:11px;color:#475467;border:1px dashed #d0d5dd;border-radius:8px;padding:8px 10px;margin-top:12px}.rp2 .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}.rp2 .sg div{border-top:1px solid #98a2b3;padding-top:6px;font-size:11.5px;color:#344054}.rp2 .sg small{display:block;color:#98a2b3;margin-top:14px}'
+   +'.rp2 .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate}.rp2 .ft{margin-top:18px;font-size:10px;color:#98a2b3;display:flex;justify-content:space-between}'
+   +'@media (max-width:640px){.rp2{padding:14px}.rp2 .emp,.rp2 .ks{grid-template-columns:1fr 1fr}.rp2 .hd{flex-direction:column}.rp2 .mt{text-align:start}.rp2 table{font-size:10.5px}}'
+   +'@media print{@page{size:A4;margin:12mm}.rp2{padding:0;max-width:none}.rp2 thead{display:table-header-group}.rp2 tr{page-break-inside:avoid}}';
+  repHTML=function(d){
+    const E=esc,B=v=>'<span class="ltr">'+esc(v)+'</span>',x=(l,v,c)=>'<div class="k'+(c?' '+c:'')+'"><small>'+E(l)+'</small><b>'+E(v)+'</b></div>';
+    const nm=P.empName||t('title')||'',ref='MS-'+d.label.replace(/\D/g,'').slice(0,14)+'-'+String(Math.round(d.tot)%9973).padStart(4,'0');
+    const body=d.rows.map((r,i)=>'<tr><td class="n">'+(i+1)+'</td><td class="n">'+B(r.d)+'</td><td>'+E(r.n)+'</td><td class="n">'+(r.sch.split(' ، ').map(B).join(' ، '))+'</td><td class="n">'+(r.p.split('  ،  ').map(B).join(' ، '))+'</td><td class="n">'+(r.t?E(dur(r.t)):'—')+'</td><td class="n o">'+(r.o?E(dur(r.o)):'—')+'</td><td><span class="c '+r.cls+'">'+E(r.st)+'</span></td><td>'+E(r.note)+'</td></tr>').join('')||'<tr><td colspan="9">'+E(t('nodata'))+'</td></tr>';
+    const xr=d.xs.map(q=>'<tr><td class="n">'+B(q.date)+'</td><td>'+E(dn(q.date))+'</td><td class="n o">'+E(dur(q.mins))+'</td><td colspan="2">'+E(q.note)+'</td></tr>').join('');
+    let pay='';
+    if(P.repPay&&hasPay()){const mp=d.mp;pay='<h3>'+E(s('rpPay'))+'</h3><div class="ks">'+(mp?x(t('salT'),money(mp.base))+x(t('otShift'),money(mp.o1*P.otRate),'o')+(mp.o2>0?x(t('otOffW'),money(mp.o2*P.otRate),'o'):'')+(mp.ex>0?x(t('payEx'),money(mp.ex*P.otRate),'o'):'')+(mp.adj?x(t('adjT'),money(mp.adj)):'')+x(t('payTot'),money(mp.total)):x(t('payE'),money(d.pay),'o'))+'</div>';}
+    return '<div class="rp2"><div class="hd"><div class="lg"><div class="mk">'+E((nm[0]||'M').toUpperCase())+'</div><div><div class="tt">'+E(s('rpTitle'))+'</div><div class="st">'+E(P.empCo||'')+'</div></div></div>'
+     +'<div class="mt">'+E(s('rpPer'))+': <b>'+B(d.label)+'</b><br>'+E(s('rpIss'))+': <b>'+B(today())+'</b><br>'+E(s('rpRef'))+': <b>'+B(ref)+'</b></div></div>'
+     +'<div class="emp"><div><small>'+E(s('rpName'))+'</small><b>'+E(nm)+'</b></div><div><small>'+E(s('rpId'))+'</small><b>'+E(P.empId||'—')+'</b></div><div><small>'+E(s('rpPos'))+'</small><b>'+E(P.empPos||'—')+'</b></div><div><small>'+E(s('rpCo'))+'</small><b>'+E(P.empCo||'—')+'</b></div></div>'
+     +'<h3>'+E(s('rpSum'))+'</h3><div class="ks">'+x(s('kSchH'),dur(d.sch))+x(s('kActH'),dur(d.tot))+x(s('kOt'),dur(d.ot),'o')+x(s('kXt'),dur(d.xt),'o')+x(s('kAllOt'),dur(d.ot+d.xt),'o')+x(s('kWd'),String(d.wd))+x(s('kRest'),String(d.rest))+x(d.abs?s('kAbs'):s('kLv'),String(d.abs?d.abs:d.lvn))+'</div>'
+     +'<h3>'+E(s('rpTitle'))+'</h3><table><thead><tr><th>#</th><th>'+E(s('rpDate'))+'</th><th>'+E(s('rpDay'))+'</th><th>'+E(s('rpSch'))+'</th><th>'+E(s('rpAct'))+'</th><th>'+E(s('rpHrs'))+'</th><th>'+E(s('rpOt'))+'</th><th>'+E(s('rpSt'))+'</th><th>'+E(s('rpNote'))+'</th></tr></thead><tbody>'+body+'</tbody>'
+     +'<tfoot><tr><td colspan="5">'+E(s('rpTotal'))+'</td><td class="n">'+E(dur(d.tot))+'</td><td class="n o">'+E(dur(d.ot))+'</td><td colspan="2"></td></tr></tfoot></table>'
+     +(xr?'<h3>'+E(s('rpXT'))+'</h3><table><thead><tr><th>'+E(s('rpDate'))+'</th><th>'+E(s('rpDay'))+'</th><th>'+E(s('rpOt'))+'</th><th colspan="2">'+E(s('rpNote'))+'</th></tr></thead><tbody>'+xr+'</tbody><tfoot><tr><td colspan="2">'+E(s('rpTotal'))+'</td><td class="n o">'+E(dur(d.xt))+'</td><td colspan="2"></td></tr></tfoot></table>':'')
+     +pay
+     +'<div class="nt"><b>'+E(s('rpRules'))+':</b> '+E(s('rpRulesTxt',{h:std}))+'</div>'
+     +'<div class="sg"><div>'+E(s('rpSigE'))+'<small>'+E(s('rpSigD'))+': ____/____/________</small></div><div>'+E(s('rpSigM'))+'<small>'+E(s('rpSigD'))+': ____/____/________</small></div><div>'+E(s('rpSigH'))+'<small>'+E(s('rpSigD'))+': ____/____/________</small></div></div>'
+     +'<div class="ft"><span>'+B(ref)+'</span><span>'+E(t('title'))+'</span></div></div>';
+  };
+  repFile=function(d){return '<!DOCTYPE html><html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(s('rpTitle')+' — '+d.label)+'</title><style>body{margin:0;background:#eef0f3;padding:16px}'+RCSS+'@media print{body{background:#fff;padding:0}}</style></head><body>'+repHTML(d)+'</body></html>';};
+  renderReport=function(){
+    const c=$('#report');if(!c)return;const d=repData();
+    const per=h('select',{onchange:e=>{period=e.target.value;renderReport();}},h('option',{value:'month',textContent:t('month')}),h('option',{value:'week',textContent:t('week')}));per.value=period;
+    const nav=period==='month'?h('input',{type:'month',value:month,onchange:e=>{if(e.target.value){month=e.target.value;$('#month').value=month;renderAll();}}}):
+      h('span',{class:'row'},h('button',{textContent:t('prev'),onclick:()=>{weekOff--;renderReport();renderDash();}}),h('span',{class:'sub',textContent:d.label}),h('button',{textContent:t('next'),onclick:()=>{weekOff++;renderReport();renderDash();}}));
+    const fld=(k,lbl)=>h('div',{class:'fld'},h('label',{textContent:s(lbl)}),h('input',{type:'text',value:P[k]||'',maxLength:80,onchange:e=>{P[k]=e.target.value.trim();saveSettings();renderReport();}}));
+    const info=h('details',{class:'noprint',style:'margin:10px 0'},h('summary',{textContent:s('rpInfo'),style:'cursor:pointer;font-weight:700'}),
+      h('div',{class:'grid2',style:'margin-top:8px'},fld('empName','rpName'),fld('empId','rpId'),fld('empPos','rpPos'),fld('empCo','rpCo')),
+      h('label',{class:'row',style:'margin-top:8px'},h('input',{type:'checkbox',checked:!!P.repPay,onchange:e=>{P.repPay=e.target.checked;saveSettings();renderReport();}}),h('span',{textContent:s('rpIncPay')})));
+    const prev=h('div',{class:'prev',style:'overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:#fff'});prev.innerHTML='<style>'+RCSS+'</style>'+repHTML(d);
+    c.replaceChildren(
+      h('h2',{class:'noprint',textContent:s('rpH')}),
+      h('div',{class:'row noprint'},per,nav),info,
+      h('div',{class:'row noprint',style:'margin:10px 0'},
+        h('button',{class:'pri',textContent:'🖨 '+s('rpPrint'),onclick:()=>{const dd=repData();printHtml(raw(()=>repFile(dd)),'report-'+safeL(dd.label)+'.html');}}),
+        h('button',{textContent:s('rpXls'),onclick:repXlsx}),
+        h('button',{textContent:s('rpHtml'),onclick:()=>{const dd=repData();saveFile('report-'+safeL(dd.label)+'.html',raw(()=>repFile(dd)));}})),
+      h('div',{class:'sub noprint',style:'margin-bottom:10px',textContent:s('rpTip')}),prev);
+  };
+
+  /* ================= v7: salary tab: month view / year view ================= */
+  let salView='m';
+  const rsal=renderSal;
+  renderSal=function(){rsal.apply(this,arguments);try{
+    const c=$('#salCard');if(!c)return;const hh=[...c.children].find(e=>e.tagName==='H2'&&e.textContent===t('hist'));
+    if(hh){let e=hh;while(e){const n=e.nextElementSibling;e.remove();e=n;}}
+  }catch(e){}};
+  const ryr=renderYr;
+  renderYr=function(){ryr.apply(this,arguments);try{const c=$('#yrCard');if(!c)return;
+    const hist=histRows();if(hist.length)c.append(h('h3',{class:'dx-h',style:'margin-top:18px',textContent:t('hist')}),histTable(hist));
+    c.append(h('div',{class:'row',style:'margin-top:10px'},h('button',{textContent:t('reArch'),onclick:reArch})));}catch(e){}};
+  function salSeg(){
+    let b=$('#salSeg');if(!b){const sc=$('#salCard');if(!sc)return;b=h('div',{id:'salSeg',class:'seg2'});sc.before(b);}
+    b.replaceChildren(...[['m','salM'],['y','salY']].map(([k,l])=>h('button',{class:salView===k?'sel':'',textContent:s(l),onclick:()=>{salView=k;salSeg();applySal();}})));
+  }
+  function applySal(){if(sec!=='sal')return;['salCard','slipCard'].forEach(id=>{const e=$('#'+id);if(e)e.hidden=salView!=='m';});const y=$('#yrCard');if(y)y.hidden=salView!=='y';}
+
   /* ================= v6: fewer, merged tabs ================= */
   const MERGE=[
     {id:'dash',cards:['today','dash']},
-    {id:'day',cards:['calCard','forgot','editor','extra']},
-    {id:'rost',cards:['rostCard','leaves','taskCard']},
+    {id:'day',cards:['calCard','editor','forgot','extra']},
+    {id:'set',cards:['setCard','bulkCard']},
+    {id:'rost',cards:['rostCard']},
+    {id:'tk',cards:['taskCard']},
     {id:'month',cards:['monthCard','report']},
-    {id:'sal',cards:['salCard','slipCard','yrCard']},
+    {id:'sal',cards:['salSeg','salCard','slipCard','yrCard']},
     {id:'mon',cards:['monCard','expCard','cusCard']},
     {id:'acc',cards:['accCard','dbtCard','glCard']}];
-  const ALIAS={extra:'day',cal:'day',dayed:'day',lv:'rost',tk:'rost',rep:'month',yr:'sal',exp:'mon',cus:'mon',dbt:'acc',gl:'acc'};
+  const ALIAS={extra:'day',cal:'day',dayed:'day',lv:'rost',rep:'month',yr:'sal',exp:'mon',cus:'mon',dbt:'acc',gl:'acc'};
   function mergeTabs(){
+    try{salSeg();}catch(e){}
+    if(!SECTIONS.some(x=>x.id==='tk'))SECTIONS.push({id:'tk',icon:'✅',k:'nTk',cards:['taskCard']});
+    SECTIONS.forEach(S=>{S.cards=S.cards.filter(c=>c!=='leaves'&&(c!=='bulkCard'||S.id==='set'));});
     MERGE.forEach(m=>{const S=SECTIONS.find(x=>x.id===m.id);if(!S)return;const extra=S.cards.filter(c=>m.cards.indexOf(c)<0&&c!=='rsBar');S.cards=(S.cards.indexOf('rsBar')>=0?['rsBar']:[]).concat(m.cards,extra);});
     for(let i=SECTIONS.length-1;i>=0;i--)if(ALIAS[SECTIONS[i].id])SECTIONS.splice(i,1);
     GROUPS.forEach(g=>{g.items=g.items.filter(id=>!ALIAS[id]);});
-    const wk=GROUPS.find(g=>g.id==='work');if(wk)wk.items=['dash','day','rost','month'];
+    const wk=GROUPS.find(g=>g.id==='work');if(wk)wk.items=['dash','day','rost','tk','month'];
     const me=GROUPS.find(g=>g.id==='me');if(me)me.items=['sal','mon','acc'];
     if(ALIAS[sec])sec=ALIAS[sec];
   }
@@ -997,10 +1108,11 @@
   go=function(id){const ed=id==='dayed';id=ALIAS[id]||id;goM(id);
     if(ed)setTimeout(()=>{const e=$('#editor');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},60);};
   const rnM=renderNav;
-  renderNav=function(){if(ALIAS[sec])sec=ALIAS[sec];try{orderCards();}catch(e){}rnM.apply(this,arguments);};
+  renderNav=function(){if(ALIAS[sec])sec=ALIAS[sec];try{orderCards();}catch(e){}rnM.apply(this,arguments);try{const lv=$('#leaves');if(lv)lv.hidden=true;const f=$('#forgot');if(f&&sec==='day')f.hidden=!fgShow;if(sec!=='day')fgShow=false;applySal();}catch(e){}};
+  let fgShow=false;const fgP=fgPrefill;fgPrefill=function(){fgShow=true;return fgP.apply(this,arguments);};
   try{
-    Object.assign(T.ar,{nDay:'الأيام والتسجيل',nRost:'الجدول والإجازات',nMonth:'الملخص والتقارير',nSal:'الراتب والسنة',nMon:'حركة الفلوس',nAcc:'الحسابات والأهداف'});
-    Object.assign(T.en,{nDay:'Days & logging',nRost:'Schedule & leaves',nMonth:'Summary & reports',nSal:'Salary & year',nMon:'Money flow',nAcc:'Accounts & goals'});
+    Object.assign(T.ar,{nTk:'المهام',nDay:'الأيام والتسجيل',nRost:'جدول الدوام',nMonth:'الملخص والتقارير',nSal:'الراتب والسنة',nMon:'حركة الفلوس',nAcc:'الحسابات والأهداف'});
+    Object.assign(T.en,{nTk:'Tasks',nDay:'Days & logging',nRost:'Work schedule',nMonth:'Summary & reports',nSal:'Salary & year',nMon:'Money flow',nAcc:'Accounts & goals'});
   }catch(e){}
 
   /* ================= start ================= */
