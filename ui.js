@@ -28,7 +28,9 @@
     const box=h('div',{class:'rg one'});
     GROUPS.forEach(g=>{
       const b=h('button',{class:'ri',type:'button',onclick:()=>go(lastIn[g.id]||g.items[0])},ico('g_'+g.id,20),h('span',{class:'tx',textContent:t(g.k)}));
-      b.dataset.g=g.id;box.append(h('div',{class:'rb'},h('div',{class:'rin'},b)));
+      b.dataset.g=g.id;
+      const subs=h('div',{class:'rsub'},...g.items.map(id=>{const S=SECTIONS.find(x=>x.id===id);if(!S)return '';const sb=h('button',{class:'rsi',type:'button',onclick:()=>{go(id);document.body.classList.remove('navopen');}},ico(id,17),h('span',{textContent:t(S.k)}));sb.dataset.id=id;return sb;}));
+      box.append(h('div',{class:'rb'},h('div',{class:'rin'},b,subs)));
     });
     rn.append(box);
     gp.replaceChildren(h('i',{class:'pill','aria-hidden':'true'}),...GROUPS.map(g=>{
@@ -65,9 +67,9 @@
     SECTIONS.forEach(s=>s.cards.forEach(c=>{const e=$('#'+c);if(e)e.hidden=s.id!==sec;}));
     const items=g.items.map(id=>SECTIONS.find(s=>s.id===id)).filter(Boolean);
     $('#shell').classList.toggle('one',items.length<2);
-    if(built!==lang){buildNav();built=lang;firstPlace=true;}
+    const bk=lang+'|'+GROUPS.map(x=>x.items.join(',')).join(';');if(built!==bk){buildNav();built=bk;firstPlace=true;}
     all('#rnav .ri').forEach(b=>{const on=b.dataset.g?b.dataset.g===g.id:b.dataset.id===sec;b.classList.toggle('sel',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-    all('#grp .gb').forEach(b=>b.classList.toggle('sel',b.dataset.g===g.id));
+    all('#grp .gb').forEach(b=>b.classList.toggle('sel',b.dataset.g===g.id));all('#rnav .rsi').forEach(b=>b.classList.toggle('sel',b.dataset.id===sec));
     if(g.id!==lastG){openG=g.id;lastG=g.id;}
     applyOpen();
     $('#side').replaceChildren(...items.map(s=>h('button',{class:'chip'+(s.id===sec?' sel':''),type:'button',onclick:()=>go(s.id)},ico(s.id,17),h('span',{textContent:t(s.k)}))));

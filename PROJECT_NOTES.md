@@ -13,7 +13,7 @@ No secrets are stored here. Supabase publishable key in config.js is public. NEV
 - settings.js: Settings tabs, Data center, `window.WHS`
 - features.js: quick punch, forecast, bulk edit, undo log, weekly snapshots, Drive backup (daily), idle cover/privacy, roster (OCR + change tracking), fingerprint (WebAuthn)
 - rosterparse.js: parses OCR words of the company roster screenshot (UMD `RosterParse.parse`)
-- sw.js: service worker; bump cache name (now wh-v10) and list every new file in FILES
+- sw.js: service worker; bump cache name (now wh-v11) and list every new file in FILES
 - .well-known/assetlinks.json: Android TWA verification (public fingerprint)
 - cloud.js / config.js: Supabase sync runtime
 
@@ -23,6 +23,8 @@ No secrets are stored here. Supabase publishable key in config.js is public. NEV
 - OCR: tesseract.js 5.1.1 from jsDelivr, needs internet at first use. Fallback: manual edit or paste lines `2026-12-16 09:00 18:00`.
 - Fingerprint: WebAuthn platform authenticator per device (localStorage `whbio`); a convenience lock only, data is protected by the account login. Lock password 6-32 chars; lock time `P.lockMin` synced across devices.
 - Drive backup: Google Identity Services, scope drive.file, folder "Mohamed System Backups" (last 12), roster images in "Weekly Schedules". Client ID is stored in the synced setting `P.gClient`.
+- v6 tabs: work = dash / day (calendar+forgot+editor+extra) / rost (schedule+leaves+tasks) / month (summary+reports); money = sal (+slip+year) / mon (+expenses+custody) / acc (+debts+goals). Old ids are aliases in `go()` (ALIAS in features.js). Phone: ☰ drawer lists every menu with its tabs; #grp bar hidden on phone.
+- v6 overtime: a past day with a schedule, no punches and no leave is filled from the schedule in memory only (`days[d].__plan`, `fillPlan()`); never saved unless the user edits that day. Decided by MOHAMED 2026-12-16.
 - Money hidden by default (`setPriv(true)`), idle cover `#idleCv`.
 
 ## Test procedure (local, mocks)

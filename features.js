@@ -107,7 +107,7 @@
   });
   Object.assign(L.ar,{
     rsReading:'بنقرا الصورة…',rsReadOk:'اتقرا {n} يوم ✓',rsReadFail:'مقدرتش أقرا الصورة تلقائي (محتاج إنترنت أول مرة). الصورة اتحفظت، ضيف المواعيد بإيدك أو الصقها.',
-    rsChanged:'اتعدّل',rsWas:'كان',plT:'الدوام حسب الجدول',plToday:'دوام النهارده',plTom:'بكرا',plNone:'مفيش جدول لليوم ده',plUse:'سجّل حسب الجدول',plUsed:'اتسجّل اليوم حسب الجدول',rsNow:'دلوقتي',rsRestore:'ارجع للقديم',rsAck:'تمام، اطلعت',rsWeek:'مواعيد الأسبوع',rsH:'س',rsM:'د',
+    rsChanged:'اتعدّل',rsWas:'كان',plT:'الدوام حسب الجدول',plToday:'دوام النهارده',plTom:'بكرا',plNone:'مفيش جدول لليوم ده',plUse:'سجّل حسب الجدول',plUsed:'اتسجّل اليوم حسب الجدول',plAuto:'📋 مفيش بصمة لليوم ده، فالساعات والأوفر محسوبين من الجدول. لو اشتغلت غير كده عدّل المواعيد هنا.',rsNow:'دلوقتي',rsRestore:'ارجع للقديم',rsAck:'تمام، اطلعت',rsWeek:'مواعيد الأسبوع',rsH:'س',rsM:'د',
     rsWarnTotal:'الإجمالي المكتوب في الصورة {a} والمقروء {b}. راجع الأيام (ممكن يكون فيه شيفت بيكمل لأسبوع بعده).',rsWarnMiss:'ناقص {m} بعد منتصف الليل هيظهر في جدول الأسبوع الجاي',
     rsChgAlert:'الجدول اتعدّل: {d}',rsAllOk:'مفيش تعديلات عن الجدول القديم',rsPrevAdded:'اتضاف باقي شيفت {d} من الصورة دي',
     rsNoRead:'مفيش أيام اتقرت من الصورة',rsImgN:'نسخة',rsMan:'تعديل يدوي للمواعيد',rsHint:'تاريخ تقريبي للأسبوع (لو الصورة مفيهاش تواريخ واضحة)',
@@ -117,7 +117,7 @@
   });
   Object.assign(L.en,{
     rsReading:'Reading the photo…',rsReadOk:'Read {n} day(s) ✓',rsReadFail:'Could not read the photo automatically (needs internet the first time). The photo is saved, add the times by hand or paste them.',
-    rsChanged:'Changed',rsWas:'Was',plT:'Planned shift (schedule)',plToday:'Today shift',plTom:'Tomorrow',plNone:'No schedule for this day',plUse:'Log as scheduled',plUsed:'Day logged from the schedule',rsNow:'Now',rsRestore:'Restore old',rsAck:'OK, seen',rsWeek:'Week times',rsH:'h',rsM:'m',
+    rsChanged:'Changed',rsWas:'Was',plT:'Planned shift (schedule)',plToday:'Today shift',plTom:'Tomorrow',plNone:'No schedule for this day',plUse:'Log as scheduled',plUsed:'Day logged from the schedule',plAuto:'📋 No punch for this day, so hours and overtime come from the schedule. If you worked differently, edit the times here.',rsNow:'Now',rsRestore:'Restore old',rsAck:'OK, seen',rsWeek:'Week times',rsH:'h',rsM:'m',
     rsWarnTotal:'The photo says total {a} but the app read {b}. Check the days (a shift may continue into the next week).',rsWarnMiss:'{m} after midnight is missing, it will show in next week\'s schedule',
     rsChgAlert:'Schedule changed: {d}',rsAllOk:'No changes from the old schedule',rsPrevAdded:'Added the rest of the {d} shift from this photo',
     rsNoRead:'No days were read from the photo',rsImgN:'Version',rsMan:'Edit times by hand',rsHint:'Approximate week date (if the photo has no clear dates)',
@@ -952,8 +952,59 @@
   };
   try{T.ar.pinLen='الباسورد لازم يكون من ٦ لـ ٣٢ حرف أو رقم';T.en.pinLen='The password must be 6 to 32 characters';}catch(e){}
 
+
+
+  /* ================= v6: past days with a schedule but no punch count from the schedule ================= */
+  function fillPlan(){
+    try{
+      const td=today();
+      Object.keys(days).forEach(d=>{const a=days[d];if(a&&a.__plan){const p=RS.plan[d];if(!p||p.off||d>=td||leaves[d])delete days[d];}});
+      Object.keys(RS.plan).forEach(d=>{
+        if(d>=td||(P.startDate&&d<P.startDate))return;
+        if((days[d]||[]).length||leaves[d])return;
+        const p=RS.plan[d];if(!p||p.off||!p.p||!p.p.length)return;
+        const a=p.p.map(q=>({i:q.i,o:q.o}));Object.defineProperty(a,'__plan',{value:true});days[d]=a;
+      });
+    }catch(e){}
+  }
+  window.WHFromPlan=d=>!!(days[d]&&days[d].__plan);
+  const aaP=autoArchive;autoArchive=function(){fillPlan();return aaP.apply(this,arguments);};
+  const raP=renderAll;renderAll=function(){fillPlan();return raP.apply(this,arguments);};
+  const edP=renderEditor;renderEditor=function(){edP.apply(this,arguments);try{if(days[selDate]&&days[selDate].__plan){const c=$('#editor');const hd=c&&c.firstElementChild;const n=h('div',{class:'warn',style:'margin:8px 0',textContent:s('plAuto')});if(hd)hd.after(n);}}catch(e){}};
+
+  /* ================= v6: fewer, merged tabs ================= */
+  const MERGE=[
+    {id:'dash',cards:['today','dash']},
+    {id:'day',cards:['calCard','forgot','editor','extra']},
+    {id:'rost',cards:['rostCard','leaves','taskCard']},
+    {id:'month',cards:['monthCard','report']},
+    {id:'sal',cards:['salCard','slipCard','yrCard']},
+    {id:'mon',cards:['monCard','expCard','cusCard']},
+    {id:'acc',cards:['accCard','dbtCard','glCard']}];
+  const ALIAS={extra:'day',cal:'day',dayed:'day',lv:'rost',tk:'rost',rep:'month',yr:'sal',exp:'mon',cus:'mon',dbt:'acc',gl:'acc'};
+  function mergeTabs(){
+    MERGE.forEach(m=>{const S=SECTIONS.find(x=>x.id===m.id);if(!S)return;const extra=S.cards.filter(c=>m.cards.indexOf(c)<0&&c!=='rsBar');S.cards=(S.cards.indexOf('rsBar')>=0?['rsBar']:[]).concat(m.cards,extra);});
+    for(let i=SECTIONS.length-1;i>=0;i--)if(ALIAS[SECTIONS[i].id])SECTIONS.splice(i,1);
+    GROUPS.forEach(g=>{g.items=g.items.filter(id=>!ALIAS[id]);});
+    const wk=GROUPS.find(g=>g.id==='work');if(wk)wk.items=['dash','day','rost','month'];
+    const me=GROUPS.find(g=>g.id==='me');if(me)me.items=['sal','mon','acc'];
+    if(ALIAS[sec])sec=ALIAS[sec];
+  }
+  function orderCards(){
+    SECTIONS.forEach(S=>{let prev=null;S.cards.forEach(c=>{const e=document.getElementById(c);if(!e)return;if(prev&&prev.nextElementSibling!==e)prev.after(e);prev=e;});});
+  }
+  const goM=go;
+  go=function(id){const ed=id==='dayed';id=ALIAS[id]||id;goM(id);
+    if(ed)setTimeout(()=>{const e=$('#editor');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},60);};
+  const rnM=renderNav;
+  renderNav=function(){if(ALIAS[sec])sec=ALIAS[sec];try{orderCards();}catch(e){}rnM.apply(this,arguments);};
+  try{
+    Object.assign(T.ar,{nDay:'الأيام والتسجيل',nRost:'الجدول والإجازات',nMonth:'الملخص والتقارير',nSal:'الراتب والسنة',nMon:'حركة الفلوس',nAcc:'الحسابات والأهداف'});
+    Object.assign(T.en,{nDay:'Days & logging',nRost:'Schedule & leaves',nMonth:'Summary & reports',nSal:'Salary & year',nMon:'Money flow',nAcc:'Accounts & goals'});
+  }catch(e){}
+
   /* ================= start ================= */
-  safe(mountBulk)();safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();
+  safe(mountBulk)();safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();safe(mergeTabs)();safe(orderCards)();
   // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
   const rsTick=()=>{if(rsBusyF)return;rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
   rsTick();setInterval(rsTick,3000);
