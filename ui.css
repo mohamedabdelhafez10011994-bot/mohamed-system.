@@ -219,3 +219,36 @@ h2{font-size:16px}
 #xToast button{background:#e6b84f;color:#111;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}
 #xToast.in{animation:xin .25s ease-out}
 @keyframes xin{from{transform:translateY(12px);opacity:0}}
+
+/* ===== phone v2: full-width content + slide-in menu ===== */
+#navBtn,#navBk{display:none}
+@media (max-width:899px){
+  :root{--rail:0px}
+  main{margin-inline-start:0;padding:0 10px 150px}
+  .rail{width:min(82vw,300px);padding:18px 12px 24px;align-items:stretch;overflow-y:auto;transition:transform .28s var(--ease);box-shadow:0 0 40px rgba(0,0,0,.45);z-index:90}
+  html[dir=rtl] .rail{transform:translateX(104%)}
+  html[dir=ltr] .rail{transform:translateX(-104%)}
+  body.navopen .rail{transform:none}
+  #navBk{display:block;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+  body.navopen #navBk{opacity:1;pointer-events:auto}
+  .rfoot{display:block}
+  .brand{padding:2px 8px 14px}
+  .brand .sub{display:block}
+  .brand h1{font-size:17px;width:auto;height:auto;padding-inline-start:52px}
+  .rnav{flex:1;overflow-y:auto}
+  .ri{flex-direction:row;justify-content:flex-start;gap:13px;padding:12px;font-size:15px;text-align:start;border-radius:12px}
+  .ri .tx{flex:1;max-width:none;overflow-wrap:normal}
+  .pill::before{inset-inline-start:0;inset-inline-end:auto;inset-block:10px}
+  #navBtn{display:flex;align-items:center;justify-content:center;order:0;width:42px;height:42px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:0;flex:none}
+  .pg{position:sticky;top:0;z-index:40;align-items:center;gap:10px;padding:10px 0 8px;margin-bottom:6px;background:var(--bg);flex-wrap:nowrap}
+  .pgt{order:1;min-width:0}
+  .pgt h2{font-size:19px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pgt .sub{font-size:12px}
+  #langTop{order:2;padding:8px 12px}
+  #status{display:none}
+  .card{padding:14px;border-radius:18px;margin-bottom:10px}
+  .card h2{font-size:17px}
+  #qp{inset-inline-end:10px;bottom:70px;padding:6px 8px;gap:6px}
+  #qp button{padding:8px 14px;font-size:14px}
+  #xToast{bottom:auto;top:64px;margin-inline:auto}
+}

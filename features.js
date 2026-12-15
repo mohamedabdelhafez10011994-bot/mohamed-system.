@@ -526,8 +526,19 @@
       h('div',{class:'wrap',style:'margin-top:16px'},prev));
   };
 
+
+  /* ================= phone menu button ================= */
+  function mkNavBtn(){
+    const pg=$('#pg');if(!pg||$('#navBtn'))return;
+    const b=h('button',{id:'navBtn',type:'button','aria-label':'Menu',onclick:()=>document.body.classList.toggle('navopen')});
+    b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    pg.insertBefore(b,pg.firstChild);
+    document.body.append(h('div',{id:'navBk',onclick:()=>document.body.classList.remove('navopen')}));
+    document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rnav .ri'))setTimeout(()=>document.body.classList.remove('navopen'),60);},true);
+  }
+
   /* ================= start ================= */
-  safe(mountBulk)();safe(mkQp)();
+  safe(mountBulk)();safe(mkQp)();safe(mkNavBtn)();
   setInterval(safe(hook),700);hook();
   safe(()=>{renderNav();})();
   setTimeout(safe(autoSnap),12000);setTimeout(safe(driveAuto),16000);
