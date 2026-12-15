@@ -105,6 +105,26 @@
     idleT:'The app is covered for privacy',idleS:'Tap anywhere to continue. Your work and sync keep running.',
     drEvery:'How often to back up to Drive',drD:'Every day',drW:'Every week',drImg:'Schedule photos are also uploaded to a "Weekly Schedules" folder.'
   });
+  Object.assign(L.ar,{
+    rsReading:'بنقرا الصورة…',rsReadOk:'اتقرا {n} يوم ✓',rsReadFail:'مقدرتش أقرا الصورة تلقائي (محتاج إنترنت أول مرة). الصورة اتحفظت، ضيف المواعيد بإيدك أو الصقها.',
+    rsChanged:'اتعدّل',rsWas:'كان',rsNow:'دلوقتي',rsRestore:'ارجع للقديم',rsAck:'تمام، اطلعت',rsWeek:'مواعيد الأسبوع',rsH:'س',rsM:'د',
+    rsWarnTotal:'الإجمالي المكتوب في الصورة {a} والمقروء {b}. راجع الأيام (ممكن يكون فيه شيفت بيكمل لأسبوع بعده).',rsWarnMiss:'ناقص {m} بعد منتصف الليل هيظهر في جدول الأسبوع الجاي',
+    rsChgAlert:'الجدول اتعدّل: {d}',rsAllOk:'مفيش تعديلات عن الجدول القديم',rsPrevAdded:'اتضاف باقي شيفت {d} من الصورة دي',
+    rsNoRead:'مفيش أيام اتقرت من الصورة',rsImgN:'نسخة',rsMan:'تعديل يدوي للمواعيد',rsHint:'تاريخ تقريبي للأسبوع (لو الصورة مفيهاش تواريخ واضحة)',
+    bioT:'البصمة',bioSub:'افتح التطبيق بالبصمة على الجهاز ده بدل كتابة الباسورد. الباسورد بيفضل احتياطي.',bioOn:'فعّل البصمة على الجهاز ده',bioOff:'إلغاء البصمة',bioNeedPin:'اعمل باسورد للقفل الأول (من فوق).',
+    bioDone:'البصمة اتفعّلت على الجهاز ده ✓',bioFail:'مقدرناش نفعّل البصمة. اتأكد إن بصمة متسجّلة على الموبايل وجرب تاني.',bioNo:'الجهاز ده مش بيدعم البصمة داخل المتصفح',bioBtn:'افتح بالبصمة',bioIsOn:'البصمة مفعّلة على الجهاز ده',
+    pwNote:'الباسورد: من ٦ حروف أو أرقام لحد ٣٢. بيتحفظ مشفّر.'
+  });
+  Object.assign(L.en,{
+    rsReading:'Reading the photo…',rsReadOk:'Read {n} day(s) ✓',rsReadFail:'Could not read the photo automatically (needs internet the first time). The photo is saved, add the times by hand or paste them.',
+    rsChanged:'Changed',rsWas:'Was',rsNow:'Now',rsRestore:'Restore old',rsAck:'OK, seen',rsWeek:'Week times',rsH:'h',rsM:'m',
+    rsWarnTotal:'The photo says total {a} but the app read {b}. Check the days (a shift may continue into the next week).',rsWarnMiss:'{m} after midnight is missing, it will show in next week\'s schedule',
+    rsChgAlert:'Schedule changed: {d}',rsAllOk:'No changes from the old schedule',rsPrevAdded:'Added the rest of the {d} shift from this photo',
+    rsNoRead:'No days were read from the photo',rsImgN:'Version',rsMan:'Edit times by hand',rsHint:'Approximate week date (if the photo has no clear dates)',
+    bioT:'Fingerprint',bioSub:'Open the app with your fingerprint on this device instead of typing the password. The password stays as backup.',bioOn:'Enable fingerprint on this device',bioOff:'Disable fingerprint',bioNeedPin:'Set a lock password first (above).',
+    bioDone:'Fingerprint enabled on this device ✓',bioFail:'Could not enable fingerprint. Make sure a fingerprint is set on the phone and try again.',bioNo:'This device does not support fingerprint in the browser',bioBtn:'Unlock with fingerprint',bioIsOn:'Fingerprint is on for this device',
+    pwNote:'Password: 6 to 32 letters or digits. It is stored hashed.'
+  });
   try{T.ar.nRost=L.ar.nRost;T.en.nRost=L.en.nRost;}catch(e){}
   const s=(k,v)=>{let x=(L[lang]||L.ar)[k];if(x==null)x=L.ar[k];if(x==null)return k;if(v)Object.keys(v).forEach(n=>{x=x.replace('{'+n+'}',v[n]);});return x;};
   const hasD=()=>[days,extras,leaves,exps,mny,tasks,cinv,cfund,pays,adjs].some(o=>o&&Object.keys(o).length);
@@ -511,7 +531,7 @@
           e.big?h('span',{class:'sub',textContent:s('big')}):h('button',{textContent:s('undoB'),onclick:()=>undo(i)})))):h('div',{class:'sub',textContent:s('undoNone')}));
     }
   }
-  window.WHX={renderData:renderData,makeSnap:makeSnap};
+  window.WHX={renderData:renderData,makeSnap:makeSnap,rs:()=>RS,bar:()=>renderRsBar()};
 
   /* ================= lock when leaving the app ================= */
   let hidAt=0;
@@ -637,7 +657,7 @@
   }),10000);
 
   /* ================= work schedule (roster) ================= */
-  let RS={weeks:[],plan:{}},rsSel=null,rsDraft=null,rsMsg='',rsFile=null,rsBusyF=false,rsWsPick=null;
+  let RS={weeks:[],plan:{}},rsNotes=[],rsSel=null,rsDraft=null,rsMsg='',rsFile=null,rsBusyF=false,rsWsPick=null;
   const urlCache={};
   async function rsLoad(){try{if(typeof col==='undefined'||!col)return;const g=await col.doc('roster').get();if(g.exists){const d=g.data()||{};RS={weeks:d.weeks||[],plan:d.plan||{}};}}catch(e){}}
   async function rsSave(){try{await col.doc('roster').set(RS);}catch(e){}}
@@ -649,17 +669,82 @@
     im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(url);b?res(b):rej(new Error('blob'));},'image/jpeg',.85);};
     im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'));};im.src=url;});}
   async function imgUrl(id){if(urlCache[id])return urlCache[id];const b=await blobOf(id);if(!b)return null;urlCache[id]=URL.createObjectURL(b);return urlCache[id];}
-  async function rsUpload(){
-    if(rsBusyF)return;if(!rsFile){rsMsg=s('rsNoImg');renderRost();return;}
-    rsBusyF=true;rsMsg=s('rsBusy');renderRost();
+
+  /* ---- reading the photo (OCR in the browser) ---- */
+  function loadTess(){return new Promise((res,rej)=>{
+    if(window.Tesseract)return res(window.Tesseract);
+    const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('tess'));sc.onerror=()=>rej(new Error('tess-load'));document.head.append(sc);});}
+  function prepCanvas(file){return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      let k=1;if(im.width<2400)k=Math.min(2.5,2400/im.width);else if(im.width>3200)k=3200/im.width;
+      const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+      const d=x.getImageData(0,0,c.width,c.height),px=d.data;let sum=0,n=0;
+      for(let i=0;i<px.length;i+=16){sum+=0.3*px[i]+0.59*px[i+1]+0.11*px[i+2];n++;}
+      const inv=(sum/n)<115;
+      for(let i=0;i<px.length;i+=4){let g=0.3*px[i]+0.59*px[i+1]+0.11*px[i+2];if(inv)g=255-g;px[i]=px[i+1]=px[i+2]=g;}
+      x.putImageData(d,0,0);URL.revokeObjectURL(url);res(c);};
+    im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'));};im.src=url;});}
+  async function ocrWords(file){
+    const T=await loadTess(),cv=await prepCanvas(file),w=await T.createWorker('eng');
     try{
-      const blob=await shrink(rsFile),a=await claude.use('assets'),up=await a.upload(blob);
-      const ws=rsWsPick||wsOf(today()),old=RS.weeks.find(w=>w.ws===ws);
-      if(old){try{await a.delete(old.img);}catch(e){}RS.weeks=RS.weeks.filter(w=>w!==old);}
-      RS.weeks.unshift({ws:ws,img:up.id,at:Date.now(),size:blob.size});RS.weeks.sort((x,y)=>y.ws<x.ws?-1:1);
-      await rsSave();rsFile=null;rsMsg=s('rsSaved');rsSel=ws;rsDraft=null;
-    }catch(e){rsMsg=s('rsBad');}
-    finally{rsBusyF=false;renderRost();renderRsBar();}
+      await w.setParameters({tessedit_pageseg_mode:'11'});
+      const r=await w.recognize(cv),d=r.data;let ws=d.words;
+      if(!ws&&d.blocks){ws=[];d.blocks.forEach(b=>b.paragraphs.forEach(p=>p.lines.forEach(l=>l.words.forEach(x=>ws.push(x)))));}
+      return (ws||[]).map(x=>({text:x.text,x0:x.bbox.x0,y0:x.bbox.y0,x1:x.bbox.x1,y1:x.bbox.y1,conf:x.confidence}));
+    }finally{try{await w.terminate();}catch(e){}}
+  }
+  const sig=p=>p?(p.off?'off':(p.p||[]).map(q=>q.i+'-'+q.o).join(',')):'';
+  const fmtT=m=>hm(m)+(m>=1440?'⁺¹':'');
+  const fmtP=p=>!p?'—':(p.off?s('rsOff'):(p.p&&p.p.length?p.p.map(q=>fmtT(q.i)+' → '+fmtT(q.o)).join(' ، '):'—'));
+  const minsOf=p=>p&&!p.off&&p.p?p.p.reduce((a,q)=>a+q.o-q.i,0):0;
+  const hrsTxt=m=>Math.floor(m/60)+s('rsH')+(m%60?' '+(m%60)+s('rsM'):'');
+  /* apply days to the plan: keeps the old version of any changed day and marks it */
+  function applyDays(list,opt){
+    const ch=[];
+    list.forEach(d=>{
+      const nv={off:d.off?1:0,p:d.off?[]:(d.p||[]).map(q=>({i:q.i,o:q.o}))};
+      if(!nv.off&&!nv.p.length)return;
+      const old=RS.plan[d.date];
+      if(old&&sig(old)!==sig(nv)){
+        const hist=(old.hist||[]);hist.unshift({off:old.off?1:0,p:old.p||[],at:Date.now()});
+        RS.plan[d.date]={off:nv.off,p:nv.p,hist:hist.slice(0,5),chg:Date.now()};
+        ch.push({date:d.date,was:{off:old.off,p:old.p},now:nv});
+      }else if(!old)RS.plan[d.date]={off:nv.off,p:nv.p};
+    });
+    return ch;
+  }
+  async function rsRun(file){
+    if(rsBusyF)return;if(!file){rsMsg=s('rsNoImg');renderRost();return;}
+    rsBusyF=true;rsMsg=s('rsBusy');renderRost();
+    let up=null,blob=null;
+    try{
+      blob=await shrink(file);const a=await claude.use('assets');up=await a.upload(blob);
+    }catch(e){rsMsg=s('rsBad');rsBusyF=false;renderRost();return;}
+    let ws=rsWsPick||wsOf(today()),notes=[],changes=[];
+    try{
+      rsMsg=s('rsReading');renderRost();
+      const words=await ocrWords(file),RP=window.RosterParse;
+      const r=RP.parse(words,{near:rsWsPick||today()});
+      if(!r.ok||!r.days.length)throw new Error('parse');
+      ws=r.ws;
+      changes=applyDays(r.days);
+      // the part of the previous day's shift that continues into this week's first day
+      if(r.before&&r.before.length){
+        const pd=addD(ws,-1),pl=RS.plan[pd];
+        if(pl&&!pl.off){const m=(pl.p||[]).slice();r.before.forEach(x=>{if(!m.some(q=>q.i===x.i&&q.o===x.o))m.push(x);});m.sort((x,y)=>x.i-y.i);
+          const mm=[];m.forEach(x=>{const l=mm[mm.length-1];if(l&&x.i<=l.o)l.o=Math.max(l.o,x.o);else mm.push({i:x.i,o:x.o});});
+          if(sig({p:mm})!==sig(pl)){const hist=(pl.hist||[]);hist.unshift({off:0,p:pl.p||[],at:Date.now()});RS.plan[pd]={off:0,p:mm,hist:hist.slice(0,5),chg:Date.now()};notes.push(s('rsPrevAdded',{d:pd}));}}
+      }
+      if(r.totalMin!=null&&Math.abs(r.totalMin-r.parsedMin)>4)notes.push(s('rsWarnTotal',{a:hrsTxt(r.totalMin),b:hrsTxt(r.parsedMin)}));
+      r.days.forEach(d=>{if(d.missing)notes.push(d.date.slice(5)+': '+s('rsWarnMiss',{m:hrsTxt(d.missing)}));});
+      rsMsg=s('rsReadOk',{n:r.days.filter(d=>d.off||d.p.length).length})+(changes.length?'  •  '+s('rsChgAlert',{d:changes.map(c=>c.date.slice(5)).join(' ، ')}):'  •  '+(RS.weeks.some(w=>w.ws===ws)?s('rsAllOk'):''));
+    }catch(e){rsMsg=s('rsReadFail');}
+    RS.weeks.unshift({ws:ws,img:up.id,at:Date.now(),size:blob.size});RS.weeks.sort((x,y)=>y.ws<x.ws?-1:(y.ws>x.ws?1:y.at-x.at));
+    try{await rsSave();}catch(e){}
+    rsNotes=notes;rsSel=ws;rsDraft=null;rsFile=null;rsBusyF=false;renderRost();renderRsBar();
   }
   function draftFor(ws){
     const d={};for(let i=0;i<7;i++){const dt=addD(ws,i),p=RS.plan[dt];d[dt]=p?JSON.parse(JSON.stringify(p)):{off:0,p:[]};}
@@ -678,16 +763,31 @@
     });
     return {out:out,n:n};
   }
+  function weekView(ws){
+    const box=h('div',{class:'rsplan'});
+    for(let i=0;i<7;i++){
+      const dt=addD(ws,i),pl=RS.plan[dt];
+      const isChg=pl&&pl.chg,old=pl&&pl.hist&&pl.hist[0];
+      const row=h('div',{class:'rsd'+(isChg?' chg':'')+(pl&&pl.off?' off':'')+(dt===today()?' tdy':'')},
+        h('div',{class:'rsh'},h('b',{textContent:dn(dt,true)+' '+dt.slice(5)}),isChg?h('span',{class:'rsb',textContent:'⚡ '+s('rsChanged')}):'',pl&&!pl.off&&minsOf(pl)?h('span',{class:'sub',textContent:hrsTxt(minsOf(pl))}):''),
+        h('div',{class:'rst',textContent:pl?fmtP(pl):'—'}));
+      if(isChg&&old){row.append(h('div',{class:'rsw2'},h('span',{textContent:s('rsWas')+': '+fmtP(old)}),
+        h('div',{class:'row'},h('button',{textContent:s('rsRestore'),onclick:async()=>{const cur={off:pl.off,p:pl.p,at:Date.now()};const hist=(pl.hist||[]).slice(1);hist.unshift(cur);RS.plan[dt]={off:old.off,p:old.p,hist:hist.slice(0,5),chg:Date.now()};await rsSave();renderRost();renderRsBar();}}),
+          h('button',{textContent:s('rsAck'),onclick:async()=>{delete pl.chg;await rsSave();renderRost();renderRsBar();}}))));}
+      box.append(row);
+    }
+    return box;
+  }
   function renderRost(){
     const c=$('#rostCard');if(!c)return;
     const wsPick=rsWsPick||wsOf(today());
-    const fi=h('input',{type:'file',accept:'image/*',style:'display:none',onchange:e=>{rsFile=e.target.files[0]||null;e.target.value='';renderRost();}});
+    const fi=h('input',{type:'file',accept:'image/*',style:'display:none',onchange:e=>{const fl=e.target.files[0]||null;e.target.value='';if(fl)rsRun(fl);}});
     const kids=[h('h2',{textContent:s('rsT')}),h('div',{class:'sub',style:'margin-bottom:10px',textContent:s('rsSub')}),
       h('div',{class:'grid2'},
-        h('div',{class:'fld'},h('label',{textContent:s('rsWk')}),h('input',{type:'date',value:wsPick,onchange:e=>{if(e.target.value){rsWsPick=wsOf(e.target.value);renderRost();}}})),
-        h('div',{class:'fld'},h('label',{textContent:'📷'}),h('div',{class:'row'},fi,h('button',{textContent:rsFile?('✓ '+rsFile.name.slice(0,18)):s('rsPick'),onclick:()=>fi.click()}),h('button',{class:'pri',disabled:rsBusyF,textContent:s('rsUp'),onclick:rsUpload})))),
+        h('div',{class:'fld'},h('label',{textContent:s('rsHint')}),h('input',{type:'date',value:wsPick,onchange:e=>{if(e.target.value){rsWsPick=wsOf(e.target.value);renderRost();}}})),
+        h('div',{class:'fld'},h('label',{textContent:'📷'}),h('div',{class:'row'},fi,h('button',{class:'pri',disabled:rsBusyF,textContent:s('rsPick'),onclick:()=>fi.click()})))),
       rsMsg?h('div',{class:'sub',style:'margin-top:8px',textContent:rsMsg}):'',
-      h('div',{class:'sub',style:'margin-top:8px;opacity:.85',textContent:s('rsRead')}),
+      ...rsNotes.map(n=>h('div',{class:'sub',style:'margin-top:4px;color:var(--ot)',textContent:'⚠ '+n})),
       h('h3',{class:'dx-h',style:'margin-top:20px',textContent:s('rsList')})];
     const list=h('div',{class:'rsw'});
     if(!RS.weeks.length)list.append(h('div',{class:'sub',textContent:s('rsNone')}));
@@ -699,11 +799,13 @@
         h('div',{class:'row'},h('button',{textContent:s('rsEdit'),onclick:()=>{rsSel=w.ws;rsDraft=null;renderRost();}}),h('button',{textContent:s('rsDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{try{const a=await claude.use('assets');await a.delete(w.img);}catch(e){}RS.weeks=RS.weeks.filter(x=>x!==w);if(rsSel===w.ws)rsSel=null;await rsSave();renderRost();renderRsBar();})}))));
     });
     kids.push(list);
+    kids.push(h('h3',{class:'dx-h',style:'margin-top:22px',textContent:s('rsWeek')+' '+(rsSel||wsPick)+' → '+addD(rsSel||wsPick,6)}));
+    kids.push(weekView(rsSel||wsPick));
     // plan editor (also works without a photo)
     const edWs=rsSel||wsPick;
     if(!rsDraft||rsDraft.ws!==edWs)rsDraft={ws:edWs,d:draftFor(edWs)};
     const prev=RS.weeks.find(w=>w.ws===edWs);
-    kids.push(h('h3',{class:'dx-h',style:'margin-top:22px',textContent:s('rsPlanT')+' '+edWs+' → '+addD(edWs,6)}));
+    kids.push(h('h3',{class:'dx-h',style:'margin-top:26px',textContent:s('rsMan')}));
     if(prev){const im2=h('img',{alt:'',style:'max-width:100%;border-radius:10px;margin:6px 0;cursor:pointer'});imgUrl(prev.img).then(u=>{if(u)im2.src=u;});im2.onclick=()=>{const v=h('div',{id:'rsView',onclick:()=>v.remove()},h('img',{src:im2.src}),h('button',{class:'pri',textContent:s('rsClose')}));document.body.append(v);};kids.push(im2);}
     const plan=h('div',{class:'rsplan'});
     Object.keys(rsDraft.d).forEach(dt=>{
@@ -722,10 +824,11 @@
     const pm=h('div',{class:'sub',style:'margin-top:6px'});
     kids.push(plan,
       h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'pri',textContent:s('rsSavePlan'),onclick:async()=>{
-        Object.keys(rsDraft.d).forEach(dt=>{const x=rsDraft.d[dt];if(x.off)RS.plan[dt]={off:1,p:[]};else if(x.p.length)RS.plan[dt]={off:0,p:x.p.map(q=>({i:q.i,o:q.o}))};else delete RS.plan[dt];});
+        applyDays(Object.keys(rsDraft.d).map(dt=>{const x=rsDraft.d[dt];return {date:dt,off:x.off,p:x.p};}));
+        Object.keys(rsDraft.d).forEach(dt=>{const x=rsDraft.d[dt];if(!x.off&&!x.p.length)delete RS.plan[dt];});
         await rsSave();rsMsg=s('rsPlanOk');renderRost();renderRsBar();}})),
       h('details',{style:'margin-top:14px'},h('summary',{textContent:s('rsPaste'),style:'cursor:pointer;font-weight:700'}),ta,
-        h('div',{class:'row',style:'margin-top:6px'},h('button',{textContent:s('rsPasteB'),onclick:async()=>{const r=parsePaste(ta.value);if(!r.n){pm.textContent=s('rsPasteE');return;}Object.assign(RS.plan,r.out);await rsSave();rsDraft=null;pm.textContent=s('rsPasteN',{n:r.n});renderRost();renderRsBar();}})),pm));
+        h('div',{class:'row',style:'margin-top:6px'},h('button',{textContent:s('rsPasteB'),onclick:async()=>{const r=parsePaste(ta.value);if(!r.n){pm.textContent=s('rsPasteE');return;}applyDays(Object.keys(r.out).map(dt=>({date:dt,off:r.out[dt].off,p:r.out[dt].p})));await rsSave();rsDraft=null;pm.textContent=s('rsPasteN',{n:r.n});renderRost();renderRsBar();}})),pm));
     c.replaceChildren(...kids);
   }
   function mountRost(){
@@ -743,6 +846,9 @@
     if(!hasRoster(w0))out.push({c:'warn',t:s('alNoRost',{w:w0}),b:s('alGo'),f:()=>{rsWsPick=w0;rsSel=null;go('rost');renderRost();}});
     else{const dLeft=Math.round((new Date(addD(w0,7)+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);const w1=addD(w0,7);
       if(dLeft<=2&&!hasRoster(w1))out.push({c:'warn',t:s('alNext'),b:s('alGo'),f:()=>{rsWsPick=w1;rsSel=null;go('rost');renderRost();}});}
+    // changed days (not acknowledged yet)
+    const chd=Object.keys(RS.plan).filter(d=>RS.plan[d].chg&&d>=addD(td,-1)).sort();
+    if(chd.length)out.push({c:'bad',t:s('rsChgAlert',{d:chd.map(d=>dn(d,true)+' '+d.slice(5)+' ('+s('rsWas')+' '+fmtP(RS.plan[d].hist&&RS.plan[d].hist[0])+' ← '+fmtP(RS.plan[d])+')').join('  |  ')}),b:s('rsAck'),f:async()=>{chd.forEach(d=>{delete RS.plan[d].chg;});await rsSave();renderRost();renderRsBar();}});
     // today vs plan
     const pl=planOf2(td),dd=days[td]||[];
     if(pl&&!pl.off&&pl.p&&pl.p.length){
@@ -766,6 +872,58 @@
   }
   const ra2=renderAll;renderAll=function(){ra2();try{renderRsBar();}catch(e){}};
   setInterval(safe(()=>{renderRsBar();}),60000);
+
+
+  /* ================= fingerprint unlock (WebAuthn, per device) ================= */
+  const BK='whbio';
+  const bioId=()=>{try{return localStorage.getItem(BK);}catch(e){return null;}};
+  const b64e=b=>btoa(String.fromCharCode.apply(null,Array.from(new Uint8Array(b)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const b64d=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';return Uint8Array.from(atob(x),c=>c.charCodeAt(0));};
+  async function bioSupported(){try{return !!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());}catch(e){return false;}}
+  async function bioEnable(){
+    const ch=crypto.getRandomValues(new Uint8Array(32)),uid=crypto.getRandomValues(new Uint8Array(16));
+    const cr=await navigator.credentials.create({publicKey:{challenge:ch,rp:{name:'Mohamed System',id:location.hostname},user:{id:uid,name:'owner',displayName:'Mohamed System'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    if(!cr)throw new Error('none');
+    localStorage.setItem(BK,b64e(cr.rawId));
+  }
+  let bioTry=false;
+  async function bioUnlock(){
+    const id=bioId();if(!id||bioTry)return false;bioTry=true;
+    try{
+      const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:b64d(id)}],userVerification:'required',timeout:60000}});
+      if(!a)return false;
+      unlocked=true;lastAct=Date.now();myAct=Date.now();try{sessionStorage.setItem('whun','1');}catch(e){}
+      $('#lock').replaceChildren();checkLock();return true;
+    }catch(e){return false;}
+    finally{bioTry=false;}
+  }
+  const bl0=buildLock;
+  buildLock=function(){
+    bl0.apply(this,arguments);
+    try{
+      if(!bioId())return;const l=$('#lock');if(!l)return;
+      l.append(h('button',{class:'pri',style:'margin-top:12px;font-size:17px',textContent:'👆 '+s('bioBtn'),onclick:()=>bioUnlock()}));
+      setTimeout(()=>{if(!document.hidden)bioUnlock();},350);
+    }catch(e){}
+  };
+  const rsec2=renderSec;
+  renderSec=function(){
+    rsec2();
+    try{
+      const b=$('#secBox');if(!b)return;
+      b.append(h('div',{class:'sub',style:'margin-top:6px',textContent:s('pwNote')}));
+      const box=h('div',{style:'margin-top:16px'},h('b',{textContent:'👆 '+s('bioT')}),h('div',{class:'sub',style:'margin:4px 0 8px',textContent:s('bioSub')}));
+      const msg=h('div',{class:'sub',style:'margin-top:6px'});
+      if(!pinHash)box.append(h('div',{class:'sub',textContent:s('bioNeedPin')}));
+      else if(bioId())box.append(h('div',{class:'sub',textContent:'✓ '+s('bioIsOn')}),h('div',{class:'row',style:'margin-top:6px'},h('button',{textContent:s('bioOff'),onclick:()=>{try{localStorage.removeItem(BK);}catch(e){}renderSec();}})));
+      else box.append(h('div',{class:'row'},h('button',{class:'pri',textContent:s('bioOn'),onclick:async()=>{
+        if(!(await bioSupported())){msg.textContent=s('bioNo');return;}
+        try{await bioEnable();renderSec();}catch(e){msg.textContent=s('bioFail');}}})),msg);
+      b.append(box);
+    }catch(e){}
+  };
+  try{T.ar.pinLen='الباسورد لازم يكون من ٦ لـ ٣٢ حرف أو رقم';T.en.pinLen='The password must be 6 to 32 characters';}catch(e){}
 
   /* ================= start ================= */
   safe(mountBulk)();safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();

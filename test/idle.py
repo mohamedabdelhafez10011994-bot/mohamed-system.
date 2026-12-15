@@ -1,0 +1,11 @@
+exec(open('shot.py').read().split("with sync_playwright")[0])
+with sync_playwright() as pw:
+    br=pw.chromium.launch(); ctx,p=mk(br,1280,800,False,'ar'); login(p,'idl@test.com')
+    p.evaluate("P.lockMin=1;setPriv(false)");print('priv before',p.evaluate("priv"))
+    p.wait_for_timeout(80000)
+    print('cover:',p.locator('#idleCv').count(),'priv:',p.evaluate("priv"))
+    p.screenshot(path='shots/idle.png')
+    p.mouse.click(300,300);p.wait_for_timeout(400)
+    print('after tap cover:',p.locator('#idleCv').count(),'punch btn works:',p.locator('#today button').count()>0)
+    print('errors',[e for e in errs if 'vibrate' not in e])
+    br.close()

@@ -1334,7 +1334,7 @@ function setPriv(v){priv=!!v;try{localStorage.setItem('whpriv',priv?'1':'0');}ca
 function checkLock(){const l=$('#lock');l.hidden=!pinHash||unlocked;if(!l.hidden&&!l.firstChild)buildLock();updPrivBtn();}
 function updPrivBtn(){let b=$('#privBtn');if(!b){b=h('button',{id:'privBtn',style:'position:fixed;bottom:12px;inset-inline-end:12px;z-index:50;width:42px;height:42px;border-radius:50%;padding:0;font-size:18px;opacity:.85',onclick:()=>setPriv(!priv)});document.body.append(b);}b.textContent=priv?'🙈':'👁';b.title=t('privT');}
 function buildLock(){
-  const inp=h('input',{type:'password',inputMode:'numeric',maxLength:8,style:'font-size:22px;text-align:center;width:180px'}),er=h('div',{class:'warn'});
+  const inp=h('input',{type:'password',autocomplete:'current-password',maxLength:32,style:'font-size:22px;text-align:center;width:min(260px,80vw)'}),er=h('div',{class:'warn'});
   const go=async()=>{
     let f={n:0,u:0};try{f=JSON.parse(localStorage.getItem('whfail')||'null')||f;}catch(e){}
     const w=f.u-Date.now();if(w>0){er.textContent=t('pinWait')+' '+Math.ceil(w/1000)+'s';return;}
@@ -1354,11 +1354,11 @@ function buildLock(){
   setTimeout(()=>inp.focus(),50);
 }
 function renderSec(){
-  const inp=h('input',{type:'password',inputMode:'numeric',maxLength:8,placeholder:t('pinPh')}),msg=h('span',{class:'sub'});
+  const inp=h('input',{type:'password',maxLength:32,placeholder:t('pinPh')}),msg=h('span',{class:'sub'});
   const lk=h('select',{onchange:e=>{P.lockMin=+e.target.value;saveSettings();}},[0,1,2,5,10,15,30].map(v=>h('option',{value:String(v),textContent:v?v+' '+t('minU'):t('lkOff')})));lk.value=String(P.lockMin==null?5:P.lockMin);
   $('#secBox').replaceChildren(h('h2',{textContent:t('secT')}),
     h('div',{class:'row'},inp,
-      h('button',{textContent:t('pinSet'),onclick:async()=>{if(!/^\d{6,8}$/.test(inp.value)){msg.textContent=t('pinLen');return;}pinHash=await pinNew(inp.value);unlocked=true;lastAct=Date.now();try{sessionStorage.setItem('whun','1');}catch(e){}saveSettings();msg.textContent=t('pinOk');inp.value='';renderSec();}}),
+      h('button',{textContent:t('pinSet'),onclick:async()=>{if(!/^.{6,32}$/.test(inp.value)){msg.textContent=t('pinLen');return;}pinHash=await pinNew(inp.value);unlocked=true;lastAct=Date.now();try{sessionStorage.setItem('whun','1');}catch(e){}saveSettings();msg.textContent=t('pinOk');inp.value='';renderSec();}}),
       pinHash?h('button',{textContent:t('pinDel'),onclick:async()=>{if(!(await pinCheck(inp.value))){msg.textContent=t('pinBad');return;}pinHash='';saveSettings();msg.textContent=t('pinOk');inp.value='';checkLock();renderSec();}}):'',
       pinHash?h('button',{textContent:t('lockNow'),onclick:lockNow}):'',msg),
     pinHash?h('div',{class:'row',style:'margin-top:10px'},h('label',{textContent:t('lkAfter')+' '}),lk):'',
@@ -1773,6 +1773,7 @@ init();
 </script>
 <script src="ui.js"></script>
 <script src="settings.js"></script>
+<script src="rosterparse.js"></script>
 <script src="features.js"></script>
 </body>
 </html>
