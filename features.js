@@ -720,10 +720,14 @@
     if(rsBusyF)return;if(!file){rsMsg=s('rsNoImg');renderRost();return;}
     rsBusyF=true;rsMsg=s('rsBusy');renderRost();
     let up=null,blob=null;
+    try{blob=await shrink(file);}catch(e){blob=file;}
     try{
-      blob=await shrink(file);const a=await claude.use('assets');up=await a.upload(blob);
-    }catch(e){rsMsg=s('rsBad');rsBusyF=false;renderRost();return;}
+      const a=await claude.use('assets');if(!a)throw new Error('no storage');up=await a.upload(blob);
+    }catch(e){rsMsg=s('rsBad')+' ('+((e&&e.message)||e)+')';rsBusyF=false;renderRost();return;}
     let ws=rsWsPick||wsOf(today()),notes=[],changes=[];
+    // keep the photo right away, before reading it, so nothing is lost if reading fails or the app is closed
+    const ent={ws:ws,img:up.id,at:Date.now(),size:blob.size};RS.weeks.unshift(ent);
+    try{await rsSave();}catch(e){}
     try{
       rsMsg=s('rsReading');renderRost();
       const words=await ocrWords(file),RP=window.RosterParse;
@@ -741,8 +745,8 @@
       if(r.totalMin!=null&&Math.abs(r.totalMin-r.parsedMin)>4)notes.push(s('rsWarnTotal',{a:hrsTxt(r.totalMin),b:hrsTxt(r.parsedMin)}));
       r.days.forEach(d=>{if(d.missing)notes.push(d.date.slice(5)+': '+s('rsWarnMiss',{m:hrsTxt(d.missing)}));});
       rsMsg=s('rsReadOk',{n:r.days.filter(d=>d.off||d.p.length).length})+(changes.length?'  •  '+s('rsChgAlert',{d:changes.map(c=>c.date.slice(5)).join(' ، ')}):'  •  '+(RS.weeks.some(w=>w.ws===ws)?s('rsAllOk'):''));
-    }catch(e){rsMsg=s('rsReadFail');}
-    RS.weeks.unshift({ws:ws,img:up.id,at:Date.now(),size:blob.size});RS.weeks.sort((x,y)=>y.ws<x.ws?-1:(y.ws>x.ws?1:y.at-x.at));
+    }catch(e){rsMsg=s('rsReadFail')+(e&&e.message&&e.message!=='parse'?' ('+e.message+')':'');}
+    ent.ws=ws;RS.weeks.sort((x,y)=>y.ws<x.ws?-1:(y.ws>x.ws?1:y.at-x.at));
     try{await rsSave();}catch(e){}
     rsNotes=notes;rsSel=ws;rsDraft=null;rsFile=null;rsBusyF=false;renderRost();renderRsBar();
   }
@@ -781,11 +785,11 @@
   function renderRost(){
     const c=$('#rostCard');if(!c)return;
     const wsPick=rsWsPick||wsOf(today());
-    const fi=h('input',{type:'file',accept:'image/*',style:'display:none',onchange:e=>{const fl=e.target.files[0]||null;e.target.value='';if(fl)rsRun(fl);}});
+    let fi=document.getElementById('rsFile');if(!fi){fi=h('input',{id:'rsFile',type:'file',accept:'image/*',style:'display:none',onchange:e=>{const fl=e.target.files[0]||null;e.target.value='';if(fl)rsRun(fl);}});document.body.append(fi);}
     const kids=[h('h2',{textContent:s('rsT')}),h('div',{class:'sub',style:'margin-bottom:10px',textContent:s('rsSub')}),
       h('div',{class:'grid2'},
         h('div',{class:'fld'},h('label',{textContent:s('rsHint')}),h('input',{type:'date',value:wsPick,onchange:e=>{if(e.target.value){rsWsPick=wsOf(e.target.value);renderRost();}}})),
-        h('div',{class:'fld'},h('label',{textContent:'📷'}),h('div',{class:'row'},fi,h('button',{class:'pri',disabled:rsBusyF,textContent:s('rsPick'),onclick:()=>fi.click()})))),
+        h('div',{class:'fld'},h('label',{textContent:'📷'}),h('div',{class:'row'},h('button',{class:'pri',disabled:rsBusyF,textContent:s('rsPick'),onclick:()=>fi.click()})))),
       rsMsg?h('div',{class:'sub',style:'margin-top:8px',textContent:rsMsg}):'',
       ...rsNotes.map(n=>h('div',{class:'sub',style:'margin-top:4px;color:var(--ot)',textContent:'⚠ '+n})),
       h('h3',{class:'dx-h',style:'margin-top:20px',textContent:s('rsList')})];
