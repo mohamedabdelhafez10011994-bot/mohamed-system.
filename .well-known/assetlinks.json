@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.netlify.superlative_pegasus_4abb59.twa",
+    "sha256_cert_fingerprints": ["1B:67:CF:60:88:F0:A8:4F:46:B7:D5:C8:3E:EA:B1:B9:53:96:1B:B7:72:F2:4D:3F:2F:AA:DE:CA:2A:C8:C3:EE"]
+  }
+}]
