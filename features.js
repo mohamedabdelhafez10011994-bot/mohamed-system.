@@ -107,7 +107,7 @@
   });
   Object.assign(L.ar,{
     rsReading:'بنقرا الصورة…',rsReadOk:'اتقرا {n} يوم ✓',rsReadFail:'مقدرتش أقرا الصورة تلقائي (محتاج إنترنت أول مرة). الصورة اتحفظت، ضيف المواعيد بإيدك أو الصقها.',
-    rsChanged:'اتعدّل',rsWas:'كان',rsNow:'دلوقتي',rsRestore:'ارجع للقديم',rsAck:'تمام، اطلعت',rsWeek:'مواعيد الأسبوع',rsH:'س',rsM:'د',
+    rsChanged:'اتعدّل',rsWas:'كان',plT:'الدوام حسب الجدول',plToday:'دوام النهارده',plTom:'بكرا',plNone:'مفيش جدول لليوم ده',plUse:'سجّل حسب الجدول',plUsed:'اتسجّل اليوم حسب الجدول',rsNow:'دلوقتي',rsRestore:'ارجع للقديم',rsAck:'تمام، اطلعت',rsWeek:'مواعيد الأسبوع',rsH:'س',rsM:'د',
     rsWarnTotal:'الإجمالي المكتوب في الصورة {a} والمقروء {b}. راجع الأيام (ممكن يكون فيه شيفت بيكمل لأسبوع بعده).',rsWarnMiss:'ناقص {m} بعد منتصف الليل هيظهر في جدول الأسبوع الجاي',
     rsChgAlert:'الجدول اتعدّل: {d}',rsAllOk:'مفيش تعديلات عن الجدول القديم',rsPrevAdded:'اتضاف باقي شيفت {d} من الصورة دي',
     rsNoRead:'مفيش أيام اتقرت من الصورة',rsImgN:'نسخة',rsMan:'تعديل يدوي للمواعيد',rsHint:'تاريخ تقريبي للأسبوع (لو الصورة مفيهاش تواريخ واضحة)',
@@ -117,7 +117,7 @@
   });
   Object.assign(L.en,{
     rsReading:'Reading the photo…',rsReadOk:'Read {n} day(s) ✓',rsReadFail:'Could not read the photo automatically (needs internet the first time). The photo is saved, add the times by hand or paste them.',
-    rsChanged:'Changed',rsWas:'Was',rsNow:'Now',rsRestore:'Restore old',rsAck:'OK, seen',rsWeek:'Week times',rsH:'h',rsM:'m',
+    rsChanged:'Changed',rsWas:'Was',plT:'Planned shift (schedule)',plToday:'Today shift',plTom:'Tomorrow',plNone:'No schedule for this day',plUse:'Log as scheduled',plUsed:'Day logged from the schedule',rsNow:'Now',rsRestore:'Restore old',rsAck:'OK, seen',rsWeek:'Week times',rsH:'h',rsM:'m',
     rsWarnTotal:'The photo says total {a} but the app read {b}. Check the days (a shift may continue into the next week).',rsWarnMiss:'{m} after midnight is missing, it will show in next week\'s schedule',
     rsChgAlert:'Schedule changed: {d}',rsAllOk:'No changes from the old schedule',rsPrevAdded:'Added the rest of the {d} shift from this photo',
     rsNoRead:'No days were read from the photo',rsImgN:'Version',rsMan:'Edit times by hand',rsHint:'Approximate week date (if the photo has no clear dates)',
@@ -660,7 +660,7 @@
   let RS={weeks:[],plan:{}},rsNotes=[],rsSel=null,rsDraft=null,rsMsg='',rsFile=null,rsBusyF=false,rsWsPick=null;
   const urlCache={};
   async function rsLoad(){try{if(typeof col==='undefined'||!col)return;const g=await col.doc('roster').get();if(g.exists){const d=g.data()||{};RS={weeks:d.weeks||[],plan:d.plan||{}};}}catch(e){}}
-  async function rsSave(){try{await col.doc('roster').set(RS);}catch(e){}}
+  async function rsSave(){try{await col.doc('roster').set(RS);}catch(e){}try{rsSpread();}catch(e){}}
   const wsOf=d=>weekStart(d);
   const planOf2=d=>RS.plan[d]||null;
   const hasRoster=k=>RS.weeks.some(w=>w.ws===k)||Array.from({length:7},(_,i)=>addD(k,i)).some(d=>RS.plan[d]);
@@ -874,6 +874,29 @@
   setInterval(safe(()=>{renderRsBar();}),60000);
 
 
+
+  /* ================= the schedule across the whole app ================= */
+  // a day in the uploaded schedule decides by itself whether it is a rest day
+  const isOff0=isOff;
+  isOff=function(d){const p=RS.plan[d];if(p)return !!p.off||isMarked(d)||!!(leaves[d]&&leaves[d].type==='holiday');return isOff0(d);};
+  window.WHPlan=d=>RS.plan[d]||null;
+  window.WHPlanTxt=p=>fmtP(p);
+  let rsSigAll='';
+  function rsSpread(){const g=JSON.stringify(RS.plan);if(g===rsSigAll)return;rsSigAll=g;try{renderAll();}catch(e){}}
+  const planLine=(d,lbl)=>{const p=RS.plan[d];return h('div',{class:'rsd'+(p&&p.chg?' chg':'')+(p&&p.off?' off':''),style:'margin:0'},
+    h('div',{class:'rsh'},h('b',{textContent:lbl}),p&&p.chg?h('span',{class:'rsb',textContent:'⚡ '+s('rsChanged')}):'',p&&!p.off&&minsOf(p)?h('span',{class:'sub',textContent:hrsTxt(minsOf(p))}):''),
+    h('div',{class:'rst',textContent:p?fmtP(p):s('plNone')}),
+    p&&p.chg&&p.hist&&p.hist[0]?h('div',{class:'rsw2'},h('span',{textContent:s('rsWas')+': '+fmtP(p.hist[0])})):'');};
+  const rdash=renderDash;
+  renderDash=function(){rdash();try{const td=today(),tm=addD(td,1);if(!RS.plan[td]&&!RS.plan[tm])return;
+    const ring=$('#dash .ring')||$('#dash h2');const box=h('div',{class:'rsplan',id:'plDash',style:'margin:10px 0'},planLine(td,'📋 '+s('plToday')),planLine(tm,s('plTom')+' '+tm.slice(5)));
+    const tiles=$('#dash .tiles');if(tiles)tiles.before(box);else $('#dash').append(box);}catch(e){}};
+  const red=renderEditor;
+  renderEditor=function(){red();try{const d=selDate,p=RS.plan[d],c=$('#editor')||($('#dayCard'));if(!p||!c)return;
+    const box=h('div',{style:'margin:10px 0'},planLine(d,'📋 '+s('plT')));
+    if(!p.off&&p.p&&p.p.length&&!(days[d]||[]).length)box.append(h('div',{class:'row',style:'margin-top:6px'},h('button',{class:'pri',textContent:s('plUse'),onclick:()=>{save(d,p.p.map(q=>({i:q.i,o:q.o})));}})));
+    const hd=c.firstElementChild;if(hd)hd.after(box);else c.prepend(box);}catch(e){}};
+
   /* ================= fingerprint unlock (WebAuthn, per device) ================= */
   const BK='whbio';
   const bioId=()=>{try{return localStorage.getItem(BK);}catch(e){return null;}};
@@ -927,7 +950,7 @@
 
   /* ================= start ================= */
   safe(mountBulk)();safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();
-  rsLoad().then(()=>{try{renderRost();renderRsBar();}catch(e){}});setInterval(()=>{rsLoad().then(()=>{try{if(!$('#rostCard')||$('#rostCard').hidden)renderRost();renderRsBar();}catch(e){}});},45000);
+  rsLoad().then(()=>{try{renderRost();renderRsBar();rsSpread();}catch(e){}});setInterval(()=>{rsLoad().then(()=>{try{if(!$('#rostCard')||$('#rostCard').hidden)renderRost();renderRsBar();rsSpread();}catch(e){}});},45000);
   setTimeout(()=>{if(!priv)setPriv(true);},900);
   setInterval(safe(hook),700);hook();
   safe(()=>{renderNav();})();
