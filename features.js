@@ -659,7 +659,7 @@
   /* ================= work schedule (roster) ================= */
   let RS={weeks:[],plan:{}},rsNotes=[],rsSel=null,rsDraft=null,rsMsg='',rsFile=null,rsBusyF=false,rsWsPick=null;
   const urlCache={};
-  async function rsLoad(){try{if(typeof col==='undefined'||!col)return;const g=await col.doc('roster').get();if(g.exists){const d=g.data()||{};RS={weeks:d.weeks||[],plan:d.plan||{}};}}catch(e){}}
+  async function rsLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('roster').get();if(!g.exists)return false;const d=g.data()||{},n={weeks:d.weeks||[],plan:d.plan||{}};if(JSON.stringify(n)===JSON.stringify(RS))return false;RS=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
   async function rsSave(){try{await col.doc('roster').set(RS);}catch(e){}try{rsSpread();}catch(e){}}
   const wsOf=d=>weekStart(d);
   const planOf2=d=>RS.plan[d]||null;
@@ -954,7 +954,9 @@
 
   /* ================= start ================= */
   safe(mountBulk)();safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();
-  rsLoad().then(()=>{try{renderRost();renderRsBar();rsSpread();}catch(e){}});setInterval(()=>{rsLoad().then(()=>{try{if(!$('#rostCard')||$('#rostCard').hidden)renderRost();renderRsBar();rsSpread();}catch(e){}});},45000);
+  // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
+  const rsTick=()=>{if(rsBusyF)return;rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
+  rsTick();setInterval(rsTick,3000);
   setTimeout(()=>{if(!priv)setPriv(true);},900);
   setInterval(safe(hook),700);hook();
   safe(()=>{renderNav();})();
