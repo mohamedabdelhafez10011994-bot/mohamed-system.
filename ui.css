@@ -329,3 +329,15 @@ h2{font-size:16px}
 #dash .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .dshx{margin-top:14px;border-top:1px solid var(--bd);padding-top:10px}
 .dshx > summary{cursor:pointer;font-weight:800;padding:6px 0}
+
+/* ===== v11: week list on Home ===== */
+#bulkCard{display:none!important}
+.wkx > summary{display:flex;flex-wrap:wrap;align-items:baseline}
+.wkl{display:grid;gap:6px}
+.wkr{display:grid;grid-template-columns:minmax(78px,auto) 1fr auto;gap:10px;align-items:center;text-align:start;width:100%;border:1px solid var(--bd);border-radius:12px;padding:9px 12px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit}
+.wkr.tdy{box-shadow:inset 0 0 0 1.5px var(--pri)}
+.wkr.off{opacity:.7}
+.wkr.chg{border-color:var(--ot)}
+.wkd,.wkp{display:grid;gap:2px;min-width:0}
+.wkp > span:first-child{direction:ltr;unicode-bidi:plaintext;text-align:start}
+.wko.ot b{color:var(--ot)}

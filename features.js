@@ -1372,8 +1372,47 @@
     Object.assign(T.en,{nCom:'Commissions',nTk:'Tasks',nDay:'Days & logging',nRost:'Work schedule',nMonth:'Summary & reports',nSal:'Salary & year',nMon:'Money flow',nAcc:'Accounts & goals'});
   }catch(e){}
 
+
+  /* ================= v11: Home = short brief + a week-of-shifts list; no bulk edit ================= */
+  Object.assign(L.ar,{wkT:'دوامات الأسبوع',wkNone:'مش متسجل',wkOff:'راحة',wkLv:'إجازة',wkNoP:'مفيش جدول',wkAct:'الفعلي',wkFromP:'من الجدول',wkSum:'{d} يوم شغل • {h} • إضافي {o}',wkTd:'النهارده'});
+  Object.assign(L.en,{wkT:'This week\'s shifts',wkNone:'Not logged',wkOff:'Rest',wkLv:'Leave',wkNoP:'No schedule',wkAct:'Actual',wkFromP:'from schedule',wkSum:'{d} work days • {h} • extra {o}',wkTd:'Today'});
+  let wkOpen=false;
+  function weekList(){
+    const ds=weekDates(),td=today();let wd=0,wt=0,wo=0;
+    const rows=ds.map(d=>{
+      const pl=RS.plan[d],pun=days[d]||[],tt=pun.length?total(d).t:0,ot=tt?otOf(tt,d):0,lv=leaves[d],fp=!!pun.__plan;
+      if(tt){wd++;wt+=tt;wo+=ot;}
+      const planTxt=lv?s('wkLv'):(pl?(pl.off?s('wkOff'):fmtP(pl)):(isOff(d)?s('wkOff'):s('wkNoP')));
+      const act=tt?(dur(tt)+(fp?' 📋':'')):(d>td?'':s('wkNone'));
+      return h('button',{type:'button',class:'wkr'+(d===td?' tdy':'')+((pl&&pl.off)||lv||(!pl&&isOff(d))?' off':'')+(pl&&pl.chg?' chg':''),onclick:()=>{selDate=d;try{renderEditor();}catch(e){}go('dayed');}},
+        h('div',{class:'wkd'},h('b',{textContent:dn(d,false)}),h('span',{class:'sub',textContent:(d===td?s('wkTd')+' • ':'')+d.slice(8)+'/'+d.slice(5,7)})),
+        h('div',{class:'wkp'},h('span',{textContent:(pl&&pl.chg?'⚡ ':'')+planTxt}),act?h('span',{class:'sub',textContent:s('wkAct')+': '+act}):''),
+        h('div',{class:'wko'+(ot>0?' ot':'')},ot>0?h('b',{textContent:'+'+dur(ot)}):''));
+    });
+    const nav=h('div',{class:'row sp',style:'margin:6px 0'},
+      h('button',{textContent:t('prev'),onclick:()=>{weekOff--;renderDash();}}),
+      h('div',{class:'sub',style:'text-align:center',textContent:ds[0].slice(5)+' → '+ds[6].slice(5)}),
+      h('button',{textContent:t('next'),onclick:()=>{weekOff++;renderDash();}}));
+    const det=h('details',{class:'dshx wkx',id:'wkList',ontoggle:e=>{wkOpen=e.target.open;}},
+      h('summary',{},h('span',{textContent:'🗓 '+s('wkT')}),h('span',{class:'sub',style:'margin-inline-start:8px;font-weight:400',textContent:s('wkSum',{d:wd,h:dur(wt),o:dur(wo)})})),
+      nav,weekOff?h('div',{class:'row',style:'justify-content:center;margin-bottom:6px'},h('button',{class:'sel',textContent:t('cur'),onclick:()=>{weekOff=0;renderDash();}})):'',
+      h('div',{class:'wkl'},rows));
+    if(wkOpen)det.open=true;return det;
+  }
+  const rdW=renderDash;renderDash=function(){rdW.apply(this,arguments);try{
+    const d=$('#dash');if(!d)return;const more=d.querySelector(':scope > details.dshx');
+    const keep=e=>e.tagName==='H2'||e.id==='plDash'||e.classList.contains('tiles')||e.classList.contains('ring')||e===more||!!(e.querySelector&&e.querySelector('#lifeBox'));
+    if(more){const sm=more.querySelector('summary');[...d.children].filter(e=>!keep(e)).reverse().forEach(e=>sm.after(e));
+      // the week navigation now lives in the week list
+      [...more.children].forEach(e=>{if(e.classList.contains('row')&&e.querySelector('button')&&(e.textContent.indexOf(t('prev'))>=0||e.textContent.indexOf(t('cur'))>=0||!e.textContent.trim()))e.remove();});
+      more.before(weekList());}
+    else d.append(weekList());
+  }catch(e){}};
+  // bulk edit is gone (the schedule fills days by itself)
+  const mtB=mergeTabs;mergeTabs=function(){mtB.apply(this,arguments);SECTIONS.forEach(S=>{S.cards=S.cards.filter(c=>c!=='bulkCard');});const b=$('#bulkCard');if(b)b.remove();};
+
   /* ================= start ================= */
-  safe(mountBulk)();safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();safe(mergeTabs)();safe(orderCards)();
+  safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();safe(mergeTabs)();safe(orderCards)();
   // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
   const rsTick=()=>{if(rsBusyF)return;rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
   rsTick();setInterval(rsTick,3000);cmTick();setInterval(cmTick,3000);
