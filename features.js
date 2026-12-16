@@ -1543,6 +1543,53 @@
     try{renderAll();}catch(e){}};
   const psTick=()=>{psLoad().then(ch=>{if(ch){psFm='';try{renderSlip();}catch(e){}}});};
 
+
+  /* ================= v13: when the money actually arrives (salary on the 1st, commission 15th-25th) ================= */
+  const PD=()=>+P.payDay||1,CF=()=>+P.comFrom||15,CT2=()=>+P.comTo||25;
+  Object.assign(L.ar,{cmPayInfo:'الدفعة بتتصرف من يوم 15 لـ 25 في الشهر اللي بتقفل فيه.'});Object.assign(L.en,{cmPayInfo:'The batch is paid between the 15th and 25th of the month it closes in.'});
+  Object.assign(T.ar,{mnSal:'المرتب والعمولات المتوقعة'});Object.assign(T.en,{mnSal:'Expected salary & commissions'});
+  Object.assign(L.ar,{pdSal:'💰 مرتب {m} (بينزل يوم {d})',pdComP:'💼 عمولات اتصرفت الشهر ده',pdComE:'💼 عمولات متوقعة ({a}–{b} الشهر ده)',pdT:'الفلوس الجاية',pdNSal:'المرتب الجاي',pdNCom:'العمولة الجاية',pdOn:'يوم {d}',pdWin:'من {a} لـ {b}',pdIcsS:'💰 نزول مرتب {m}',pdIcsC:'💼 العمولة بتنزل من {a} لـ {b}',pdNote:'المرتب بينزل يوم 1 عن الشهر اللي قبله، والعمولة بتنزل من يوم 15 لـ 25.'});
+  Object.assign(L.en,{pdSal:'💰 {m} salary (paid on the {d})',pdComP:'💼 Commissions paid this month',pdComE:'💼 Expected commissions ({a}–{b} this month)',pdT:'Money coming in',pdNSal:'Next salary',pdNCom:'Next commission',pdOn:'on the {d}',pdWin:'{a} to {b}',pdIcsS:'💰 {m} salary paid',pdIcsC:'💼 Commission paid between {a} and {b}',pdNote:'Salary is paid on the 1st for the month before; commission is paid between the 15th and 25th.'});
+  // a month's salary minus the commissions (commission is paid on its own dates)
+  const salOnly=mk=>{if(!hasPay())return 0;if(P.startDate&&mk<P.startDate.slice(0,7))return 0;const p=monthPay(mk);return r3(p.total-(p.com||0));};
+  // commissions waiting to be paid in month m: the batch that closed on the 15th of m
+  const comWait=m=>{const b=prevM(m);return r3(CM.list.filter(e=>batchOf(eDay(e))===b&&(e.st==='sub'||e.st==='ok')).reduce((a,e)=>a+comOf(e),0));};
+  const msV=monSum;monSum=function(m){const r=msV.apply(this,arguments);try{
+    const salAct=r.inM.some(x=>x.cat==='salary'),pm=prevM(m);
+    const sal=salAct?0:salOnly(pm),cp=r3(comPaidIn(m)),ce=comWait(m);
+    r.salParts={sal:sal,pm:pm,cp:cp,ce:ce};const tot=r3(sal+cp+ce);r.tin=r.tin-r.salExp+tot;r.salExp=tot;
+  }catch(e){}return r;};
+  const rmV=renderMon;renderMon=function(){rmV.apply(this,arguments);try{
+    const c=$('#monCard');if(!c)return;const S=monSum(mm),sp=S.salParts;if(!sp)return;
+    const row=[...c.querySelectorAll('.sum')].find(e=>(e.firstChild&&e.firstChild.textContent)===t('mnSal'));if(!row)return;
+    const sub=(l,v)=>h('div',{class:'sum',style:'font-size:13px;opacity:.85;padding-inline-start:14px'},h('span',{textContent:l}),h('b',{textContent:money(v)}));
+    const add=[];if(sp.sal)add.push(sub(s('pdSal',{m:sp.pm,d:PD()}),sp.sal));if(sp.cp)add.push(sub(s('pdComP'),sp.cp));if(sp.ce)add.push(sub(s('pdComE',{a:CF(),b:CT2()}),sp.ce));
+    add.push(h('div',{class:'sub',style:'font-size:12px;margin:2px 0 6px',textContent:s('pdNote')}));
+    row.after(...add);
+  }catch(e){}};
+  function nextPays(){
+    const td=today(),dd=+td.slice(8),cm=td.slice(0,7);
+    const salM=dd<=PD()?prevM(cm):cm,salDate=(dd<=PD()?cm:nextM(cm))+'-'+pad(PD());
+    const salGot=Object.keys(mny).some(i=>mny[i].k==='in'&&mny[i].cat==='salary'&&mny[i].date>=addD(salDate,-5)&&mny[i].date<=addD(salDate,10));
+    const comM=dd<=CT2()?cm:nextM(cm);
+    return {sal:salOnly(salM),salM:salM,salDate:salDate,salGot:salGot,com:comWait(comM),comM:comM};
+  }
+  const rdP=renderDash;renderDash=function(){rdP.apply(this,arguments);try{
+    const d=$('#dash');if(!d)return;const lb=$('#lifeBox');if(!lb)return;const n=nextPays();
+    const it=(l,v,sub,go2)=>h('button',{class:'lfi',type:'button',onclick:()=>go(go2)},h('small',{textContent:l}),h('b',{textContent:v}),h('span',{class:'sub',textContent:sub}));
+    const box=h('div',{id:'payBox',class:'lfg',style:'grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px'},
+      it(s('pdNSal')+(n.salGot?' ✓':''),money(n.sal),s('pdOn',{d:n.salDate.slice(8)+'/'+n.salDate.slice(5,7)})+' • '+n.salM,'sal'),
+      it(s('pdNCom'),money(n.com),s('pdWin',{a:CF()+'/'+n.comM.slice(5),b:CT2()+'/'+n.comM.slice(5)}),'com'));
+    lb.after(box);
+  }catch(e){}};
+  const icB=icsBuild;icsBuild=function(){const r=icB.apply(this,arguments);try{
+    const n=nextPays(),ev=[],dt=d=>d.replace(/-/g,''),stamp=dt(today())+'T000000';
+    const add=(uid,d0,d1,title)=>ev.push('BEGIN:VEVENT','UID:'+uid+'@mohamed-system','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+dt(d0),'DTEND;VALUE=DATE:'+dt(d1),'SUMMARY:'+title,'END:VEVENT');
+    if(!n.salGot)add('sal-'+n.salM,n.salDate,addD(n.salDate,1),s('pdIcsS',{m:n.salM}));
+    const c0=n.comM+'-'+pad(CF()),c1=addD(n.comM+'-'+pad(CT2()),1);add('com-'+n.comM,c0,c1,s('pdIcsC',{a:CF(),b:CT2()}));
+    const L2=r.txt.split('\r\n'),i=L2.lastIndexOf('END:VCALENDAR');L2.splice(i,0,...ev);r.txt=L2.join('\r\n');r.n+=ev.filter(x=>x==='BEGIN:VEVENT').length;
+  }catch(e){}return r;};
+
   /* ================= start ================= */
   safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();safe(mergeTabs)();safe(orderCards)();
   // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
