@@ -2,7 +2,7 @@
    Loaded after the main script and ui.js. It replaces renderSetExtra, renderThemeBox, renderBk,
    renderRst, bkData and cleanBk. */
 (function(){
-  const VER='2026.12.16 (v11)';
+  const VER='2026.12.16 (v12)';
   const $$=q=>Array.from(document.querySelectorAll(q));
   const L={
     ar:{
@@ -336,6 +336,7 @@
     if(o.S&&o.S.P&&typeof o.S.P==='object')P=Object.assign(P,o.S.P);
     if(o.S&&o.S.std>0)std=o.S.std;
     renderAll();
+    try{if(imp.raw&&imp.raw.docs&&window.WHDocsRestore)await window.WHDocsRestore(imp.raw.docs);}catch(e){}
     let fail=0,done=0;const total=ops.length;imp.prog=[0,total];
     try{
       if(col){

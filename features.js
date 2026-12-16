@@ -296,7 +296,7 @@
   const UK='whundo';let ulog=[];try{ulog=JSON.parse(localStorage.getItem(UK)||'[]');}catch(e){ulog=[];}
   const saveLog=()=>{try{localStorage.setItem(UK,JSON.stringify(ulog.slice(0,20)));}catch(e){}};
   const idKind=id=>{
-    if(!id||id==='settings'||id==='bkreg'||id==='roster'||id==='coms'||id==='oblig'||id.indexOf('a-')===0)return null;
+    if(!id||id==='settings'||id==='bkreg'||id==='roster'||id==='coms'||id==='slips'||id==='oblig'||id.indexOf('a-')===0)return null;
     if(id.indexOf('v-')===0)return 'tLv';if(id.indexOf('x-')===0)return 'tX';if(id.indexOf('j-')===0)return 'tJ';if(id.indexOf('p-')===0)return 'tP';
     if(id.indexOf('ci-')===0||id.indexOf('cf-')===0)return 'tC';if(id.indexOf('e-')===0)return 'tE';if(id.indexOf('m-')===0)return 'tM';if(id.indexOf('t-')===0)return 'tT';
     return 'tDay';
@@ -1411,11 +1411,93 @@
   // bulk edit is gone (the schedule fills days by itself)
   const mtB=mergeTabs;mergeTabs=function(){mtB.apply(this,arguments);SECTIONS.forEach(S=>{S.cards=S.cards.filter(c=>c!=='bulkCard');});const b=$('#bulkCard');if(b)b.remove();};
 
+
+  /* ================= v12: the company payslip (MAHD layout), month by month ================= */
+  Object.assign(L.ar,{psT:'شيك المرتب من الشركة',psSub:'دخّل الأرقام زي ما هي في الشيك، والسيستم يحسب الصافي ويقارنه باللي عنده.',psAtt:'الحضور',psE:'الإضافات +',psD:'الخصومات −',
+    ps_pres:'أيام الحضور',ps_half:'أنصاف أيام',ps_pl:'إجازة مدفوعة مستخدمة',ps_ul:'إجازة غير مدفوعة',ps_unused:'رصيد إجازة مش مستخدم',ps_wol:'اشتغلت في أيام إجازة بطلب',ps_paid:'إجمالي الأيام المدفوعة',
+    ps_lwb:'بدل شغل في الإجازة',ps_ot:'أوفر تايم',ps_del:'توصيل',ps_com:'عمولات / حوافز',ps_alw:'بدلات',ps_oe:'إضافات أخرى',
+    ps_adv:'سلف',ps_mon:'خصومات شهرية',ps_fine:'مخالفات مرور',ps_car:'إيجار سيارة',ps_util:'كهرباء ومية السكن',ps_od:'خصومات أخرى',
+    psBasic:'الأساسي',psDaily:'اليومية (الأساسي ÷ 30)',psBP:'أساسي الأيام المدفوعة',psTE:'إجمالي الإضافات',psTD:'إجمالي الخصومات',psNet:'الصافي المستحق',psNetP:'الصافي المكتوب في الشيك',psNetBad:'الصافي المكتوب مختلف عن الحساب بـ {v}. راجع الأرقام.',
+    psNote:'ملاحظات الشيك',psSave:'حفظ الشيك',psSaved:'اتحفظ ✓ والمبلغ المستلم اتسجل {v}',psDel:'مسح الشيك',psSure:'متأكد؟ دوس تاني',
+    psCmp:'مقارنة مع السيستم',psCol:['البند','الشيك','السيستم','الفرق'],psRest:'أيام الراحة',psOtS:'الأوفر تايم',psComS:'العمولات المصروفة',psBas:'الأساسي',
+    psIn:'سجّل الصافي كدخل (راتب) في حركة الفلوس',psInD:'تاريخ الاستلام',psInOk:'اتسجل في حركة الفلوس ✓',psInHas:'الراتب متسجل كدخل للشهر ده',psAdvT:'السلف المخصومة',psAdvN:'لو السلفة متسجلة عندك في الديون، سجّل دفعة بنفس المبلغ عشان تتقفل.',psOpen:'تفاصيل الشيك',psNone:'لسه مدخلتش شيك الشهر ده'});
+  Object.assign(L.en,{psT:'Company payslip',psSub:'Enter the numbers as printed on the payslip; the app works out the net and compares it with its own figures.',psAtt:'Attendance',psE:'Earnings +',psD:'Deductions −',
+    ps_pres:'Present days',ps_half:'Half days',ps_pl:'Paid leave used',ps_ul:'Unpaid leave',ps_unused:'Unused leave credit',ps_wol:'Worked on leave days (on request)',ps_paid:'Total paid days',
+    ps_lwb:'Leave work bonus',ps_ot:'Overtime',ps_del:'Delivery',ps_com:'Commission / incentives',ps_alw:'Allowances',ps_oe:'Other earnings',
+    ps_adv:'Advances',ps_mon:'Monthly deductions',ps_fine:'Traffic fine',ps_car:'Car rent',ps_util:'Apartment electricity & water',ps_od:'Other deductions',
+    psBasic:'Basic salary',psDaily:'Daily amount (basic ÷ 30)',psBP:'Basic for paid days',psTE:'Total earnings',psTD:'Total deductions',psNet:'Net payable',psNetP:'Net printed on the payslip',psNetBad:'The printed net differs from the sum by {v}. Check the numbers.',
+    psNote:'Payslip notes',psSave:'Save payslip',psSaved:'Saved ✓ and the received amount set to {v}',psDel:'Delete payslip',psSure:'Sure? Tap again',
+    psCmp:'Compared with the app',psCol:['Item','Payslip','App','Diff'],psRest:'Rest days',psOtS:'Overtime',psComS:'Commissions paid',psBas:'Basic',
+    psIn:'Log the net as income (salary) in money flow',psInD:'Date received',psInOk:'Logged in money flow ✓',psInHas:'Salary already logged as income for this month',psAdvT:'Advances deducted',psAdvN:'If the advance is in your debts, record a payment of the same amount so it closes.',psOpen:'Payslip details',psNone:'No payslip entered for this month yet'});
+  const PSA=['pres','half','pl','ul','unused','wol','paid'],PSE=['lwb','ot','del','com','alw','oe'],PSD=['adv','mon','fine','car','util','od'];
+  let PS={m:{}},psF=null,psFm='',psMsg='',psDelA=false,psInDate=today(),psOpenS=true;
+  async function psLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('slips').get();if(!g.exists)return false;const n={m:(g.data()||{}).m||{}};if(JSON.stringify(n)===JSON.stringify(PS))return false;PS=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
+  async function psSave(){try{if(col)await col.doc('slips').set(PS);}catch(e){}}
+  const sumK=(o,ks)=>r3(ks.reduce((a,k)=>a+(+o[k]||0),0));
+  function psCalc(f){const basic=+f.basic||P.salary||0,daily=basic/30,paid=f.paid===''||f.paid==null?30:+f.paid,bp=r3(daily*paid),te=sumK(f,PSE),tdd=sumK(f,PSD);return {basic:basic,daily:daily,bp:bp,te:te,td:tdd,net:r3(bp+te-tdd)};}
+  function psBlank(mk){const o={basic:P.salary||'',note:'',netP:''};PSA.concat(PSE,PSD).forEach(k=>o[k]='');o.paid=30;return o;}
+  function psCard(){
+    const mk=month;if(psFm!==mk){psF=Object.assign(psBlank(mk),PS.m[mk]||{});psFm=mk;psMsg='';psDelA=false;}
+    const f=psF,c=psCalc(f),has=!!PS.m[mk];
+    const num=k=>h('label',{class:'psf'},h('span',{textContent:s('ps_'+k)}),h('input',{type:'number',step:'any',min:0,inputmode:'decimal',value:f[k]===''||f[k]==null?'':f[k],oninput:e=>{f[k]=e.target.value;psTot();}}));
+    const tot=h('div',{id:'psTot'});
+    function psTot(){const c=psCalc(f),R=(l,v,cl)=>h('div',{class:'sum'},h('span',{textContent:l}),h('b',{class:cl||'',textContent:v}));
+      const kids=[R(s('psDaily'),money(c.daily)),R(s('psBP')+' ('+(f.paid===''?30:f.paid)+')',money(c.bp)),R(s('psTE'),money(c.te),'ok'),R(s('psTD'),money(c.td),'bad'),
+        h('div',{class:'sum',style:'border-top:1px solid var(--bd);margin-top:4px;padding-top:8px;font-size:18px'},h('b',{textContent:s('psNet')}),h('b',{class:'ok',textContent:money(c.net)}))];
+      if(f.netP!==''&&f.netP!=null&&Math.abs(+f.netP-c.net)>0.0005)kids.push(h('div',{class:'warn',textContent:s('psNetBad',{v:money(r3(+f.netP-c.net))})}));
+      tot.replaceChildren(...kids);}
+    psTot();
+    const body=h('div',{},
+      h('div',{class:'sub',style:'margin-bottom:8px',textContent:s('psSub')}),
+      h('div',{class:'psg'},h('label',{class:'psf'},h('span',{textContent:s('psBasic')}),h('input',{type:'number',step:'any',min:0,value:f.basic,oninput:e=>{f.basic=e.target.value;psTot();}}))),
+      h('h3',{class:'psh',textContent:s('psAtt')}),h('div',{class:'psg'},PSA.map(num)),
+      h('h3',{class:'psh ok',textContent:s('psE')}),h('div',{class:'psg'},PSE.map(num)),
+      h('h3',{class:'psh bad',textContent:s('psD')}),h('div',{class:'psg'},PSD.map(num)),
+      tot,
+      h('div',{class:'psg',style:'margin-top:8px'},h('label',{class:'psf'},h('span',{textContent:s('psNetP')}),h('input',{type:'number',step:'any',min:0,value:f.netP,oninput:e=>{f.netP=e.target.value;psTot();}}))),
+      h('textarea',{rows:2,placeholder:s('psNote'),style:'width:100%;margin-top:8px',value:f.note||'',oninput:e=>{f.note=e.target.value;}}),
+      h('div',{class:'row',style:'margin-top:8px'},
+        h('button',{class:'pri',textContent:s('psSave'),onclick:async()=>{const o={};Object.keys(f).forEach(k=>{o[k]=(k==='note')?String(f[k]||'').slice(0,400):(f[k]===''||f[k]==null?'':r3(f[k]));});
+          PS.m[mk]=o;const c2=psCalc(o);await psSave();try{await savePay(mk,{rec:c2.net});}catch(e){}psMsg=s('psSaved',{v:money(c2.net)});renderSlip();}}),
+        has?h('button',{class:psDelA?'out':'',textContent:psDelA?s('psSure'):s('psDel'),onclick:async()=>{if(!psDelA){psDelA=true;renderSlip();return;}delete PS.m[mk];psFm='';await psSave();renderSlip();}}):''),
+      psMsg?h('div',{class:'sub',style:'margin-top:6px',textContent:psMsg}):'');
+    const out=h('div',{class:'psbox'},h('h2',{style:'margin:0 0 6px',textContent:'🧾 '+s('psT')+' — '+mk}));
+    const det=h('details',{class:'dshx',style:'margin-top:0;border-top:0;padding-top:0',ontoggle:e=>{psOpenS=e.target.open;}},h('summary',{textContent:has?s('psOpen'):s('psNone')}),body);if(psOpenS||!has)det.open=true;
+    out.append(det);
+    if(has)out.append(psCmp(mk));
+    return out;
+  }
+  function psCmp(mk){
+    const o=PS.m[mk],c=psCalc(o),p=monthPay(mk),st=offStats(mk);
+    const rows=[];const row=(l,a,b,isM)=>{const d=(a===''||a==null||b==null)?null:r3(+a-b);rows.push(h('tr',{},h('td',{textContent:l}),h('td',{textContent:a===''||a==null?'—':(isM?money(+a):String(+a))}),h('td',{textContent:b==null?'—':(isM?money(b):String(b))}),h('td',{class:d==null||Math.abs(d)<0.0005?'':(d<0?'bad':'ot'),textContent:d==null?'':(Math.abs(d)<0.0005?'✓':(d>0?'+':'')+(isM?money(d):String(d)))})));};
+    row(s('psBas'),c.bp,r3(p.base),true);
+    row(s('psOtS'),o.ot===''?0:o.ot,r3((p.o1+p.o2+p.ex)*P.otRate),true);
+    row(s('psComS'),o.com===''?0:o.com,r3(p.com||0),true);
+    row(s('psRest'),(+o.pl||0)+(+o.ul||0),st.taken,false);
+    row(s('psNet'),c.net,r3(p.total),true);
+    const box=h('div',{style:'margin-top:12px'},h('h3',{class:'psh',textContent:s('psCmp')}),h('div',{class:'tw'},h('table',{class:'pst'},h('thead',{},h('tr',{},s('psCol').map(x=>h('th',{textContent:x})))),h('tbody',{},rows))));
+    const has=Object.keys(mny).some(i=>mny[i].k==='in'&&mny[i].cat==='salary'&&(mny[i].note||'').indexOf('['+mk+']')>=0);
+    if(has)box.append(h('div',{class:'sub',style:'margin-top:8px',textContent:'✓ '+s('psInHas')}));
+    else box.append(h('div',{class:'row',style:'margin-top:10px'},h('label',{class:'psf',style:'min-width:150px'},h('span',{textContent:s('psInD')}),h('input',{type:'date',value:psInDate,onchange:e=>{if(e.target.value)psInDate=e.target.value;}})),
+      h('button',{textContent:s('psIn'),onclick:()=>{saveM(mid(),{k:'in',date:psInDate,amt:c.net,acc:'',cat:'salary',note:s('psT')+' ['+mk+']'});psMsg=s('psInOk');renderSlip();}})));
+    if(+o.adv>0)box.append(h('div',{class:'sub',style:'margin-top:8px',textContent:s('psAdvT')+': '+money(+o.adv)+' — '+s('psAdvN')}));
+    return box;
+  }
+  const rsl=renderSlip;renderSlip=function(){rsl.apply(this,arguments);try{const c=$('#slipCard');if(!c)return;const o=$('#psBox');if(o)o.remove();const b=psCard();b.id='psBox';c.prepend(b);}catch(e){console.error(e);}};
+  // backups carry the schedule, commissions and payslips too
+  const bkD=bkData;bkData=function(){const o=JSON.parse(bkD.apply(this,arguments));o.docs={roster:RS,coms:CM,slips:PS};return JSON.stringify(o);};
+  window.WHDocsRestore=async function(d){if(!d||typeof d!=='object'||typeof col==='undefined'||!col)return;
+    try{if(d.roster&&d.roster.plan){RS={weeks:d.roster.weeks||[],plan:d.roster.plan||{}};await col.doc('roster').set(RS);}}catch(e){}
+    try{if(d.coms&&Array.isArray(d.coms.list)){CM={list:d.coms.list};await col.doc('coms').set(CM);}}catch(e){}
+    try{if(d.slips&&d.slips.m){PS={m:d.slips.m};await col.doc('slips').set(PS);}}catch(e){}
+    try{renderAll();}catch(e){}};
+  const psTick=()=>{psLoad().then(ch=>{if(ch){psFm='';try{renderSlip();}catch(e){}}});};
+
   /* ================= start ================= */
   safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();safe(mergeTabs)();safe(orderCards)();
   // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
   const rsTick=()=>{if(rsBusyF)return;rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
-  rsTick();setInterval(rsTick,3000);cmTick();setInterval(cmTick,3000);
+  rsTick();setInterval(rsTick,3000);cmTick();setInterval(cmTick,3000);psTick();setInterval(psTick,4000);
   setTimeout(()=>{if(!priv)setPriv(true);},900);
   setInterval(safe(hook),700);hook();
   safe(()=>{renderNav();})();

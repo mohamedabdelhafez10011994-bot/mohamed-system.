@@ -341,3 +341,15 @@ h2{font-size:16px}
 .wkd,.wkp{display:grid;gap:2px;min-width:0}
 .wkp > span:first-child{direction:ltr;unicode-bidi:plaintext;text-align:start}
 .wko.ot b{color:var(--ot)}
+
+/* ===== v12: payslip ===== */
+.psbox{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.psh{margin:12px 0 6px;font-size:15px}
+.psh.ok{color:var(--ok)}.psh.bad{color:var(--bad)}
+.psg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:900px){.psg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.psf{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+.psf input{width:100%;min-width:0}
+.pst{width:100%;border-collapse:collapse;font-size:14px}
+.pst th,.pst td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:start}
+.pst td:not(:first-child){direction:ltr;unicode-bidi:plaintext}
