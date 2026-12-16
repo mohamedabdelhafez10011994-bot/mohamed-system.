@@ -1246,6 +1246,92 @@
     OB={list:[]};try{await col.doc('oblig').set(OB);}catch(e){}}
   const cmTick=()=>{Promise.all([cmLoad(),obLoad()]).then(([a,b])=>{if(b)obMigrate();if(a){try{renderAll();}catch(e){}}});};
 
+
+  /* ================= v10: one money-flow tab with a switch ================= */
+  Object.assign(L.ar,{mvSegA:'الحركات',mvSegB:'المصروفات الثابتة',mvSegC:'العهدة',dsMore:'تفاصيل الأسبوع ومقارنة الشهور',
+    icT:'أضف الدوام والتنبيهات لتقويم جوجل',icSub:'التطبيق مش بيقدر يبعتلك إشعار وهو مقفول. الحل: نزّل الملف ده وافتحه بتقويم جوجل، فيضيف شيفتات الأسبوعين الجايين والأقساط اللي عليك، والتقويم هو اللي هينبهك حتى لو التطبيق مقفول.',icB:'تنزيل ملف التقويم (.ics)',icN:'اتجهز {n} موعد',icNone:'مفيش مواعيد جاية في الجدول أو المصروفات',
+    icShift:'دوام',icDue:'مستحق',icCom:'آخر يوم لتقديم عمولة',
+    mrT:'تقارير الشهر على الدرايف',mrSub:'مع النسخة الاحتياطية، أول ما الشهر يخلص بيترفع في فولدر "Monthly Reports": تقرير الحضور، وكشف الراتب، ودفعة العمولات.',mrNow:'ارفع تقارير الشهر اللي فات دلوقتي',mrOk:'اترفعت تقارير {m} ✓',mrFail:'ماقدرتش أرفع التقارير. اتأكد من ربط الدرايف.'});
+  Object.assign(L.en,{mvSegA:'Transactions',mvSegB:'Fixed expenses',mvSegC:'Petty cash',dsMore:'Week details and month comparison',
+    icT:'Add shifts and reminders to Google Calendar',icSub:'The app cannot notify you while it is closed. Download this file and open it with Google Calendar: it adds the next two weeks of shifts and your due payments, and the calendar reminds you even when the app is closed.',icB:'Download calendar file (.ics)',icN:'{n} events ready',icNone:'No upcoming shifts or payments',
+    icShift:'Shift',icDue:'Due',icCom:'Last day to submit commission',
+    mrT:'Monthly reports on Drive',mrSub:'With the backup, once a month ends the attendance report, salary statement and commission batch are uploaded to the "Monthly Reports" folder.',mrNow:'Upload last month reports now',mrOk:'Reports for {m} uploaded ✓',mrFail:'Could not upload the reports. Check the Drive link.'});
+  let mvView='a';
+  function mvSeg(){
+    let b=$('#mvSeg');if(!b){const sc=$('#monCard');if(!sc)return;b=h('div',{id:'mvSeg',class:'seg2'});sc.before(b);}
+    b.replaceChildren(...[['a','mvSegA'],['b','mvSegB'],['c','mvSegC']].map(([k,l])=>h('button',{class:mvView===k?'sel':'',textContent:s(l),onclick:()=>{mvView=k;mvSeg();applyMv();}})));
+  }
+  function applyMv(){if(sec!=='mon')return;const m={monCard:'a',expCard:'b',cusCard:'c'};Object.keys(m).forEach(id=>{const e=$('#'+id);if(e)e.hidden=mvView!==m[id];});}
+  // links that used to open the expenses tab now open the fixed-expenses view
+  const goV=go;go=function(id){if(id==='exp')mvView='b';else if(id==='cus')mvView='c';else if(id==='mon')mvView=mvView||'a';try{mvSeg();}catch(e){}return goV.apply(this,arguments);};
+  const rnV=renderNav;renderNav=function(){rnV.apply(this,arguments);try{applyMv();}catch(e){}};
+
+  /* ================= v10: shorter Home ================= */
+  let dsOpen=false;
+  const rdV=renderDash;renderDash=function(){rdV.apply(this,arguments);try{
+    const d=$('#dash');if(!d)return;const kids=[...d.children];
+    const i=kids.findIndex(e=>e.classList&&e.classList.contains('row')&&e.querySelector('button')&&e.textContent.indexOf(t('prev'))>=0);
+    if(i<0)return;const det=h('details',{class:'dshx',ontoggle:e=>{dsOpen=e.target.open;}},h('summary',{textContent:'📊 '+s('dsMore')}));if(dsOpen)det.open=true;
+    kids.slice(i).forEach(e=>det.append(e));d.append(det);
+  }catch(e){}};
+
+  /* ================= v10: calendar file so reminders work while the app is closed ================= */
+  function icsBuild(){
+    const td=today(),ev=[],z=n=>String(n).padStart(2,'0');
+    const dt=(d,m)=>{const x=new Date(d+'T00:00:00');x.setMinutes(x.getMinutes()+m);return x.getFullYear()+z(x.getMonth()+1)+z(x.getDate())+'T'+z(x.getHours())+z(x.getMinutes())+'00';};
+    const esc2=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+    const add=(uid,st,en,title,alarm,allDay)=>{ev.push('BEGIN:VEVENT','UID:'+uid+'@mohamed-system','DTSTAMP:'+dt(td,0),allDay?'DTSTART;VALUE=DATE:'+st:'DTSTART:'+st,allDay?'DTEND;VALUE=DATE:'+en:'DTEND:'+en,'SUMMARY:'+esc2(title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(title),'TRIGGER:-PT'+alarm+'M','END:VALARM','END:VEVENT');};
+    for(let k=0;k<15;k++){const d=addD(td,k),p=RS.plan[d];if(!p||p.off||!p.p)continue;p.p.forEach((q,j)=>add('sh-'+d+'-'+j,dt(d,q.i),dt(d,q.o),'🕘 '+s('icShift')+' '+hm(q.i%1440)+' → '+hm(q.o%1440),45,false));}
+    const cm=td.slice(0,7);[cm,nextM(cm)].forEach(m=>expItems(m).forEach(x=>{if(x.pd||x.e.cat==='daily'||x.due<td)return;const d0=x.due.replace(/-/g,''),d1=addD(x.due,1).replace(/-/g,'');add('ex-'+x.id+'-'+m,d0,d1,'💳 '+s('icDue')+': '+x.e.title+' '+raw(()=>money(x.e.amt)),24*60,true);}));
+    CM.list.forEach(e=>{if((e.st||'draft')!=='draft'||!e.pay)return;const lim=addD(e.pay,60);if(lim<td)return;const d0=addD(lim,-3);add('cm-'+e.id,d0.replace(/-/g,''),addD(d0,1).replace(/-/g,''),'💼 '+s('icCom')+' '+refTxt(e)+' ('+lim+')',9*60,true);});
+    const n=ev.filter(x=>x==='BEGIN:VEVENT').length;
+    return {n:n,txt:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mohamed System//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-TIMEZONE:Asia/Muscat'].concat(ev,['END:VCALENDAR']).join('\r\n')};
+  }
+  function icsBox(){
+    const c=$('#rostCard');if(!c||$('#icsBox'))return;const msg=h('div',{class:'sub',style:'margin-top:6px'});
+    c.append(h('div',{id:'icsBox',style:'margin-top:22px;border-top:1px solid var(--bd);padding-top:14px'},h('b',{textContent:'🔔 '+s('icT')}),h('div',{class:'sub',style:'margin:4px 0 8px',textContent:s('icSub')}),
+      h('button',{class:'pri',textContent:s('icB'),onclick:()=>{const r=icsBuild();if(!r.n){msg.textContent=s('icNone');return;}saveFile('mohamed-system-'+today()+'.ics',r.txt);msg.textContent=s('icN',{n:r.n});}}),msg));
+  }
+  const rrV=renderRost;renderRost=function(){rrV.apply(this,arguments);try{icsBox();}catch(e){}};
+
+  /* ================= v10: monthly reports to Drive ================= */
+  async function gPut(tok,parent,name,mime,data){
+    const bd='whm'+Math.random().toString(36).slice(2);
+    const body=new Blob(['--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:name,parents:[parent]})+'\r\n--'+bd+'\r\nContent-Type: '+mime+'\r\n\r\n',data,'\r\n--'+bd+'--']);
+    return gApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:body},tok);
+  }
+  async function gSub(tok,parent,name){
+    const q=encodeURIComponent("name='"+name.replace(/'/g,"\\'")+"' and '"+parent+"' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    const l=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id)',{},tok);
+    if(l.files&&l.files.length)return l.files[0].id;
+    return (await gApi('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})},tok)).id;
+  }
+  function monthFiles(mk){
+    const p0=period,m0=month;period='month';month=mk;
+    try{
+      const rep=raw(()=>repFile(repData())),sal=raw(()=>wrapDoc(t('salH')+' '+mk,salHTML(mk)));
+      const bl=CM.list.filter(e=>batchOf(eDay(e))===mk);
+      const csv='\uFEFF'+[['Ref','Type','Charge','Rate %','Commission','Customer paid','Status','Notes'].join(',')].concat(bl.map(e=>[refTxt(e),ctName(e.type),e.type==='rn'?'':e.chg,e.type==='rn'?'':ctPct(e),comOf(e),e.pay,e.st||'draft','"'+String(e.note||'').replace(/"/g,'""')+'"'].join(','))).join('\n');
+      return [['attendance-report-'+mk+'.html','text/html',rep],['salary-statement-'+mk+'.html','text/html',sal],['commissions-batch-'+mk+'.csv','text/csv',csv]];
+    }finally{period=p0;month=m0;}
+  }
+  window.WHMonthFiles=mk=>monthFiles(mk).map(f=>f[0]+':'+f[2].length);
+  async function driveMonthly(tok,folder,force){
+    const mk=prevM(today().slice(0,7));let done={};try{done=JSON.parse(localStorage.getItem('whgmon')||'{}');}catch(e){}
+    if(done[mk]&&!force)return false;
+    const root=await gSub(tok,folder,'Monthly Reports'),sub=await gSub(tok,root,mk);
+    for(const f of monthFiles(mk))await gPut(tok,sub,f[0],f[1],new Blob([f[2]],{type:f[1]}));
+    done[mk]=Date.now();try{localStorage.setItem('whgmon',JSON.stringify(done));}catch(e){}return true;
+  }
+  const drR=driveRoster;driveRoster=async function(tok,folder){await drR.apply(this,arguments);try{await driveMonthly(tok,folder,false);}catch(e){}};
+  let mrMsg='';
+  const rdD=renderDrive;renderDrive=function(){rdD.apply(this,arguments);try{
+    const b=$('#driveBox');if(!b||!P.gClient)return;
+    b.append(h('div',{style:'margin-top:16px'},h('b',{textContent:'📁 '+s('mrT')}),h('div',{class:'sub',style:'margin:4px 0 8px',textContent:s('mrSub')}),
+      h('button',{textContent:s('mrNow'),onclick:async()=>{mrMsg='…';renderDrive();try{const tok=await gToken(true),folder=await gFolder(tok);await driveMonthly(tok,folder,true);mrMsg=s('mrOk',{m:prevM(today().slice(0,7))});}catch(e){mrMsg=s('mrFail');}renderDrive();}}),
+      mrMsg?h('div',{class:'sub',style:'margin-top:6px',textContent:mrMsg}):''));
+  }catch(e){}};
+
   /* ================= v6: fewer, merged tabs ================= */
   const MERGE=[
     {id:'dash',cards:['today','dash']},
@@ -1255,11 +1341,12 @@
     {id:'tk',cards:['taskCard']},
     {id:'month',cards:['monthCard','report']},
     {id:'sal',cards:['salSeg','salCard','slipCard','yrCard']},
-    {id:'mon',cards:['monCard','expCard','cusCard']},
+    {id:'mon',cards:['mvSeg','monCard','expCard','cusCard']},
     {id:'acc',cards:['accCard','dbtCard','glCard']},
     {id:'com',cards:['comCard']}];
   const ALIAS={extra:'day',cal:'day',dayed:'day',lv:'rost',rep:'month',yr:'sal',exp:'mon',cus:'mon',dbt:'acc',gl:'acc'};
   function mergeTabs(){
+    try{mvSeg();}catch(e){}
     try{cmMount();}catch(e){}
     try{salSeg();}catch(e){}
     if(!SECTIONS.some(x=>x.id==='tk'))SECTIONS.push({id:'tk',icon:'✅',k:'nTk',cards:['taskCard']});

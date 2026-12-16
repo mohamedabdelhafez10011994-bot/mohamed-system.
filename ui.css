@@ -322,3 +322,10 @@ h2{font-size:16px}
 .lfi{display:grid;gap:2px;text-align:start;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--tx);cursor:pointer;min-width:0}
 .lfi small{color:var(--mut);font-size:12px}.lfi b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #oblCard{display:none!important}
+
+/* ===== v10: shorter home ===== */
+#dash > .card.ring{display:none!important}
+#dash .tiles > :first-child{display:none!important}
+#dash .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.dshx{margin-top:14px;border-top:1px solid var(--bd);padding-top:10px}
+.dshx > summary{cursor:pointer;font-weight:800;padding:6px 0}
