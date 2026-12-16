@@ -13,7 +13,7 @@ No secrets are stored here. Supabase publishable key in config.js is public. NEV
 - settings.js: Settings tabs, Data center, `window.WHS`
 - features.js: quick punch, forecast, bulk edit, undo log, weekly snapshots, Drive backup (daily), idle cover/privacy, roster (OCR + change tracking), fingerprint (WebAuthn)
 - rosterparse.js: parses OCR words of the company roster screenshot (UMD `RosterParse.parse`)
-- sw.js: service worker; bump cache name (now wh-v12) and list every new file in FILES
+- sw.js: service worker; bump cache name (now wh-v13) and list every new file in FILES
 - .well-known/assetlinks.json: Android TWA verification (public fingerprint)
 - cloud.js / config.js: Supabase sync runtime
 
@@ -26,6 +26,7 @@ No secrets are stored here. Supabase publishable key in config.js is public. NEV
 - v6 tabs: work = dash / day (calendar+forgot+editor+extra) / rost (schedule+leaves+tasks) / month (summary+reports); money = sal (+slip+year) / mon (+expenses+custody) / acc (+debts+goals). Old ids are aliases in `go()` (ALIAS in features.js). Phone: ☰ drawer lists every menu with its tabs; #grp bar hidden on phone.
 - v6 overtime: a past day with a schedule, no punches and no leave is filled from the schedule in memory only (`days[d].__plan`, `fillPlan()`); never saved unless the user edits that day. Decided by MOHAMED 2026-12-16.
 - v7: work tabs = dash / day / rost / tk / month. Leaves card hidden (#leaves CSS; data still used). Forgot card shows only via fgPrefill; bulk edit lives in Settings. Report rewritten in features.js (repData/repHTML/repFile/renderReport overridden): every day of the period with scheduled shift, actual punches, status chips (present / per schedule / rest / leave / not recorded), employee fields P.empName/empId/empPos/empCo, amounts only if P.repPay. Salary tab has a Month/Year switch (#salSeg); history table moved to the year view.
+- v8: commissions tab `com` (money group, doc `coms` {list}, no `date` field; types/rates from MAHD policy, batch 16th-15th named by start month, 60-day and 3-working-day warnings, >5 rejected warning). Paid commissions add to payParts(mk).total in the month of `paidOn`. Obligations card `oblCard` in acc tab (doc `oblig`), due-in-3-days banner, salary left after obligations. Home 'This month' tiles (#lifeBox). ShiftPilot reminder: actual minus scheduled >=15 min on today/yesterday. Company rules summary lives in project memory, not here.
 - Money hidden by default (`setPriv(true)`), idle cover `#idleCv`.
 
 ## Test procedure (local, mocks)

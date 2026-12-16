@@ -296,7 +296,7 @@
   const UK='whundo';let ulog=[];try{ulog=JSON.parse(localStorage.getItem(UK)||'[]');}catch(e){ulog=[];}
   const saveLog=()=>{try{localStorage.setItem(UK,JSON.stringify(ulog.slice(0,20)));}catch(e){}};
   const idKind=id=>{
-    if(!id||id==='settings'||id==='bkreg'||id==='roster'||id.indexOf('a-')===0)return null;
+    if(!id||id==='settings'||id==='bkreg'||id==='roster'||id==='coms'||id==='oblig'||id.indexOf('a-')===0)return null;
     if(id.indexOf('v-')===0)return 'tLv';if(id.indexOf('x-')===0)return 'tX';if(id.indexOf('j-')===0)return 'tJ';if(id.indexOf('p-')===0)return 'tP';
     if(id.indexOf('ci-')===0||id.indexOf('cf-')===0)return 'tC';if(id.indexOf('e-')===0)return 'tE';if(id.indexOf('m-')===0)return 'tM';if(id.indexOf('t-')===0)return 'tT';
     return 'tDay';
@@ -1078,6 +1078,171 @@
   }
   function applySal(){if(sec!=='sal')return;['salCard','slipCard'].forEach(id=>{const e=$('#'+id);if(e)e.hidden=salView!=='m';});const y=$('#yrCard');if(y)y.hidden=salView!=='y';}
 
+
+  /* ================= v8: commissions (MAHD policy) ================= */
+  Object.assign(L.ar,{nCom:'العمولات',cmT:'العمولات',cmSub:'سجّل كل عمولة أول ما العميل يدفع. الدفعة الشهرية من يوم 16 لحد يوم 15 من الشهر اللي بعده.',cmBatch:'دفعة',cmFrom:'من',cmTo:'لحد',
+    cmTot:'إجمالي المطالبات',cmWait:'مستنية المراجعة',cmOk:'اتعتمدت',cmBad:'محتاجة تصحيح',cmPaid:'اتصرفت',cmN:'{n} مطالبة',cmAdd:'إضافة عمولة',cmRef:'نوع المرجع',cmNo:'الرقم',cmType:'نوع العمولة',cmChg:'المبلغ المستحق (شامل الضريبة بعد الخصم)',cmPct:'النسبة',cmAmt:'العمولة',cmCat:'فئة السيارة',cmDays:'الأيام المحسوبة',cmRate:'سعر اليوم',cmManAmt:'مبلغ العمولة (حسب الشرائح في Workspace)',cmDisc:'سعر أقل من سعر Wheels بخصم معتمد (5%)',cmPay:'تاريخ دفع العميل',cmNote:'ملاحظات',cmSave:'حفظ',cmSaveMore:'حفظ وإضافة واحدة تانية لنفس المرجع',cmFin:'العقد خلص',
+    cmList:'مطالبات الدفعة',cmNone:'مفيش عمولات في الدفعة دي',cmSt:'الحالة',sDraft:'مسودة',sSub:'اتقدمت',sOk:'اتعتمدت',sBad:'مرفوضة / مش متحققة',sPaid:'اتصرفت',sRef:'استرجاع (العميل استرد فلوسه)',cmDel:'مسح',cmSure:'متأكد؟',cmPaidOn:'اتصرفت يوم',
+    cmDup:'⚠ نفس المرجع ونفس النوع متسجل قبل كده',cmLate:'⚠ {r}: فاضل {d} يوم على آخر ميعاد للتقديم (60 يوم من دفع العميل)',cmExp:'⛔ {r}: عدّى 60 يوم من دفع العميل',cmRes:'⚠ {r}: مرفوضة، تقدر تعيد تقديمها مرة واحدة لحد {d}',cmMany:'⚠ عندك {n} مطالبات غلط في الدفعة دي. لو عدّوا 5 بيتخصم 10% من عمولات الدفعة كلها.',cmPayInfo:'الصرف المتوقع خلال 15 يوم عمل من تقديم الدفعة.',cmBadNo:'اكتب رقم المرجع',cmBadAmt:'اكتب المبلغ',cmCsv:'تنزيل الدفعة (Excel CSV)',cmUpNote:'لو البيعة ترقية، بتاخد عمولة الترقية بس ومينفعش تاخد عمولة الإيجار معاها.',
+    salCom:'العمولات المصروفة',salComE:'عمولات معتمدة لسه ما اتصرفتش',
+    obT:'الالتزامات الشهرية',obSub:'إيجار، أقساط، فواتير، اشتراكات. بتتكرر كل شهر لوحدها.',obName:'الاسم',obAmt:'المبلغ',obDay:'يوم الاستحقاق',obAdd:'إضافة التزام',obPaidM:'اتدفع الشهر ده',obTot:'إجمالي الالتزامات',obLeft:'الباقي من المرتب بعد الالتزامات',obNone:'مفيش التزامات',obDue:'💳 {n} مستحق يوم {d} ({a})',obPay:'اتدفع',obEnd:'آخر شهر (اختياري)',
+    lfT:'ملخص الشهر',lfOt:'أوفر الشهر',lfCom:'عمولات الدفعة',lfOb:'أقرب التزام',lfTk:'أقرب مهمة',lfNone:'—'});
+  Object.assign(L.en,{nCom:'Commissions',cmT:'Commissions',cmSub:'Log each commission once the customer has paid. A monthly batch runs from the 16th to the 15th of the next month.',cmBatch:'Batch',cmFrom:'from',cmTo:'to',
+    cmTot:'Total claimed',cmWait:'Awaiting verification',cmOk:'Approved',cmBad:'Needs attention',cmPaid:'Paid',cmN:'{n} entries',cmAdd:'Add commission',cmRef:'Reference type',cmNo:'Number',cmType:'Commission type',cmChg:'Eligible charge (incl. VAT, after discount)',cmPct:'Rate',cmAmt:'Commission',cmCat:'Car category',cmDays:'Billed days',cmRate:'Daily rate',cmManAmt:'Commission amount (per Workspace slabs)',cmDisc:'Below the Wheels rate with an authorized discount (5%)',cmPay:'Customer payment date',cmNote:'Notes',cmSave:'Save',cmSaveMore:'Save and add another for the same reference',cmFin:'Rental finished',
+    cmList:'Batch entries',cmNone:'No commissions in this batch',cmSt:'Status',sDraft:'Draft',sSub:'Submitted',sOk:'Approved',sBad:'Rejected / not verified',sPaid:'Paid',sRef:'Clawback (customer refund)',cmDel:'Delete',cmSure:'Sure?',cmPaidOn:'Paid on',
+    cmDup:'⚠ Same reference and type already logged',cmLate:'⚠ {r}: {d} day(s) left to submit (60 days from customer payment)',cmExp:'⛔ {r}: more than 60 days since customer payment',cmRes:'⚠ {r}: rejected, you can resubmit once until {d}',cmMany:'⚠ {n} incorrect entries in this batch. Above 5, 10% is deducted from the whole batch.',cmPayInfo:'Expected payment within 15 working days of batch submission.',cmBadNo:'Enter the reference number',cmBadAmt:'Enter the amount',cmCsv:'Download batch (Excel CSV)',cmUpNote:'An upgrade sale gets upgrade commission only, not rental commission too.',
+    salCom:'Commissions paid',salComE:'Approved commissions not paid yet',
+    obT:'Monthly obligations',obSub:'Rent, instalments, bills, subscriptions. They repeat every month.',obName:'Name',obAmt:'Amount',obDay:'Due day',obAdd:'Add obligation',obPaidM:'Paid this month',obTot:'Total obligations',obLeft:'Left from salary after obligations',obNone:'No obligations',obDue:'💳 {n} due on {d} ({a})',obPay:'Paid',obEnd:'Last month (optional)',
+    lfT:'This month',lfOt:'Month overtime',lfCom:'Batch commissions',lfOb:'Next obligation',lfTk:'Next task',lfNone:'—'});
+  const CT=[['rn','Rental (4x4)',0],['up','Upgrade',10],['fc','Full Coverage',10],['ad','Additional Driver',10],['bs','Baby / child seat',10],['wf','Wi-Fi',10],['yd','Young Driver',5],['sd','Senior Driver',5],['oz','Out of Zone',5],['cb','Cross Border (UAE)',5]];
+  const ctName=k=>(CT.find(x=>x[0]===k)||[k,k])[1];
+  const ctPct=e=>e.type==='up'?(e.disc?5:10):((CT.find(x=>x[0]===e.type)||[0,0,0])[2]);
+  const r3=v=>Math.round((+v||0)*1000)/1000;
+  const comOf=e=>e.type==='rn'?r3(e.amt):r3((+e.chg||0)*ctPct(e)/100);
+  let CM={list:[]},cmF=null,cmBatchM=null,cmDel='';
+  async function cmLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('coms').get();if(!g.exists)return false;const n={list:(g.data()||{}).list||[]};if(JSON.stringify(n)===JSON.stringify(CM))return false;CM=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
+  async function cmSave(){try{await col.doc('coms').set(CM);}catch(e){}try{renderAll();}catch(e){}}
+  const ymOf=d=>d.slice(0,7),prevM=m=>{const y=+m.slice(0,4),mm=+m.slice(5);return mm===1?(y-1)+'-12':y+'-'+pad(mm-1);},nextM=m=>{const y=+m.slice(0,4),mm=+m.slice(5);return mm===12?(y+1)+'-01':y+'-'+pad(mm+1);};
+  const batchOf=d=>(+d.slice(8,10)>=16)?ymOf(d):prevM(ymOf(d));
+  const batchRange=m=>[m+'-16',nextM(m)+'-15'];
+  const eDay=e=>e.sub||e.mk||today();
+  const workAdd=(d,n)=>{let x=d,k=0;while(k<n){x=addD(x,1);const w=new Date(x+'T12:00:00').getDay();if(w!==5&&w!==6)k++;}return x;};
+  const refTxt=e=>(e.ref||'RNT')+'-'+(e.no||'');
+  function cmMount(){
+    if(!$('#comCard')){const a=$('#salCard');if(!a)return;const c=h('div',{class:'card',id:'comCard',hidden:true});a.before(c);}
+    if(!$('#oblCard')){const a=$('#accCard');if(!a)return;const c=h('div',{class:'card',id:'oblCard',hidden:true});a.before(c);}
+    if(!SECTIONS.some(x=>x.id==='com'))SECTIONS.push({id:'com',icon:'💼',k:'nCom',cards:['comCard']});
+  }
+  function cmAlerts(list){
+    const out=[],td=today();
+    list.forEach(e=>{
+      if((e.st==='draft'||!e.st)&&e.pay){const lim=addD(e.pay,60),left=Math.round((new Date(lim+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);
+        if(left<0)out.push(s('cmExp',{r:refTxt(e)}));else if(left<=10)out.push(s('cmLate',{r:refTxt(e),d:left}));}
+      if(e.st==='bad'&&!e.resub&&e.stAt){const lim=workAdd(e.stAt,3);if(lim>=td)out.push(s('cmRes',{r:refTxt(e),d:lim}));}
+    });
+    const bad=list.filter(e=>e.st==='bad').length;if(bad>=4)out.push(s('cmMany',{n:bad}));
+    return out;
+  }
+  function renderCom(){
+    const c=$('#comCard');if(!c)return;
+    const bm=cmBatchM||batchOf(today()),[b0,b1]=batchRange(bm);
+    const list=CM.list.filter(e=>batchOf(eDay(e))===bm);
+    const sum=f=>list.filter(f).reduce((a,e)=>a+(e.st==='ref'?-comOf(e):comOf(e)),0);
+    const tile=(l,v,n,cls)=>h('div',{class:'cmk '+(cls||'')},h('small',{textContent:l}),h('b',{textContent:money(v)}),h('span',{class:'sub',textContent:s('cmN',{n:n})}));
+    if(!cmF)cmF={ref:'RNT',no:'',type:'fc',chg:'',disc:false,cat:'',days:'',rate:'',amt:'',pay:today(),note:'',fin:false};
+    const F=cmF;
+    const inp=(k,ty,ph,st)=>h('input',{type:ty||'text',value:F[k]==null?'':F[k],placeholder:ph||'',step:ty==='number'?'0.001':null,min:ty==='number'?'0':null,style:st||'',oninput:e=>{F[k]=e.target.value;if(k==='chg'||k==='amt')upd();}});
+    const fld=(l,el)=>h('div',{class:'fld'},h('label',{textContent:l}),el);
+    const ref=h('select',{onchange:e=>{F.ref=e.target.value;}},h('option',{value:'RNT',textContent:'RNT (عقد)'}),h('option',{value:'RES',textContent:'RES (حجز)'}));ref.value=F.ref;
+    const ty=h('select',{onchange:e=>{F.type=e.target.value;renderCom();}},CT.map(x=>h('option',{value:x[0],textContent:x[1]+(x[2]?' ('+x[2]+'%)':'')})));ty.value=F.type;
+    const prevC=h('b',{class:'ot'});const upd=()=>{prevC.textContent=s('cmAmt')+': '+money(comOf(F))+(F.type!=='rn'?' ('+ctPct(F)+'%)':'');};upd();
+    const dup=CM.list.some(e=>e.ref===F.ref&&String(e.no).trim()===String(F.no).trim()&&e.type===F.type&&F.no);
+    const fields=[fld(s('cmRef'),ref),fld(s('cmNo'),inp('no','text','1048')),fld(s('cmType'),ty)];
+    if(F.type==='rn'){fields.push(fld(s('cmCat'),inp('cat','text','Haval')),fld(s('cmDays'),inp('days','number')),fld(s('cmRate'),inp('rate','number')),fld(s('cmManAmt'),inp('amt','number')));}
+    else fields.push(fld(s('cmChg'),inp('chg','number')));
+    fields.push(fld(s('cmPay'),h('input',{type:'date',value:F.pay||'',onchange:e=>{F.pay=e.target.value;}})),fld(s('cmNote'),inp('note')));
+    const msg=h('div',{class:'sub'});
+    const doSave=async more=>{
+      if(!String(F.no).trim()){msg.textContent=s('cmBadNo');return;}
+      if(F.type==='rn'?!(+F.amt>0):!(+F.chg>0)){msg.textContent=s('cmBadAmt');return;}
+      const e={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ref:F.ref,no:String(F.no).trim(),type:F.type,chg:F.type==='rn'?0:r3(F.chg),disc:F.type==='up'&&!!F.disc,cat:F.cat||'',days:+F.days||0,rate:r3(F.rate),amt:F.type==='rn'?r3(F.amt):0,pay:F.pay||'',note:(F.note||'').trim(),fin:!!F.fin,st:'draft',mk:today()};
+      CM.list.push(e);cmBatchM=batchOf(eDay(e));
+      cmF=more?Object.assign({},F,{type:'fc',chg:'',amt:'',note:'',disc:false}):null;
+      await cmSave();
+    };
+    const form=h('details',{open:true,style:'margin-top:12px'},h('summary',{textContent:'➕ '+s('cmAdd'),style:'cursor:pointer;font-weight:800'}),
+      h('div',{class:'grid2',style:'margin-top:8px'},...fields),
+      F.type==='up'?h('label',{class:'row',style:'margin-top:6px'},h('input',{type:'checkbox',checked:!!F.disc,onchange:e=>{F.disc=e.target.checked;upd();}}),h('span',{textContent:s('cmDisc')})):'',
+      F.type==='up'||F.type==='rn'?h('div',{class:'sub',style:'margin-top:4px',textContent:s('cmUpNote')}):'',
+      h('label',{class:'row',style:'margin-top:6px'},h('input',{type:'checkbox',checked:!!F.fin,onchange:e=>{F.fin=e.target.checked;}}),h('span',{textContent:s('cmFin')})),
+      h('div',{style:'margin-top:8px'},prevC),dup?h('div',{class:'warn',textContent:s('cmDup')}):'',
+      h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'pri',textContent:s('cmSave'),onclick:()=>doSave(false)}),h('button',{textContent:s('cmSaveMore'),onclick:()=>doSave(true)})),msg);
+    const ST=[['draft','sDraft'],['sub','sSub'],['ok','sOk'],['bad','sBad'],['paid','sPaid'],['ref','sRef']];
+    const rows=list.slice().sort((a,b)=>(eDay(b)).localeCompare(eDay(a))).map(e=>{
+      const sel=h('select',{onchange:async ev=>{const v=ev.target.value;if(e.st==='bad'&&v==='sub')e.resub=true;e.st=v;e.stAt=today();if(v==='sub'&&!e.sub)e.sub=today();if(v==='paid'&&!e.paidOn)e.paidOn=today();await cmSave();}},ST.map(x=>h('option',{value:x[0],textContent:s(x[1])})));sel.value=e.st||'draft';
+      return h('div',{class:'cmr st-'+(e.st||'draft')},
+        h('div',{class:'row sp'},h('b',{textContent:refTxt(e)}),h('b',{class:e.st==='ref'?'bad':'ot',textContent:(e.st==='ref'?'-':'')+money(comOf(e))})),
+        h('div',{class:'sub',textContent:ctName(e.type)+(e.type==='rn'?(e.cat?' • '+e.cat:'')+(e.days?' • '+e.days+'×'+e.rate:''):' • '+money(e.chg)+' × '+ctPct(e)+'%')+(e.pay?' • '+s('cmPay')+' '+e.pay:'')+(e.fin?' • ✓ '+s('cmFin'):'')+(e.note?' • '+e.note:'')}),
+        h('div',{class:'row',style:'margin-top:6px'},sel,e.st==='paid'?h('input',{type:'date',value:e.paidOn||'',title:s('cmPaidOn'),onchange:async ev=>{e.paidOn=ev.target.value;await cmSave();}}):'',
+          h('button',{textContent:cmDel===e.id?s('cmSure'):s('cmDel'),onclick:async()=>{if(cmDel!==e.id){cmDel=e.id;renderCom();return;}cmDel='';CM.list=CM.list.filter(x=>x!==e);await cmSave();}})));
+    });
+    const al=cmAlerts(list);
+    const csv=()=>{const L2=[['Ref','Type','Charge','Rate %','Commission','Customer paid','Status','Notes'].join(',')].concat(list.map(e=>[refTxt(e),ctName(e.type),e.type==='rn'?'':e.chg,e.type==='rn'?'':ctPct(e),comOf(e),e.pay,s(({draft:'sDraft',sub:'sSub',ok:'sOk',bad:'sBad',paid:'sPaid',ref:'sRef'})[e.st||'draft']),'"'+String(e.note||'').replace(/"/g,'""')+'"'].join(',')));saveFile('commissions-'+bm+'.csv','﻿'+L2.join('\n'));};
+    c.replaceChildren(
+      h('div',{class:'row sp'},h('h2',{style:'margin:0',textContent:s('cmT')}),h('input',{type:'month',value:bm,onchange:e=>{if(e.target.value){cmBatchM=e.target.value;renderCom();}}})),
+      h('div',{class:'sub',style:'margin:4px 0 10px',textContent:s('cmSub')}),
+      h('div',{class:'sub',textContent:s('cmBatch')+' '+bm+': '+s('cmFrom')+' '+b0+' '+s('cmTo')+' '+b1+' • '+s('cmPayInfo')}),
+      h('div',{class:'cmks'},tile(s('cmTot'),sum(()=>true),list.length),tile(s('cmWait'),sum(e=>e.st==='sub'),list.filter(e=>e.st==='sub').length,'w'),tile(s('cmOk'),sum(e=>e.st==='ok'),list.filter(e=>e.st==='ok').length,'g'),tile(s('cmBad'),sum(e=>e.st==='bad'),list.filter(e=>e.st==='bad').length,'r'),tile(s('cmPaid'),sum(e=>e.st==='paid'),list.filter(e=>e.st==='paid').length,'g')),
+      ...al.map(x=>h('div',{class:'warn',style:'margin-top:6px',textContent:x})),
+      form,
+      h('h3',{class:'dx-h',style:'margin-top:18px',textContent:s('cmList')}),
+      ...(rows.length?rows:[h('div',{class:'sub',textContent:s('cmNone')})]),
+      h('div',{class:'row',style:'margin-top:10px'},h('button',{textContent:s('cmCsv'),onclick:csv})));
+  }
+  // commissions in the salary: paid ones count in the month they were paid
+  const comPaidIn=mk=>CM.list.filter(e=>e.st==='paid'&&(e.paidOn||'').startsWith(mk)).reduce((a,e)=>a+comOf(e),0)-CM.list.filter(e=>e.st==='ref'&&(e.stAt||'').startsWith(mk)).reduce((a,e)=>a+comOf(e),0);
+  const ppC=payParts;payParts=function(dates,xs,mk){const r=ppC.apply(this,arguments);if(mk){r.com=r3(comPaidIn(mk));r.total+=r.com;}else r.com=0;return r;};
+  const rsC=renderSal;renderSal=function(){rsC.apply(this,arguments);try{
+    const c=$('#salCard');if(!c||!hasPay())return;const p=monthPay(month),ap=CM.list.filter(e=>e.st==='ok').reduce((a,e)=>a+comOf(e),0);
+    const tot=[...c.querySelectorAll('.sum')].find(e=>e.textContent.indexOf(t('payTot'))>=0);if(!tot)return;
+    if(p.com)tot.before(h('div',{class:'sum'},h('span',{textContent:s('salCom')}),h('b',{class:'ok',textContent:money(p.com)})));
+    if(ap>0)tot.after(h('div',{class:'sum sub'},h('span',{textContent:s('salComE')}),h('span',{textContent:money(ap)})));
+  }catch(e){}};
+
+  /* ================= v8: monthly obligations ================= */
+  let OB={list:[]},obF={name:'',amt:'',day:1,to:''},obDel='';
+  async function obLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('oblig').get();if(!g.exists)return false;const n={list:(g.data()||{}).list||[]};if(JSON.stringify(n)===JSON.stringify(OB))return false;OB=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
+  async function obSave(){try{await col.doc('oblig').set(OB);}catch(e){}try{renderAll();}catch(e){}}
+  const obIn=(o,mk)=>(!o.from||o.from<=mk)&&(!o.to||o.to>=mk);
+  const obDate=(o,mk)=>{const n=new Date(+mk.slice(0,4),+mk.slice(5),0).getDate();return mk+'-'+pad(Math.min(n,Math.max(1,+o.day||1)));};
+  function obNext(){const td=today(),mk=td.slice(0,7),c=[];[mk,nextM(mk)].forEach(m=>OB.list.forEach(o=>{if(!obIn(o,m)||(o.paid&&o.paid[m]))return;const d=obDate(o,m);if(d>=td||m===mk)c.push({o:o,d:d,m:m});}));c.sort((a,b)=>a.d.localeCompare(b.d));return c[0]||null;}
+  function renderObl(){
+    const c=$('#oblCard');if(!c)return;const mk=month,act=OB.list.filter(o=>obIn(o,mk));
+    const tot=act.reduce((a,o)=>a+(+o.amt||0),0),sal=monthPay(mk).total;
+    const rows=act.slice().sort((a,b)=>(+a.day)-(+b.day)).map(o=>h('div',{class:'cmr'+(o.paid&&o.paid[mk]?' st-paid':'')},
+      h('div',{class:'row sp'},h('b',{textContent:o.name}),h('b',{textContent:money(+o.amt||0)})),
+      h('div',{class:'row',style:'margin-top:4px'},h('span',{class:'sub',textContent:s('obDay')+' '+o.day+(o.to?' • → '+o.to:'')}),
+        h('label',{class:'row'},h('input',{type:'checkbox',checked:!!(o.paid&&o.paid[mk]),onchange:async e=>{o.paid=o.paid||{};if(e.target.checked)o.paid[mk]=today();else delete o.paid[mk];await obSave();}}),h('span',{textContent:s('obPaidM')})),
+        h('button',{textContent:obDel===o.id?s('cmSure'):s('cmDel'),onclick:async()=>{if(obDel!==o.id){obDel=o.id;renderObl();return;}obDel='';OB.list=OB.list.filter(x=>x!==o);await obSave();}}))));
+    c.replaceChildren(h('h2',{textContent:s('obT')+' — '+mk}),h('div',{class:'sub',style:'margin-bottom:8px',textContent:s('obSub')}),
+      ...(rows.length?rows:[h('div',{class:'sub',textContent:s('obNone')})]),
+      h('div',{class:'sum',style:'margin-top:8px'},h('span',{textContent:s('obTot')}),h('b',{class:'bad',textContent:money(tot)})),
+      hasPay()?h('div',{class:'sum'},h('b',{textContent:s('obLeft')}),h('b',{class:sal-tot<0?'bad':'ok',textContent:money(sal-tot)})):'',
+      h('details',{style:'margin-top:10px'},h('summary',{textContent:'➕ '+s('obAdd'),style:'cursor:pointer;font-weight:800'}),
+        h('div',{class:'grid2',style:'margin-top:8px'},
+          h('div',{class:'fld'},h('label',{textContent:s('obName')}),h('input',{type:'text',value:obF.name,maxLength:40,oninput:e=>{obF.name=e.target.value;}})),
+          h('div',{class:'fld'},h('label',{textContent:s('obAmt')}),h('input',{type:'number',min:0,step:0.001,value:obF.amt,oninput:e=>{obF.amt=e.target.value;}})),
+          h('div',{class:'fld'},h('label',{textContent:s('obDay')}),h('input',{type:'number',min:1,max:31,value:obF.day,oninput:e=>{obF.day=e.target.value;}})),
+          h('div',{class:'fld'},h('label',{textContent:s('obEnd')}),h('input',{type:'month',value:obF.to,onchange:e=>{obF.to=e.target.value;}}))),
+        h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'pri',textContent:s('cmSave'),onclick:async()=>{if(!obF.name.trim()||!(+obF.amt>0))return;OB.list.push({id:'o'+Date.now().toString(36),name:obF.name.trim(),amt:r3(obF.amt),day:Math.min(31,Math.max(1,+obF.day||1)),from:today().slice(0,7),to:obF.to||'',paid:{}});obF={name:'',amt:'',day:1,to:''};await obSave();}}))));
+  }
+  // obligations due within 3 days on the home banner
+  const alO=alerts;alerts=function(){const out=alO.apply(this,arguments);try{const n=obNext();if(n){const left=Math.round((new Date(n.d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);if(left<=3)out.push({c:left<0?'bad':'warn',t:s('obDue',{n:n.o.name,d:n.d,a:money(+n.o.amt||0)}),b:s('obPay'),f:async()=>{n.o.paid=n.o.paid||{};n.o.paid[n.m]=today();await obSave();}});}
+    const al=cmAlerts(CM.list.filter(e=>batchOf(eDay(e))===batchOf(today())||e.st==='bad'||e.st==='draft'));al.slice(0,2).forEach(x=>out.push({c:'warn',t:x,b:s('nCom'),f:()=>go('com')}));}catch(e){}return out;};
+
+
+  // ShiftPilot: extra time beyond the schedule must be logged there within 24h
+  Object.assign(L.ar,{spX:'⏱ يوم {d} اشتغلت {m} زيادة عن جدولك. سجّلها في ShiftPilot ← My extra time خلال 24 ساعة.',spOk:'سجّلتها'});
+  Object.assign(L.en,{spX:'⏱ On {d} you worked {m} beyond your schedule. Log it in ShiftPilot → My extra time within 24 hours.',spOk:'Logged'});
+  const alS=alerts;alerts=function(){const out=alS.apply(this,arguments);try{
+    const td=today(),seen=JSON.parse(localStorage.getItem('whspx')||'{}');
+    [addD(td,-1),td].forEach(d=>{const pun=days[d]||[],pl=RS.plan[d];if(!pun.length||pun.__plan||pun.some(x=>x.o==null)||seen[d])return;
+      const plan=pl&&!pl.off?minsOf(pl):0,ex=total(d).t-plan;if(ex<15)return;
+      out.push({c:'warn',t:s('spX',{d:d.slice(5),m:hrsTxt(ex)}),b:s('spOk'),f:()=>{seen[d]=1;try{localStorage.setItem('whspx',JSON.stringify(seen));}catch(e){}renderRsBar();}});});
+  }catch(e){}return out;};
+
+  /* ================= v8: month summary on Home ================= */
+  const rdL=renderDash;renderDash=function(){rdL.apply(this,arguments);try{
+    const td=today(),mk=td.slice(0,7);let mo=0;Object.keys(days).filter(k=>k.startsWith(mk)).forEach(k=>{mo+=otOf(total(k).t,k);});mo+=xMonthTot(mk);
+    const bl=CM.list.filter(e=>batchOf(eDay(e))===batchOf(td)),bc=bl.reduce((a,e)=>a+(e.st==='ref'?-comOf(e):comOf(e)),0);
+    const n=obNext();const tk=Object.keys(tasks).map(id=>tasks[id]).filter(x=>!(x.type==='daily'?(x.done&&x.done[td]):x.fin)&&(x.type==='daily'||!x.date||x.date>=td)).sort((a,b)=>((a.type==='daily'?td:a.date)+pad(a.tm||0)).localeCompare((b.type==='daily'?td:b.date)+pad(b.tm||0)))[0];
+    const it=(l,v,sub,go2)=>h('button',{class:'lfi',type:'button',onclick:()=>go(go2)},h('small',{textContent:l}),h('b',{textContent:v}),sub?h('span',{class:'sub',textContent:sub}):'');
+    const box=h('div',{id:'lifeBox',class:'lfg'},it(s('lfOt'),dur(mo),'','month'),it(s('lfCom'),money(bc),s('cmN',{n:bl.length}),'com'),it(s('lfOb'),n?n.o.name:s('lfNone'),n?n.d.slice(5)+' • '+money(+n.o.amt||0):'','acc'),it(s('lfTk'),tk?tk.title:s('lfNone'),tk&&tk.tm!=null?hm(tk.tm):'','tk'));
+    const tiles=$('#dash .tiles');if(tiles)tiles.after(h('div',{},h('h3',{class:'dx-h',style:'margin:14px 0 8px',textContent:s('lfT')}),box));
+  }catch(e){}};
+  const raC=renderAll;renderAll=function(){const r=raC.apply(this,arguments);try{renderCom();renderObl();}catch(e){}return r;};
+  const cmTick=()=>{Promise.all([cmLoad(),obLoad()]).then(([a,b])=>{if(a||b){try{renderAll();}catch(e){}}});};
+
   /* ================= v6: fewer, merged tabs ================= */
   const MERGE=[
     {id:'dash',cards:['today','dash']},
@@ -1088,9 +1253,11 @@
     {id:'month',cards:['monthCard','report']},
     {id:'sal',cards:['salSeg','salCard','slipCard','yrCard']},
     {id:'mon',cards:['monCard','expCard','cusCard']},
-    {id:'acc',cards:['accCard','dbtCard','glCard']}];
+    {id:'acc',cards:['oblCard','accCard','dbtCard','glCard']},
+    {id:'com',cards:['comCard']}];
   const ALIAS={extra:'day',cal:'day',dayed:'day',lv:'rost',rep:'month',yr:'sal',exp:'mon',cus:'mon',dbt:'acc',gl:'acc'};
   function mergeTabs(){
+    try{cmMount();}catch(e){}
     try{salSeg();}catch(e){}
     if(!SECTIONS.some(x=>x.id==='tk'))SECTIONS.push({id:'tk',icon:'✅',k:'nTk',cards:['taskCard']});
     SECTIONS.forEach(S=>{S.cards=S.cards.filter(c=>c!=='leaves'&&(c!=='bulkCard'||S.id==='set'));});
@@ -1098,7 +1265,7 @@
     for(let i=SECTIONS.length-1;i>=0;i--)if(ALIAS[SECTIONS[i].id])SECTIONS.splice(i,1);
     GROUPS.forEach(g=>{g.items=g.items.filter(id=>!ALIAS[id]);});
     const wk=GROUPS.find(g=>g.id==='work');if(wk)wk.items=['dash','day','rost','tk','month'];
-    const me=GROUPS.find(g=>g.id==='me');if(me)me.items=['sal','mon','acc'];
+    const me=GROUPS.find(g=>g.id==='me');if(me)me.items=['com','sal','mon','acc'];
     if(ALIAS[sec])sec=ALIAS[sec];
   }
   function orderCards(){
@@ -1111,15 +1278,15 @@
   renderNav=function(){if(ALIAS[sec])sec=ALIAS[sec];try{orderCards();}catch(e){}rnM.apply(this,arguments);try{const lv=$('#leaves');if(lv)lv.hidden=true;const f=$('#forgot');if(f&&sec==='day')f.hidden=!fgShow;if(sec!=='day')fgShow=false;applySal();}catch(e){}};
   let fgShow=false;const fgP=fgPrefill;fgPrefill=function(){fgShow=true;return fgP.apply(this,arguments);};
   try{
-    Object.assign(T.ar,{nTk:'المهام',nDay:'الأيام والتسجيل',nRost:'جدول الدوام',nMonth:'الملخص والتقارير',nSal:'الراتب والسنة',nMon:'حركة الفلوس',nAcc:'الحسابات والأهداف'});
-    Object.assign(T.en,{nTk:'Tasks',nDay:'Days & logging',nRost:'Work schedule',nMonth:'Summary & reports',nSal:'Salary & year',nMon:'Money flow',nAcc:'Accounts & goals'});
+    Object.assign(T.ar,{nCom:'العمولات',nTk:'المهام',nDay:'الأيام والتسجيل',nRost:'جدول الدوام',nMonth:'الملخص والتقارير',nSal:'الراتب والسنة',nMon:'حركة الفلوس',nAcc:'الحسابات والأهداف'});
+    Object.assign(T.en,{nCom:'Commissions',nTk:'Tasks',nDay:'Days & logging',nRost:'Work schedule',nMonth:'Summary & reports',nSal:'Salary & year',nMon:'Money flow',nAcc:'Accounts & goals'});
   }catch(e){}
 
   /* ================= start ================= */
   safe(mountBulk)();safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();safe(mergeTabs)();safe(orderCards)();
   // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
   const rsTick=()=>{if(rsBusyF)return;rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
-  rsTick();setInterval(rsTick,3000);
+  rsTick();setInterval(rsTick,3000);cmTick();setInterval(cmTick,3000);
   setTimeout(()=>{if(!priv)setPriv(true);},900);
   setInterval(safe(hook),700);hook();
   safe(()=>{renderNav();})();
