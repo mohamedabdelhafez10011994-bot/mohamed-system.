@@ -353,3 +353,4 @@ h2{font-size:16px}
 .pst{width:100%;border-collapse:collapse;font-size:14px}
 .pst th,.pst td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:start}
 .pst td:not(:first-child){direction:ltr;unicode-bidi:plaintext}
+.psup{display:inline-flex;align-items:center;cursor:pointer}
