@@ -317,7 +317,8 @@ h2{font-size:16px}
 .cmk.w{border-color:var(--ot)}.cmk.g{border-color:var(--ok)}.cmk.r{border-color:var(--bad)}
 .cmr{border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-top:8px}
 .cmr.st-ok,.cmr.st-paid{border-inline-start:4px solid var(--ok)}.cmr.st-sub{border-inline-start:4px solid var(--ot)}.cmr.st-bad,.cmr.st-ref{border-inline-start:4px solid var(--bad)}
-.lfg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-@media (min-width:900px){.lfg{grid-template-columns:repeat(4,1fr)}}
+.lfg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:420px){.lfg .lfi b{font-size:14px}}
 .lfi{display:grid;gap:2px;text-align:start;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--tx);cursor:pointer;min-width:0}
 .lfi small{color:var(--mut);font-size:12px}.lfi b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oblCard{display:none!important}

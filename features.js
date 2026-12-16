@@ -1217,7 +1217,7 @@
         h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'pri',textContent:s('cmSave'),onclick:async()=>{if(!obF.name.trim()||!(+obF.amt>0))return;OB.list.push({id:'o'+Date.now().toString(36),name:obF.name.trim(),amt:r3(obF.amt),day:Math.min(31,Math.max(1,+obF.day||1)),from:today().slice(0,7),to:obF.to||'',paid:{}});obF={name:'',amt:'',day:1,to:''};await obSave();}}))));
   }
   // obligations due within 3 days on the home banner
-  const alO=alerts;alerts=function(){const out=alO.apply(this,arguments);try{const n=obNext();if(n){const left=Math.round((new Date(n.d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);if(left<=3)out.push({c:left<0?'bad':'warn',t:s('obDue',{n:n.o.name,d:n.d,a:money(+n.o.amt||0)}),b:s('obPay'),f:async()=>{n.o.paid=n.o.paid||{};n.o.paid[n.m]=today();await obSave();}});}
+  const alO=alerts;alerts=function(){const out=alO.apply(this,arguments);try{
     const al=cmAlerts(CM.list.filter(e=>batchOf(eDay(e))===batchOf(today())||e.st==='bad'||e.st==='draft'));al.slice(0,2).forEach(x=>out.push({c:'warn',t:x,b:s('nCom'),f:()=>go('com')}));}catch(e){}return out;};
 
 
@@ -1235,13 +1235,16 @@
   const rdL=renderDash;renderDash=function(){rdL.apply(this,arguments);try{
     const td=today(),mk=td.slice(0,7);let mo=0;Object.keys(days).filter(k=>k.startsWith(mk)).forEach(k=>{mo+=otOf(total(k).t,k);});mo+=xMonthTot(mk);
     const bl=CM.list.filter(e=>batchOf(eDay(e))===batchOf(td)),bc=bl.reduce((a,e)=>a+(e.st==='ref'?-comOf(e):comOf(e)),0);
-    const n=obNext();const tk=Object.keys(tasks).map(id=>tasks[id]).filter(x=>!(x.type==='daily'?(x.done&&x.done[td]):x.fin)&&(x.type==='daily'||!x.date||x.date>=td)).sort((a,b)=>((a.type==='daily'?td:a.date)+pad(a.tm||0)).localeCompare((b.type==='daily'?td:b.date)+pad(b.tm||0)))[0];
+    const td2=today(),n=[td2.slice(0,7),nextM(td2.slice(0,7))].flatMap(m=>expItems(m)).filter(x=>!x.pd&&x.e.cat!=='daily'&&x.due>=addD(td2,-31)).sort((a,b)=>a.due.localeCompare(b.due))[0]||null;const tk=Object.keys(tasks).map(id=>tasks[id]).filter(x=>!(x.type==='daily'?(x.done&&x.done[td]):x.fin)&&(x.type==='daily'||!x.date||x.date>=td)).sort((a,b)=>((a.type==='daily'?td:a.date)+pad(a.tm||0)).localeCompare((b.type==='daily'?td:b.date)+pad(b.tm||0)))[0];
     const it=(l,v,sub,go2)=>h('button',{class:'lfi',type:'button',onclick:()=>go(go2)},h('small',{textContent:l}),h('b',{textContent:v}),sub?h('span',{class:'sub',textContent:sub}):'');
-    const box=h('div',{id:'lifeBox',class:'lfg'},it(s('lfOt'),dur(mo),'','month'),it(s('lfCom'),money(bc),s('cmN',{n:bl.length}),'com'),it(s('lfOb'),n?n.o.name:s('lfNone'),n?n.d.slice(5)+' • '+money(+n.o.amt||0):'','acc'),it(s('lfTk'),tk?tk.title:s('lfNone'),tk&&tk.tm!=null?hm(tk.tm):'','tk'));
+    const box=h('div',{id:'lifeBox',class:'lfg'},it(s('lfCom'),money(bc),s('cmN',{n:bl.length}),'com'),it(s('lfOb'),n?n.e.title:s('lfNone'),n?n.due.slice(5)+' • '+money(n.e.amt):'','mon'),it(s('lfTk'),tk?tk.title:s('lfNone'),tk&&tk.tm!=null?hm(tk.tm):'','tk'));
     const tiles=$('#dash .tiles');if(tiles)tiles.after(h('div',{},h('h3',{class:'dx-h',style:'margin:14px 0 8px',textContent:s('lfT')}),box));
   }catch(e){}};
-  const raC=renderAll;renderAll=function(){const r=raC.apply(this,arguments);try{renderCom();renderObl();}catch(e){}return r;};
-  const cmTick=()=>{Promise.all([cmLoad(),obLoad()]).then(([a,b])=>{if(a||b){try{renderAll();}catch(e){}}});};
+  const raC=renderAll;renderAll=function(){const r=raC.apply(this,arguments);try{renderCom();}catch(e){}return r;};
+  async function obMigrate(){if(!OB.list.length||typeof col==='undefined'||!col)return;const ls=OB.list.slice();
+    for(const o of ls){const id='e-'+(Date.now().toString(36)+Math.random().toString(36).slice(2,6));const e={title:o.name,cat:'commit',amt:+o.amt||0,rec:true,day:+o.day||1,sm:o.from||today().slice(0,7),em:o.to||'',paid:o.paid||{},note:''};await saveE(id,e);}
+    OB={list:[]};try{await col.doc('oblig').set(OB);}catch(e){}}
+  const cmTick=()=>{Promise.all([cmLoad(),obLoad()]).then(([a,b])=>{if(b)obMigrate();if(a){try{renderAll();}catch(e){}}});};
 
   /* ================= v6: fewer, merged tabs ================= */
   const MERGE=[
@@ -1253,7 +1256,7 @@
     {id:'month',cards:['monthCard','report']},
     {id:'sal',cards:['salSeg','salCard','slipCard','yrCard']},
     {id:'mon',cards:['monCard','expCard','cusCard']},
-    {id:'acc',cards:['oblCard','accCard','dbtCard','glCard']},
+    {id:'acc',cards:['accCard','dbtCard','glCard']},
     {id:'com',cards:['comCard']}];
   const ALIAS={extra:'day',cal:'day',dayed:'day',lv:'rost',rep:'month',yr:'sal',exp:'mon',cus:'mon',dbt:'acc',gl:'acc'};
   function mergeTabs(){
@@ -1294,5 +1297,5 @@
   setTimeout(safe(renderData),600);
   setTimeout(()=>{try{renderAll();}catch(e){}},300);
   const al1=applyLang;
-  applyLang=function(){al1();try{renderBulk();renderData();qpUpdate();}catch(e){}};
+  applyLang=function(){al1();try{renderBulk();renderData();qpUpdate();renderRost();}catch(e){}};
 })();
