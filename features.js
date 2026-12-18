@@ -108,7 +108,7 @@
   Object.assign(L.ar,{
     rsReading:'بنقرا الصورة…',rsReadOk:'اتقرا {n} يوم ✓',rsReadFail:'مقدرتش أقرا الصورة تلقائي (محتاج إنترنت أول مرة). الصورة اتحفظت، ضيف المواعيد بإيدك أو الصقها.',
     rsChanged:'اتعدّل',rsWas:'كان',plT:'الدوام حسب الجدول',plToday:'دوام النهارده',plTom:'بكرا',plNone:'مفيش جدول لليوم ده',plUse:'سجّل حسب الجدول',plUsed:'اتسجّل اليوم حسب الجدول',plAuto:'📋 مفيش بصمة لليوم ده، فالساعات والأوفر محسوبين من الجدول. لو اشتغلت غير كده عدّل المواعيد هنا.',rsNow:'دلوقتي',rsRestore:'ارجع للقديم',rsAck:'تمام، اطلعت',rsWeek:'مواعيد الأسبوع',rsH:'س',rsM:'د',
-    rsWarnTotal:'الإجمالي المكتوب في الصورة {a} والمقروء {b}. راجع الأيام (ممكن يكون فيه شيفت بيكمل لأسبوع بعده).',rsWarnMiss:'ناقص {m} بعد منتصف الليل هيظهر في جدول الأسبوع الجاي',
+    rsWarnTotal:'الإجمالي المكتوب في الصورة {a} والمقروء {b}. راجع الأيام (ممكن يكون فيه شيفت بيكمل لأسبوع بعده).',rsWarnWk:'⚠ الصورة اللي رفعتها طلعت جدول أسبوع {a}، مش الأسبوع اللي اخترته {b}. اتأكد إنك رفعت صورة الأسبوع الصح.',rsWarnMiss:'ناقص {m} بعد منتصف الليل هيظهر في جدول الأسبوع الجاي',
     rsChgAlert:'الجدول اتعدّل: {d}',rsAllOk:'مفيش تعديلات عن الجدول القديم',rsPrevAdded:'اتضاف باقي شيفت {d} من الصورة دي',
     rsNoRead:'مفيش أيام اتقرت من الصورة',rsImgN:'نسخة',rsMan:'تعديل يدوي للمواعيد',rsHint:'تاريخ تقريبي للأسبوع (لو الصورة مفيهاش تواريخ واضحة)',
     bioT:'البصمة',bioSub:'افتح التطبيق بالبصمة على الجهاز ده بدل كتابة الباسورد. الباسورد بيفضل احتياطي.',bioOn:'فعّل البصمة على الجهاز ده',bioOff:'إلغاء البصمة',bioNeedPin:'اعمل باسورد للقفل الأول (من فوق).',
@@ -118,7 +118,7 @@
   Object.assign(L.en,{
     rsReading:'Reading the photo…',rsReadOk:'Read {n} day(s) ✓',rsReadFail:'Could not read the photo automatically (needs internet the first time). The photo is saved, add the times by hand or paste them.',
     rsChanged:'Changed',rsWas:'Was',plT:'Planned shift (schedule)',plToday:'Today shift',plTom:'Tomorrow',plNone:'No schedule for this day',plUse:'Log as scheduled',plUsed:'Day logged from the schedule',plAuto:'📋 No punch for this day, so hours and overtime come from the schedule. If you worked differently, edit the times here.',rsNow:'Now',rsRestore:'Restore old',rsAck:'OK, seen',rsWeek:'Week times',rsH:'h',rsM:'m',
-    rsWarnTotal:'The photo says total {a} but the app read {b}. Check the days (a shift may continue into the next week).',rsWarnMiss:'{m} after midnight is missing, it will show in next week\'s schedule',
+    rsWarnTotal:'The photo says total {a} but the app read {b}. Check the days (a shift may continue into the next week).',rsWarnWk:'⚠ The photo you uploaded is the roster of week {a}, not the week you picked ({b}). Make sure you uploaded the right week.',rsWarnMiss:'{m} after midnight is missing, it will show in next week\'s schedule',
     rsChgAlert:'Schedule changed: {d}',rsAllOk:'No changes from the old schedule',rsPrevAdded:'Added the rest of the {d} shift from this photo',
     rsNoRead:'No days were read from the photo',rsImgN:'Version',rsMan:'Edit times by hand',rsHint:'Approximate week date (if the photo has no clear dates)',
     bioT:'Fingerprint',bioSub:'Open the app with your fingerprint on this device instead of typing the password. The password stays as backup.',bioOn:'Enable fingerprint on this device',bioOff:'Disable fingerprint',bioNeedPin:'Set a lock password first (above).',
@@ -734,6 +734,7 @@
       const r=RP.parse(words,{near:rsWsPick||today()});
       if(!r.ok||!r.days.length)throw new Error('parse');
       ws=r.ws;
+      if(rsWsPick&&wsOf(ws)!==rsWsPick)notes.push(s('rsWarnWk',{a:ws+' → '+addD(ws,6),b:rsWsPick+' → '+addD(rsWsPick,6)}));
       changes=applyDays(r.days);
       // the part of the previous day's shift that continues into this week's first day
       if(r.before&&r.before.length){
