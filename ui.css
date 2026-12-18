@@ -354,3 +354,53 @@ h2{font-size:16px}
 .pst th,.pst td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:start}
 .pst td:not(:first-child){direction:ltr;unicode-bidi:plaintext}
 .psup{display:inline-flex;align-items:center;cursor:pointer}
+/* v14: shifts & overtime like the company system */
+body.spask-m #qp{display:none!important}
+body.spask-m #today .go.pri,body.spask-m #today .go.out{display:none}
+.spaskc{border-color:var(--pri)}
+.spask{border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-top:8px;background:color-mix(in srgb,var(--pri) 5%,var(--card))}
+.spq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
+.spq>span:first-child{font-weight:600;min-width:120px}
+.spseg{display:inline-flex;border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.spseg button{margin:0;border:0;border-radius:0;padding:6px 12px;background:transparent;min-height:34px}
+.spseg button.sel{background:var(--pri);color:var(--onpri,#fff)}
+.spg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.spg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spt{display:grid;gap:2px;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;background:var(--card);min-width:0}
+.spt small{color:var(--mut,#667085);font-size:12px}.spt b{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.spt .sub{font-size:11.5px}.spt .bad{color:var(--bad)}
+.spt.main{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,var(--card))}
+.spt.deep{border-color:#7a5af8;background:color-mix(in srgb,#7a5af8 10%,var(--card))}
+.spt.warnc{border-color:var(--ot)}
+.spc{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--bd);white-space:nowrap}
+.spc.ok{background:color-mix(in srgb,#12b76a 16%,transparent);border-color:#12b76a;color:#0b8a4f}
+.spc.wait,.spc.todo{background:color-mix(in srgb,#f79009 16%,transparent);border-color:#f79009;color:#b54708}
+.spc.no{background:color-mix(in srgb,#f04438 14%,transparent);border-color:#f04438;color:#d92d20}
+.spc.deep,.spc.k{background:color-mix(in srgb,#7a5af8 12%,transparent);border-color:#7a5af8;color:#6941c6}
+.spc.bal,.spc.back{background:color-mix(in srgb,#2e90fa 12%,transparent);border-color:#2e90fa;color:#1570ef}
+.spx,.spa{border:1px solid var(--bd);border-radius:12px;padding:9px 12px;margin-top:6px;background:var(--card);cursor:pointer}
+.spa{cursor:default}
+.spxf{border:1px dashed var(--pri);border-radius:12px;padding:10px;margin-top:8px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.spwk{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-top:6px}
+.spwk summary{cursor:pointer}.spot{color:var(--ot);font-weight:700}
+.spws{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+@media (max-width:900px){.spws{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spw{display:grid;gap:3px;border:1px solid var(--bd);border-inline-start-width:4px;border-radius:10px;padding:6px 8px;font-size:12.5px;min-height:64px;background:var(--card)}
+.spw.tdy{outline:2px solid var(--pri)}
+.spw.k-core{border-inline-start-color:#12b76a;background:color-mix(in srgb,#12b76a 8%,var(--card))}
+.spw.k-callin{border-inline-start-color:#f04438;background:color-mix(in srgb,#f04438 8%,var(--card))}
+.spw.k-callin_off{border-inline-start-color:#06aed4;background:color-mix(in srgb,#06aed4 8%,var(--card))}
+.spw.k-oncall{border-inline-start-color:#2e90fa}
+.spw.k-off,.spw.k-none{opacity:.7}
+.spbb{display:flex;height:6px;border-radius:3px;overflow:hidden}.spbb i{display:block}
+.spim{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:12px}
+.sprh{display:grid;gap:8px}
+.sprb{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--card)}
+.sprb .row{flex-wrap:nowrap}
+#pgRep{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 18px}
+#pgRep[hidden]{display:none}
+.sptd{margin:6px 0 4px}
+body.spask-m #lv3{display:none}
+body.spask-m #today .tag{display:none}
+.sprb button{white-space:nowrap}

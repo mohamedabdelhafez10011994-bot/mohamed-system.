@@ -1,0 +1,594 @@
+/* Mohamed System v14: work the way the company system (ShiftPilot) works.
+   - No punching: after each shift the app asks "did you arrive on time? did you leave on time?"
+   - Each shift is split into the company periods: Deep night 01-05, Early 05-08, Office 08-22, Late 22-01.
+   - Overtime is counted like the company: deep-night roster hours + approved "deep night" requests are paid;
+     coverage + requests + airport trips + by hand - given back = the balance, paid at month end if not given back.
+   - Extra-time log with status (approved / awaiting / rejected / not filed yet) and where it goes (balance / deep-night OT).
+   - Weekly import of the company data (a code Claude prepares from the screenshots), with a preview of the changes.
+   - One reports page with a button for every report, and a report button at the end of every page.
+   Loaded after features.js. Every hook is wrapped so a failure here never breaks the app. */
+(function(){
+  const safe=f=>function(){try{return f.apply(this,arguments);}catch(e){try{console.error(e);}catch(_){}}};
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const RSx=()=>(window.WHRS?WHRS.get():{weeks:[],plan:{}});
+  const planOf=d=>RSx().plan[d]||null;
+  const L={ar:{
+    nSp:'الدوام والأوفر تايم',nReps:'التقارير',tdShift:'دوامك النهارده',tdNone:'مفيش جدول للنهارده',tdBefore:'باقي {m} على بداية الدوام',tdNow:'في الدوام دلوقتي، باقي {m}',tdAfter:'الدوام خلص، هسألك جيت ومشيت في المعاد ولا لأ',
+    spT:'الدوام والأوفر تايم (زي سيستم الشركة)',spSub:'مفيش بصمة: بعد كل دوام التطبيق بيسألك جيت ومشيت في المعاد ولا لأ، وبيحسب الساعات والأوفر تايم والرصيد بنفس طريقة ShiftPilot.',
+    askT:'تأكيد الدوام',askSub:'جاوب على السؤالين وبس. لو الدوام مقسوم، التأخير بيتحسب على أول فترة والزيادة على آخر فترة.',
+    askIn:'جيت في المعاد؟',askOut:'مشيت في المعاد؟',onT:'في المعاد',late:'متأخر',early:'بدري',stay:'مشيت متأخر',leftE:'مشيت بدري',mins:'كام دقيقة؟',
+    askAbs:'ماروحتش اليوم ده',askOk:'تأكيد',askMore:'وكمان {n} يوم مستنيين التأكيد',askNone:'كل الدوامات اللي خلصت متأكدة ✓',
+    askWhy:'السبب (هيتبعت في ShiftPilot خلال 24 ساعة)',askWhyPh:'مثال: RNT-2531 العميل رجع متأخر',askReq:'اطلب الوقت ده وقت إضافي (للرصيد)',ask15:'الفرق {m} دقيقة: لازم تبعت السبب في ShiftPilot ← My attendance خلال 24 ساعة.',
+    askDone:'اتسجل ✓',askEdit:'تعديل',askClear:'إلغاء التأكيد',
+    pDeep:'ليلي 1-5',pEarly:'باكر 5-8',pOffice:'مكتب 8-10م',pLate:'متأخر 10م-1',
+    kCore:'أساسي',kCallin:'Call-in (للرصيد)',kCallinOff:'Call-in من ساعات المكتب',kOncall:'On call',kOff:'راحة',
+    balT:'رصيدي — {m}',bLeft:'متبقي يترد',bCov:'تغطية في الجدول',bReq:'طلبات وتأخير',bAir:'رحلات مطار',bHand:'يدوي',bBack:'اترد',bOt:'أوفر تايم',bDeep:'أوفر تايم ليلي',bSys:'السيستم: {v}',bEst:'تقديري',bNoSys:'من سيستم الشركة',
+    balNote:'الرصيد = التغطية + الطلبات + رحلات المطار + اليدوي − اللي اترد. اللي ما يترجعش لحد آخر الشهر بيتدفع أوفر تايم.',
+    sumT:'ملخص الشهر',sWorked:'ساعات العمل الفعلية',sWorkedSub:'الدوامات المتأكدة + الوقت الإضافي المعتمد',sUnconf:'مستني تأكيد (من الجدول)',sPend:'وقت إضافي معلق',sRost:'ساعات الجدول لحد النهارده',sPay:'الأوفر المتوقع آخر الشهر',sPaySub:'ليلي {d} + الرصيد {b}',sRate:'بسعر {r} للساعة',
+    xT:'سجل الوقت الإضافي',xAdd:'+ إضافة',xNone:'مفيش وقت إضافي الشهر ده',xDate:'اليوم',xKind:'النوع',xFrom:'من',xTo:'لحد',xMins:'المدة',xSt:'الحالة',xTo2:'بيروح فين',xNote:'ملاحظة',xSave:'حفظ',xCancel:'إلغاء',xDel:'حذف',xEdit:'تعديل',
+    kReq:'طلبي',kAir:'رحلة مطار',kMeet:'اجتماع',kHand:'يدوي',kBack:'اترد (أخدته من الرصيد)',
+    stOk:'معتمد',stWait:'مستني الموافقة',stNo:'مرفوض',stTodo:'لسه ما اتقدمش',toBal:'للرصيد',toOt:'أوفر تايم ليلي',
+    xTodoW:'{n} طلب لسه ما اتقدمش في ShiftPilot (لازم خلال 24 ساعة من الدوام)',
+    atT:'الحضور مقارنة بالجدول',atPlan:'المخطط',atAct:'الفعلي',atSt:'الحالة',atWorked:'الساعات',atNone:'مفيش دوامات في الشهر ده لسه',
+    cOn:'في المعاد',cLate:'متأخر +{m}',cEarlyIn:'بدري {m}',cStay:'خرج متأخر +{m}',cLeft:'خرج بدري −{m}',cMiss:'بصمة ناقصة',cAbs:'غياب',cPlan:'من الجدول (مش متأكد)',cRost:'حسب الجدول (من غير بصمة)',cWhy:'محتاج سبب',cSent:'السبب اتبعت',cImp:'من سيستم الشركة',
+    wkT:'الجدول أسبوع بأسبوع',wkHd:'{a} → {b}',wkTot:'الإجمالي {h}',wkOt:'OT {o}',wkCont:'بيكمل بعد نص الليل',
+    legT:'دليل الألوان',
+    imT:'تحديث من سيستم الشركة',imSub:'ابعتلي صور ShiftPilot أول الأسبوع وآخره (الجدول، My extra time، My attendance، My balance) وأنا هجهزلك كود. الصقه هنا أو اختار الملف، وراجع التغييرات قبل ما تطبق.',
+    imPh:'الصق الكود هنا',imFile:'اختار ملف',imPrev:'راجع التغييرات',imApply:'طبّق التحديث',imBad:'الكود ده مش مفهوم',imNone:'مفيش تغييرات جديدة',imDone:'اتحدث ✓ {n} تغيير',
+    imPlan:'أيام في الجدول',imAtt:'أيام حضور',imXt:'طلبات وقت إضافي',imBal:'أرقام الرصيد من السيستم',imChg:'اتغير',imNew:'جديد',
+    setT:'طريقة الحساب',setAtt:'تسجيل الحضور',setAsk:'سؤال بعد كل دوام (من غير بصمة)',setPunch:'بصمة حضور وانصراف',setOt:'حساب الأوفر تايم',setCo:'زي سيستم الشركة (ليلي + رصيد)',setTen:'كل ساعة فوق {h} ساعات في اليوم',setGr:'الفرق اللي محتاج سبب (دقايق)',
+    rpT:'تقرير الدوام والأوفر تايم',rpPage:'📄 تقرير الصفحة دي',rpHubT:'كل التقارير',rpHubSub:'اختار الشهر وبعدين التقرير. كل تقرير بيفتح شاشة الطباعة، اختار "Save as PDF" عشان يبقى ملف.',
+    r1:'الدوام والأوفر تايم (زي ShiftPilot)',r1s:'ملخص، رصيد، يوم بيوم بالفترات، الوقت الإضافي، وحاجات محتاجة متابعة',r2:'الحضور والانصراف',r2s:'كل يوم: الجدول والفعلي والحالة، للتقديم لأي جهة',r3:'كشف المرتب',r3s:'المرتب والأوفر والخصومات والصافي',r4:'العمولات',r4s:'دفعة العمولات (16 لـ 15) بالحالة والمبلغ',r5:'حركة الفلوس',r5s:'الداخل والخارج في الشهر بالتصنيف',r6:'الحسابات والديون',r6s:'رصيد كل حساب، الديون اللي ليك وعليك',
+    rDay:'يوم بيوم',rWeek:'الأسابيع',rX:'الوقت الإضافي',rQ:'حاجات محتاجة متابعة',rQ15:'{d}: الفرق {m} دقيقة ومحتاج سبب في ShiftPilot',rQtodo:'{d}: {m} لسه ما اتقدمش كوقت إضافي',rQwait:'{d}: {m} مستني موافقة الإدارة',rQno:'{d}: {m} اترفض',rQun:'{d}: الدوام لسه ما اتأكدش',rQnone:'مفيش حاجة معلقة ✓',rBasis:'أساس الحساب',
+    rBasisTxt:'اليوم بيتقسم لفترات: ليلي 1-5 ص، باكر 5-8 ص، مكتب 8 ص-10 م، متأخر 10 م-1 ص. أي ساعات في الجدول بين 1 و5 الفجر (في الدوام الأساسي) أوفر تايم ليلي بيتدفع، ومعاها الطلبات المعتمدة "ليلي". الرصيد = التغطية + الطلبات + رحلات المطار + اليدوي − اللي اترد، واللي ما يترجعش آخر الشهر بيتدفع أوفر تايم. القطع اللي بعد نص الليل بتتنسب ليوم بداية الدوام. ساعات العمل الفعلية = الدوامات المتأكدة (من البصمة أو التأكيد) + الوقت الإضافي المعتمد خارج الدوام.',
+    rMoney:'المبلغ المتوقع',rH:'س',noData:'مفيش بيانات',total:'الإجمالي',inT:'الداخل',outT:'الخارج',netT:'الصافي',accT:'الحسابات',dbtT:'الديون',dMe:'ليا',dThey:'عليا',dPaid:'اتدفع',dLeft:'الباقي',due:'الاستحقاق'
+  },en:{
+    nSp:'Shifts & overtime',nReps:'Reports',tdShift:'Your shift today',tdNone:'No schedule for today',tdBefore:'{m} until your shift starts',tdNow:'On shift now, {m} left',tdAfter:'Shift over, I will ask whether you arrived and left on time',
+    spT:'Shifts & overtime (like the company system)',spSub:'No punching: after each shift the app asks whether you arrived and left on time, and counts hours, overtime and the balance the way ShiftPilot does.',
+    askT:'Confirm your shift',askSub:'Answer the two questions. For a split shift, late arrival counts on the first period and staying late on the last one.',
+    askIn:'Did you arrive on time?',askOut:'Did you leave on time?',onT:'On time',late:'Late',early:'Early',stay:'Stayed late',leftE:'Left early',mins:'How many minutes?',
+    askAbs:'I did not work that day',askOk:'Confirm',askMore:'and {n} more day(s) waiting',askNone:'All finished shifts are confirmed ✓',
+    askWhy:'Reason (send it in ShiftPilot within 24 hours)',askWhyPh:'e.g. RNT-2531 customer returned late',askReq:'Request this time as extra time (to the balance)',ask15:'{m} minutes difference: send the reason in ShiftPilot > My attendance within 24 hours.',
+    askDone:'Saved ✓',askEdit:'Edit',askClear:'Undo confirmation',
+    pDeep:'Deep night 1-5',pEarly:'Early 5-8',pOffice:'Office 8am-10pm',pLate:'Late 10pm-1',
+    kCore:'Core',kCallin:'Call-in (to balance)',kCallinOff:'Call-in, taken off the office',kOncall:'On call',kOff:'Off',
+    balT:'My balance — {m}',bLeft:'Still to be given back',bCov:'Coverage in the roster',bReq:'Took longer and requests',bAir:'Airport trips',bHand:'By hand',bBack:'Given back',bOt:'Overtime',bDeep:'Deep night overtime',bSys:'System: {v}',bEst:'estimate',bNoSys:'from the company system',
+    balNote:'Balance = coverage + requests + airport trips + by hand − given back. What is not given back by month end is paid as overtime.',
+    sumT:'Month summary',sWorked:'Actual hours worked',sWorkedSub:'confirmed shifts + approved extra time',sUnconf:'Waiting for confirmation (roster)',sPend:'Extra time pending',sRost:'Roster hours up to today',sPay:'Expected overtime at month end',sPaySub:'deep night {d} + balance {b}',sRate:'at {r} per hour',
+    xT:'Extra time log',xAdd:'+ Add',xNone:'No extra time this month',xDate:'Day',xKind:'Type',xFrom:'From',xTo:'To',xMins:'Duration',xSt:'Status',xTo2:'Goes to',xNote:'Note',xSave:'Save',xCancel:'Cancel',xDel:'Delete',xEdit:'Edit',
+    kReq:'My request',kAir:'Airport trip',kMeet:'Meeting',kHand:'By hand',kBack:'Given back (time off)',
+    stOk:'Approved',stWait:'Awaiting approval',stNo:'Rejected',stTodo:'Not filed yet',toBal:'Into the balance',toOt:'Deep night overtime',
+    xTodoW:'{n} request(s) not filed in ShiftPilot yet (must be within 24 hours of the shift)',
+    atT:'Attendance vs roster',atPlan:'Planned',atAct:'Actual',atSt:'Status',atWorked:'Hours',atNone:'No shifts this month yet',
+    cOn:'On time',cLate:'Late +{m}',cEarlyIn:'Early {m}',cStay:'Stayed late +{m}',cLeft:'Left early −{m}',cMiss:'Missing punch',cAbs:'Absent',cPlan:'From roster (not confirmed)',cRost:'Per roster (no fingerprint)',cWhy:'Reason needed',cSent:'Reason sent',cImp:'From the company system',
+    wkT:'Roster week by week',wkHd:'{a} → {b}',wkTot:'Total {h}',wkOt:'OT {o}',wkCont:'Continues after midnight',
+    legT:'Colour guide',
+    imT:'Update from the company system',imSub:'Send me ShiftPilot screenshots at the start and end of each week (roster, My extra time, My attendance, My balance) and I will prepare a code. Paste it here or choose the file, and check the changes before applying.',
+    imPh:'Paste the code here',imFile:'Choose file',imPrev:'Check the changes',imApply:'Apply the update',imBad:'This code cannot be read',imNone:'No new changes',imDone:'Updated ✓ {n} change(s)',
+    imPlan:'Roster days',imAtt:'Attendance days',imXt:'Extra time requests',imBal:'Balance figures from the system',imChg:'changed',imNew:'new',
+    setT:'How it counts',setAtt:'Attendance',setAsk:'A question after each shift (no punching)',setPunch:'Clock in and out',setOt:'Overtime',setCo:'Like the company (deep night + balance)',setTen:'Every hour above {h} hours a day',setGr:'Difference that needs a reason (minutes)',
+    rpT:'Shifts and overtime report',rpPage:'📄 Report for this page',rpHubT:'All reports',rpHubSub:'Pick the month, then the report. Each report opens the print screen; choose "Save as PDF" to get a file.',
+    r1:'Shifts and overtime (like ShiftPilot)',r1s:'Summary, balance, day by day with periods, extra time, follow-ups',r2:'Attendance',r2s:'Every day: roster, actual and status, to hand to any authority',r3:'Salary statement',r3s:'Salary, overtime, deductions and net',r4:'Commissions',r4s:'The commission batch (16th to 15th) with status and amount',r5:'Money flow',r5s:'Money in and out this month by category',r6:'Accounts and debts',r6s:'Balance of each account, debts owed to you and by you',
+    rDay:'Day by day',rWeek:'Weeks',rX:'Extra time',rQ:'Follow-ups',rQ15:'{d}: {m} minutes difference needs a reason in ShiftPilot',rQtodo:'{d}: {m} not filed as extra time yet',rQwait:'{d}: {m} waiting for management approval',rQno:'{d}: {m} rejected',rQun:'{d}: shift not confirmed yet',rQnone:'Nothing pending ✓',rBasis:'Basis of calculation',
+    rBasisTxt:'The day is split into periods: deep night 1-5am, early 5-8am, office 8am-10pm, late 10pm-1am. Roster hours between 1 and 5am (core shifts) are paid deep-night overtime, together with approved "deep night" requests. Balance = coverage + requests + airport trips + by hand − given back; what is not given back by month end is paid as overtime. Pieces after midnight belong to the day the shift started. Actual hours = confirmed shifts (fingerprint or confirmation) + approved extra time outside the shift.',
+    rMoney:'Expected amount',rH:'h',noData:'No data',total:'Total',inT:'In',outT:'Out',netT:'Net',accT:'Accounts',dbtT:'Debts',dMe:'Owed to me',dThey:'I owe',dPaid:'Paid',dLeft:'Left',due:'Due'
+  }};
+  const s=(k,v)=>{let x=(L[lang]||L.ar)[k];if(x==null)x=L.ar[k];if(x==null)return k;if(v)Object.keys(v).forEach(n=>{x=x.split('{'+n+'}').join(v[n]);});return x;};
+  try{Object.assign(T.ar,{nSp:L.ar.nSp,nMonth:'الملخص والتقارير'});Object.assign(T.en,{nSp:L.en.nSp});}catch(e){}
+
+  /* ---------- small helpers ---------- */
+  const hmm=m=>{m=Math.round(m||0);const sg=m<0?'−':'';m=Math.abs(m);return sg+Math.floor(m/60)+':'+pad(m%60);};
+  const tt=m=>hm(((m%1440)+1440)%1440)+(m>=1440?'⁺¹':'');
+  const ptxt=ps=>(ps||[]).map(q=>tt(q.i)+'→'+(q.o==null?'…':tt(q.o))).join(' + ');
+  const toMin=v=>{if(typeof v==='number')return Math.round(v);if(v==null||v==='')return 0;const m=String(v).trim().match(/^(-?)(\d+):(\d{1,2})$/);if(m)return (m[1]?-1:1)*((+m[2])*60+(+m[3]));const n=+v;return isFinite(n)?Math.round(n):0;};
+  const isMode=k=>k==='co'?(P.otMode||'co')==='co':(P.attMode||'ask')==='ask';
+  const grace=()=>+P.spGrace||15;
+
+  /* ---------- periods of the day (company "General rules") ---------- */
+  const BANDS=[[0,60,'late'],[60,300,'deep'],[300,480,'early'],[480,1320,'office'],[1320,1440,'late']];
+  function bandsOf(ps){
+    const r={deep:0,early:0,office:0,late:0,all:0};
+    (ps||[]).forEach(q=>{if(q.o==null||q.o<=q.i)return;const a=q.i,b=q.o;r.all+=b-a;
+      for(let base=Math.floor(a/1440)*1440;base<b;base+=1440)BANDS.forEach(B=>{const x=Math.max(a,base+B[0]),y=Math.min(b,base+B[1]);if(y>x)r[B[2]]+=y-x;});});
+    return r;
+  }
+  const KINDS=['core','callin','callin_off','oncall'];
+  const kindOf=p=>p&&p.k&&KINDS.indexOf(p.k)>=0?p.k:'core';
+  const kindLbl=k=>s({core:'kCore',callin:'kCallin',callin_off:'kCallinOff',oncall:'kOncall'}[k]||'kCore');
+  // deep-night roster minutes that are paid as overtime (core shifts only; call-in goes to the balance)
+  const deepPaid=d=>{const p=planOf(d);if(!p||p.off||!p.p||kindOf(p)!=='core')return 0;return bandsOf(p.p).deep;};
+
+  /* ---------- the company data on this account: doc "sp" (no date field) ---------- */
+  let SP={att:{},xt:{},bal:{}};
+  const norm=d=>({att:(d&&d.att)||{},xt:(d&&d.xt)||{},bal:(d&&d.bal)||{}});
+  async function spLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('sp').get();if(!g.exists)return false;const n=norm(g.data());if(JSON.stringify(n)===JSON.stringify(SP))return false;SP=clone(n);return true;}catch(e){return false;}}
+  async function spSave(){try{if(col)await col.doc('sp').set(SP);}catch(e){}}
+  const xtList=mk=>Object.keys(SP.xt).map(id=>Object.assign({id:id},SP.xt[id])).filter(x=>!mk||String(x.d||'').slice(0,7)===mk).sort((a,b)=>(a.d+(a.i||0)).localeCompare(b.d+(b.i||0)));
+  const xid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+
+  /* ---------- attendance: turn the answer (or the company fingerprint) into the day's times ---------- */
+  const realDay=d=>!!(days[d]&&days[d].length&&!days[d].__plan);
+  const plSig=p=>p&&p.p?p.p.map(q=>q.i+'-'+q.o).join(','):'';
+  function piecesFor(d){
+    const a=SP.att[d];if(!a||a.ab)return null;
+    if(a.p&&a.p.length)return a.p.map(q=>({i:q.i,o:q.o}));
+    const pl=planOf(d);if(!pl||pl.off||!pl.p||!pl.p.length)return null;
+    const ps=pl.p.map(q=>({i:q.i,o:q.o}));
+    ps[0].i+=(+a.a||0);ps[ps.length-1].o+=(+a.l||0);
+    if(ps[ps.length-1].o<=ps[ps.length-1].i)ps[ps.length-1].o=ps[ps.length-1].i+1;
+    return ps;
+  }
+  async function applyAtt(d){
+    const a=SP.att[d];if(!a)return;
+    if(a.ab){if(realDay(d))await save(d,[]);return;}
+    const ps=piecesFor(d);if(!ps)return;
+    const cur=JSON.stringify((days[d]||[]).map(q=>({i:q.i,o:q.o})));
+    if(cur!==JSON.stringify(ps)||!realDay(d))await save(d,ps);
+  }
+  // a confirmed day that followed the roster moves with it when the roster changes
+  async function followRoster(){
+    let ch=false;
+    for(const d of Object.keys(SP.att)){const a=SP.att[d];if(a.ab||(a.p&&a.p.length))continue;const pl=planOf(d);if(!pl||pl.off)continue;
+      if(a.sg!==plSig(pl)){a.sg=plSig(pl);ch=true;await applyAtt(d);}}
+    if(ch)await spSave();
+  }
+  function diffOf(d){
+    // arrival and leaving compared with the roster (minutes, + = after the planned time)
+    const pl=planOf(d),a=SP.att[d];
+    if(!pl||pl.off||!pl.p||!pl.p.length)return null;
+    if(a&&a.ab)return {ab:1};
+    if(!realDay(d))return {unc:1};
+    const ps=days[d].slice().sort((x,y)=>x.i-y.i),f=ps[0],l=ps[ps.length-1];
+    const r={a:f.i-pl.p[0].i,l:(l.o==null?null:l.o-pl.p[pl.p.length-1].o)};
+    if(a&&a.miss)r.miss=a.miss;return r;
+  }
+
+  /* ---------- the month, the company way ---------- */
+  function co(mk){
+    const td=today(),R=RSx().plan,ds=monthDates(mk);
+    let deepR=0,rost=0,rostAll=0,callin=0,worked=0,unconf=0,daysW=0;
+    ds.forEach(d=>{
+      const p=R[d];
+      if(p&&!p.off&&p.p){const b=bandsOf(p.p);rostAll+=b.all;if(d<=td){rost+=b.all;if(kindOf(p)==='core')deepR+=b.deep;if(kindOf(p)==='callin')callin+=Math.max(0,b.all-std*60);}}
+      if(days[d]&&days[d].length){const m=total(d).t;if(days[d].__plan)unconf+=m;else{worked+=m;if(m>0)daysW++;}}
+    });
+    const xs=xtList(mk),ok=xs.filter(x=>x.st==='ok'),sum=a=>a.reduce((t,x)=>t+(+x.m||0),0);
+    const deepX=sum(ok.filter(x=>x.to==='ot'&&x.k!=='back'));
+    const req=sum(ok.filter(x=>x.to!=='ot'&&(x.k==='req'||x.k==='meet')));
+    const air=sum(ok.filter(x=>x.k==='air'));
+    const hand=sum(ok.filter(x=>x.k==='hand'));
+    const backs=xs.filter(x=>x.k==='back'&&x.st!=='no'),backApp=sum(backs);
+    const off=SP.bal[mk]||null,offV=k=>off&&off[k]!=null?toMin(off[k]):null;
+    const cov=offV('cov')!=null?offV('cov'):callin,covEst=offV('cov')==null;
+    const back=backs.length?backApp:(offV('back')!=null?offV('back'):0);
+    const otB=offV('ot')!=null?offV('ot'):0;
+    const left=cov+req+air+hand-back;
+    const xWork=sum(ok.filter(x=>x.k!=='back'&&!x.lk));
+    const pend=sum(xs.filter(x=>(x.st==='wait'||x.st==='todo')&&x.k!=='back'));
+    const deep=deepR+deepX;
+    return {mk:mk,deepR:deepR,deepX:deepX,deep:deep,req:req,air:air,hand:hand,back:back,cov:cov,covEst:covEst,left:left,ot:otB,off:off,offV:offV,
+      worked:worked+xWork,shiftW:worked,xWork:xWork,unconf:unconf,pend:pend,rost:rost,rostAll:rostAll,daysW:daysW,
+      paidMin:deep+Math.max(0,left)+otB,xs:xs};
+  }
+  window.WHCo=co;window.WHBands=bandsOf;
+
+  /* ---------- overtime and pay everywhere in the app follow the company way ---------- */
+  const otOf0=otOf;
+  otOf=function(m,d){if(!isMode('co')||!d)return otOf0.apply(this,arguments);
+    const xd=xtList(d.slice(0,7)).filter(x=>x.d===d&&x.st==='ok'&&x.to==='ot'&&x.k!=='back').reduce((t,x)=>t+(+x.m||0),0);
+    return (d<=today()?deepPaid(d):0)+xd;};
+  const pp0=payParts;
+  payParts=function(dates,xs,mk){
+    const r=pp0.apply(this,arguments);if(!isMode('co')||!mk)return r;
+    try{const c=co(mk),dh=c.deep/60,bh=(Math.max(0,c.left)+c.ot)/60,ex0=(xs||[]).reduce((a,x)=>a+x.mins/60,0);
+      const otPay=(dh+bh+ex0)*P.otRate;r.total=r.total-r.otPay+otPay;r.o1=dh;r.o2=0;r.ex=bh+ex0;r.otPay=otPay;r.co=c;}catch(e){}
+    return r;};
+  const pr0=payRows;
+  payRows=function(mk){
+    if(!isMode('co')||!hasPay())return pr0.apply(this,arguments);
+    const p=monthPay(mk),r=(l,v,c)=>h('div',{class:'sum'},h('span',{textContent:l}),h('b',{class:c||'',textContent:money(v)}));
+    const rows=[h('h2',{style:'margin:14px 0 6px',textContent:t('payH')}),r(t('salT'),p.base),
+      r(s('bDeep')+' ('+hmm(p.o1*60)+')',p.o1*P.otRate,'ot'),r(s('bLeft')+' ('+hmm(p.ex*60)+')',p.ex*P.otRate,'ot')];
+    if(p.com)rows.push(r(t('nCom'),p.com,'ok'));
+    if(p.adj)rows.push(r(t('adjT'),p.adj,p.adj<0?'bad':'ok'));
+    rows.push(h('div',{class:'sum',style:'border-top:1px solid var(--bd);margin-top:4px;padding-top:8px;font-size:17px'},h('b',{textContent:t('payTot')}),h('b',{class:'ok',textContent:money(p.total)})));
+    return h('div',{},rows);};
+
+  /* ---------- days waiting for the question ---------- */
+  function waiting(){
+    const td=today(),nm=nowMin(),out=[];
+    for(let k=21;k>=0;k--){const d=addD(td,-k);if(P.startDate&&d<P.startDate)continue;
+      const p=planOf(d);if(!p||p.off||!p.p||!p.p.length)continue;
+      if(SP.att[d]||realDay(d)||(leaves[d]&&leaves[d].type!=='off'))continue;
+      const end=p.p[p.p.length-1].o,dd=diffD(d,td);
+      if(dd*1440+nm<end)continue; // not finished yet
+      out.push(d);}
+    return out;
+  }
+  const af={};
+  function askCard(d,compact){
+    const p=planOf(d);const f=af[d]||(af[d]={inS:'on',inM:15,outS:'on',outM:15,why:'',req:true});
+    const seg=(val,opts,cb)=>h('div',{class:'spseg'},opts.map(o=>h('button',{type:'button',class:val===o[0]?'sel':'',textContent:o[1],onclick:()=>{cb(o[0]);rerender();}})));
+    const num=(v,cb)=>h('input',{type:'number',min:1,max:900,value:v,inputmode:'numeric',style:'width:84px',oninput:e=>cb(Math.max(0,Math.round(+e.target.value||0)))});
+    const box=h('div',{class:'spask'});
+    function rerender(){box.replaceWith(askCard(d,compact));}
+    const a=f.inS==='on'?0:(f.inS==='late'?f.inM:-f.inM),l=f.outS==='on'?0:(f.outS==='stay'?f.outM:-f.outM);
+    const big=Math.max(Math.abs(a),Math.abs(l))>=grace();
+    box.append(
+      h('div',{class:'row sp'},h('b',{textContent:'📋 '+dn(d)+' '+d.slice(8)+'/'+d.slice(5,7)}),h('span',{class:'sub ltr',textContent:ptxt(p.p)})),
+      h('div',{class:'spq'},h('span',{textContent:s('askIn')}),seg(f.inS,[['on',s('onT')],['late',s('late')],['early',s('early')]],v=>{f.inS=v;}),f.inS!=='on'?h('span',{class:'row'},h('small',{textContent:s('mins')}),num(f.inM,v=>{f.inM=v;})):''),
+      h('div',{class:'spq'},h('span',{textContent:s('askOut')}),seg(f.outS,[['on',s('onT')],['stay',s('stay')],['left',s('leftE')]],v=>{f.outS=v;}),f.outS!=='on'?h('span',{class:'row'},h('small',{textContent:s('mins')}),num(f.outM,v=>{f.outM=v;})):''));
+    if(big)box.append(h('div',{class:'warn',style:'margin-top:6px',textContent:s('ask15',{m:Math.max(Math.abs(a),Math.abs(l))})}),
+      h('textarea',{rows:2,placeholder:s('askWhyPh'),value:f.why,oninput:e=>{f.why=e.target.value;},style:'margin-top:6px'}));
+    if(l>=grace())box.append(h('label',{class:'row',style:'margin-top:6px'},h('input',{type:'checkbox',checked:f.req,onchange:e=>{f.req=e.target.checked;}}),h('span',{textContent:s('askReq')})));
+    box.append(h('div',{class:'row',style:'margin-top:8px'},
+      h('button',{class:'pri',textContent:s('askOk'),onclick:async()=>{
+        const A={src:'me',a:a,l:l,at:Date.now(),sg:plSig(p)};if(f.why.trim())A.why=f.why.trim();
+        SP.att[d]=A;
+        if(l>=grace()&&f.req){const last=p.p[p.p.length-1].o;SP.xt[xid()]={d:d,k:'req',i:last,o:last+l,m:l,st:'todo',to:'bal',n:f.why.trim(),lk:1,src:'me'};}
+        delete af[d];await spSave();await applyAtt(d);renderSp();try{renderDash();}catch(e){}}}),
+      h('button',{textContent:s('askAbs'),onclick:ev=>cf2(ev.currentTarget,async()=>{SP.att[d]={src:'me',ab:1,at:Date.now()};await spSave();await applyAtt(d);renderSp();try{renderDash();}catch(e){}})})));
+    return box;
+  }
+  function askBlock(max){
+    const w=waiting();if(!w.length)return null;
+    const b=h('div',{class:'card spaskc',id:'spAsk'},h('h2',{textContent:'🕘 '+s('askT')}),h('div',{class:'sub',style:'margin-bottom:8px',textContent:s('askSub')}));
+    w.slice(0,max).forEach(d=>b.append(askCard(d)));
+    if(w.length>max)b.append(h('div',{class:'sub',style:'margin-top:6px'},s('askMore',{n:w.length-max})+' ',h('button',{textContent:'→',onclick:()=>go('sp')})));
+    return b;
+  }
+
+  /* ---------- the "Shifts & overtime" page ---------- */
+  let spM=today().slice(0,7),xe=null,xOpen=false,atOpen=false,imTxt='',imPv=null,imMsg='',wkOpen={};
+  const chip=(txt,c)=>h('span',{class:'spc '+(c||''),textContent:txt});
+  const KIND_OPTS=()=>[['req',s('kReq')],['air',s('kAir')],['meet',s('kMeet')],['hand',s('kHand')],['back',s('kBack')]];
+  const ST_OPTS=()=>[['ok',s('stOk')],['wait',s('stWait')],['todo',s('stTodo')],['no',s('stNo')]];
+  const stCls={ok:'ok',wait:'wait',todo:'todo',no:'no'};
+  const sel=(opts,v,cb)=>{const e=h('select',{onchange:ev=>cb(ev.target.value)},opts.map(o=>h('option',{value:o[0],textContent:o[1]})));e.value=v;return e;};
+  const timeIn=(m,cb)=>h('input',{type:'time',value:m==null?'':hm(((m%1440)+1440)%1440),onchange:e=>{const v=e.target.value;if(!v){cb(null);return;}const q=v.split(':');cb((+q[0])*60+(+q[1]));}});
+  function balTiles(c){
+    const it=(lbl,v,key,cls,note)=>{const ov=c.offV(key);const diff=ov!=null&&Math.abs(ov-v)>0;
+      return h('div',{class:'spt '+(cls||'')},h('small',{textContent:lbl}),h('b',{textContent:hmm(v)}),
+        note?h('span',{class:'sub',textContent:note}):'',ov!=null?h('span',{class:'sub'+(diff?' bad':''),textContent:(diff?'⚠ ':'✓ ')+s('bSys',{v:hmm(ov)})}):'');};
+    return h('div',{class:'spg'},
+      it(s('bLeft'),c.left,'left','main'),it(s('bCov'),c.cov,'cov','',c.covEst?(c.cov?s('bEst'):s('bNoSys')):''),it(s('bReq'),c.req,'req'),it(s('bAir'),c.air,'air'),
+      it(s('bHand'),c.hand,'hand'),it(s('bBack'),c.back,'back'),it(s('bOt'),c.ot,'ot'),it(s('bDeep'),c.deep,'deep','deep',hmm(c.deepR)+' + '+hmm(c.deepX)));
+  }
+  function sumTiles(c){
+    const it=(l,v,sub,cls)=>h('div',{class:'spt '+(cls||'')},h('small',{textContent:l}),h('b',{textContent:v}),sub?h('span',{class:'sub',textContent:sub}):'');
+    return h('div',{class:'spg'},
+      it(s('sWorked'),hmm(c.worked),s('sWorkedSub'),'main'),it(s('sRost'),hmm(c.rost)),it(s('sUnconf'),hmm(c.unconf),'',c.unconf?'warnc':''),it(s('sPend'),hmm(c.pend),'',c.pend?'warnc':''),
+      it(s('sPay'),hmm(c.paidMin),s('sPaySub',{d:hmm(c.deep),b:hmm(Math.max(0,c.left)+c.ot)}),'deep'),
+      hasPay()?it(s('rMoney'),money(c.paidMin/60*P.otRate),s('sRate',{r:P.otRate})):'');
+  }
+  function xtForm(){
+    const x=xe;const f=h('div',{class:'spxf'},
+      h('div',{class:'grid2'},
+        h('div',{class:'fld'},h('label',{textContent:s('xDate')}),h('input',{type:'date',value:x.d,onchange:e=>{if(e.target.value)x.d=e.target.value;}})),
+        h('div',{class:'fld'},h('label',{textContent:s('xKind')}),sel(KIND_OPTS(),x.k,v=>{x.k=v;if(v==='back')x.st='ok';renderSp();})),
+        h('div',{class:'fld'},h('label',{textContent:s('xFrom')}),timeIn(x.i,v=>{x.i=v;if(x.i!=null&&x.o!=null){if(x.o<=x.i)x.o+=1440;x.m=x.o-x.i;renderSp();}})),
+        h('div',{class:'fld'},h('label',{textContent:s('xTo')}),timeIn(x.o,v=>{if(v==null){x.o=null;return;}x.o=(x.i!=null&&v<=x.i%1440)?v+1440:v;if(x.i!=null){x.m=x.o-x.i;renderSp();}})),
+        h('div',{class:'fld'},h('label',{textContent:s('xMins')+' (h:mm)'}),h('input',{type:'text',value:hmm(x.m),inputmode:'numeric',onchange:e=>{x.m=Math.max(0,toMin(e.target.value));}})),
+        x.k==='back'?'':h('div',{class:'fld'},h('label',{textContent:s('xSt')}),sel(ST_OPTS(),x.st,v=>{x.st=v;})),
+        x.k==='back'?'':h('div',{class:'fld'},h('label',{textContent:s('xTo2')}),sel([['bal',s('toBal')],['ot',s('toOt')]],x.to,v=>{x.to=v;}))),
+      h('textarea',{rows:2,placeholder:s('xNote'),value:x.n||'',oninput:e=>{x.n=e.target.value;},style:'margin-top:6px'}),
+      h('div',{class:'row',style:'margin-top:8px'},
+        h('button',{class:'pri',textContent:s('xSave'),onclick:async()=>{if(!x.d||!(x.m>0))return;const id=x.id||xid();const o=Object.assign({},x);delete o.id;if(o.i==null){delete o.i;delete o.o;}SP.xt[id]=o;xe=null;await spSave();renderSp();try{renderAll();}catch(e){}}}),
+        h('button',{textContent:s('xCancel'),onclick:()=>{xe=null;renderSp();}}),
+        x.id?h('button',{textContent:s('xDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{delete SP.xt[x.id];xe=null;await spSave();renderSp();try{renderAll();}catch(e){}})}):''));
+    return f;
+  }
+  function xtBox(c){
+    const xs=c.xs,todo=xs.filter(x=>x.st==='todo');
+    const box=h('div',{},h('div',{class:'row sp'},h('h3',{class:'dx-h',textContent:'⏱ '+s('xT')}),h('button',{class:'pri',textContent:s('xAdd'),onclick:()=>{xe={d:today(),k:'req',i:null,o:null,m:60,st:'todo',to:'bal',n:''};renderSp();}})));
+    if(todo.length)box.append(h('div',{class:'warn',textContent:s('xTodoW',{n:todo.length})}));
+    if(xe&&!xe.id)box.append(xtForm());
+    if(!xs.length){box.append(h('div',{class:'sub',textContent:s('xNone')}));return box;}
+    const cnt=st=>xs.filter(x=>x.st===st&&x.k!=='back').length;
+    const det=h('details',{class:'spwk',ontoggle:e=>{xOpen=e.target.open;}},h('summary',{},h('b',{textContent:xs.length+' '}),h('span',{class:'sub',textContent:'• '+s('stOk')+' '+cnt('ok')+' • '+s('stWait')+' '+cnt('wait')+' • '+s('stTodo')+' '+cnt('todo')+' • '+s('stNo')+' '+cnt('no')})));
+    if(xOpen||(xe&&xe.id))det.open=true;box.append(det);
+    xs.slice().reverse().forEach(x=>{
+      if(xe&&xe.id===x.id){det.append(xtForm());return;}
+      det.append(h('div',{class:'spx',onclick:()=>{xe=clone(x);renderSp();}},
+        h('div',{class:'row sp'},h('span',{},chip(x.k==='back'?s('kBack'):({ok:s('stOk'),wait:s('stWait'),no:s('stNo'),todo:s('stTodo')}[x.st]||x.st),x.k==='back'?'back':stCls[x.st]),' ',
+          chip(({req:s('kReq'),air:s('kAir'),meet:s('kMeet'),hand:s('kHand'),back:s('kBack')}[x.k]||x.k),'k'),' ',x.k!=='back'?chip(x.to==='ot'?s('toOt'):s('toBal'),x.to==='ot'?'deep':'bal'):''),
+          h('span',{class:'sub',textContent:dn(x.d,true)+' '+x.d.slice(8)+'/'+x.d.slice(5,7)})),
+        h('div',{class:'row'},h('b',{textContent:(x.k==='back'?'−':'')+hmm(x.m)}),x.i!=null?h('span',{class:'sub ltr',textContent:tt(x.i)+' → '+tt(x.o)}):''),
+        x.n?h('div',{class:'sub',textContent:x.n}):''));
+    });
+    return box;
+  }
+  function attRows(mk){
+    const td=today(),R=RSx().plan;
+    return monthDates(mk).filter(d=>d<=td&&((R[d]&&!R[d].off)||realDay(d)||SP.att[d])).map(d=>{
+      const pl=R[d],a=SP.att[d]||{},df=diffOf(d)||{},chips=[];
+      if(df.ab)chips.push([s('cAbs'),'no']);
+      else if(df.unc){if(!shiftEndedOrPast(d))return null;chips.push([s('cPlan'),'todo']);}
+      else if(pl&&!pl.off&&a.src==='sp'&&!(a.p&&a.p.length))chips.push([s('cRost'),'k']);
+      else if(pl&&!pl.off){
+        if(df.miss)chips.push([s('cMiss'),'no']);
+        if(df.a>0)chips.push([s('cLate',{m:hmm(df.a)}),df.a>=grace()?'no':'wait']);else if(df.a<0)chips.push([s('cEarlyIn',{m:hmm(-df.a)}),'k']);
+        if(df.l>0)chips.push([s('cStay',{m:hmm(df.l)}),df.l>=grace()?'wait':'k']);else if(df.l<0)chips.push([s('cLeft',{m:hmm(-df.l)}),'no']);
+        if(!chips.length)chips.push([s('cOn'),'ok']);
+        if(Math.max(Math.abs(df.a||0),Math.abs(df.l||0))>=grace()||df.miss)chips.push(a.sent?[s('cSent'),'ok']:[s('cWhy'),'no']);
+      }
+      if(a.src==='sp'&&a.p&&a.p.length)chips.push([s('cImp'),'k']);
+      const act=realDay(d)?days[d].slice().sort((x,y)=>x.i-y.i):null;
+      return {d:d,pl:pl,act:act,w:act?total(d).t:0,chips:chips,a:a,df:df};
+    }).filter(Boolean);
+  }
+  function shiftEndedOrPast(d){return waiting().indexOf(d)>=0||d<addD(today(),-21);}
+  function attBox(mk){
+    const rows=attRows(mk);
+    const box=h('div',{},h('h3',{class:'dx-h',textContent:'🕘 '+s('atT')}));
+    if(!rows.length){box.append(h('div',{class:'sub',textContent:s('atNone')}));return box;}
+    const why=rows.filter(r=>r.chips.some(c=>c[0]===s('cWhy'))).length,unc=rows.filter(r=>r.df.unc).length;
+    const list=h('details',{class:'spwk spal',ontoggle:e=>{atOpen=e.target.open;}},h('summary',{},h('b',{textContent:rows.length+' '}),h('span',{class:'sub',textContent:'• '+s('cWhy')+' '+why+' • '+s('cPlan')+' '+unc})));
+    if(atOpen)list.open=true;
+    rows.slice().reverse().forEach(r=>{
+      const el=h('div',{class:'spa'},
+        h('div',{class:'row sp'},h('b',{textContent:dn(r.d,true)+' '+r.d.slice(8)+'/'+r.d.slice(5,7)}),h('span',{class:'sub',textContent:r.w?hmm(r.w):''})),
+        h('div',{class:'sub ltr'},s('atPlan')+': '+(r.pl&&!r.pl.off?ptxt(r.pl.p):'—')),
+        h('div',{class:'sub ltr'},s('atAct')+': '+(r.act?ptxt(r.act):'—')),
+        h('div',{class:'row',style:'margin-top:4px;gap:4px'},r.chips.map(c=>chip(c[0],c[1]))),
+        r.a.why?h('div',{class:'sub',textContent:'✎ '+r.a.why}):'');
+      const needWhy=r.chips.some(c=>c[0]===s('cWhy')),act=[];
+      if(needWhy)act.push(h('button',{textContent:'✓ '+s('cSent'),onclick:async()=>{SP.att[r.d]=Object.assign(SP.att[r.d]||{src:'me'},{sent:1});await spSave();renderSp();}}));
+      if(r.a.src==='me')act.push(h('button',{textContent:s('askClear'),onclick:ev=>cf2(ev.currentTarget,async()=>{delete SP.att[r.d];await spSave();if(realDay(r.d))await save(r.d,[]);renderSp();})}));
+      if(act.length)el.append(h('div',{class:'row',style:'margin-top:6px'},act));
+      list.append(el);
+    });
+    box.append(list);return box;
+  }
+  const BCOL={deep:'#6d5dfc',early:'#f59e0b',office:'#12b76a',late:'#2e90fa'};
+  function bandBar(ps){
+    const b=bandsOf(ps);if(!b.all)return '';
+    return h('div',{class:'spbb',title:''},['early','office','late','deep'].filter(k=>b[k]).map(k=>h('i',{style:'flex:'+b[k]+';background:'+BCOL[k],title:s({deep:'pDeep',early:'pEarly',office:'pOffice',late:'pLate'}[k])+' '+hmm(b[k])})));
+  }
+  function weeksOf(mk){
+    const ds=monthDates(mk),first=ds[0],w0=addD(first,-((new Date(first+'T12:00:00').getDay()-ws+7)%7)),out=[];
+    for(let w=w0;w<=ds[ds.length-1];w=addD(w,7))out.push(w);return out;
+  }
+  function weekBox(mk){
+    const R=RSx().plan,box=h('div',{},h('h3',{class:'dx-h',textContent:'🗓 '+s('wkT')}));
+    weeksOf(mk).forEach(w=>{
+      let tot=0,ot=0;const cells=[];
+      for(let i=0;i<7;i++){const d=addD(w,i),p=R[d];
+        if(p&&!p.off&&p.p){const b=bandsOf(p.p);tot+=b.all;if(kindOf(p)==='core')ot+=b.deep;}
+        const k=p?(p.off?'off':kindOf(p)):'none',cont=p&&p.p&&p.p.some(q=>q.o>1440);
+        cells.push(h('div',{class:'spw k-'+k+(d===today()?' tdy':'')},
+          h('div',{class:'row sp'},h('b',{textContent:dn(d,true)+' '+d.slice(8)}),p&&!p.off?h('small',{textContent:hmm(bandsOf(p.p).all)}):''),
+          h('div',{class:'ltr',textContent:p?(p.off?s('kOff'):ptxt(p.p)):'—'}),
+          p&&!p.off?h('small',{textContent:kindLbl(kindOf(p))+(cont?' • ↵ '+s('wkCont'):'')}):'',
+          p&&!p.off?bandBar(p.p):''));}
+      const open=wkOpen[w]!=null?wkOpen[w]:(today()>=w&&today()<=addD(w,6));
+      const det=h('details',{class:'spwk',ontoggle:e=>{wkOpen[w]=e.target.open;}},
+        h('summary',{},h('b',{textContent:s('wkHd',{a:w.slice(8)+'/'+w.slice(5,7),b:addD(w,6).slice(8)+'/'+addD(w,6).slice(5,7)})}),
+          h('span',{class:'sub',textContent:'  '+s('wkTot',{h:hmm(tot)})+' • '}),h('span',{class:'spot',textContent:s('wkOt',{o:hmm(ot)})})),
+        h('div',{class:'spws'},cells));
+      if(open)det.open=true;box.append(det);
+    });
+    box.append(h('details',{style:'margin-top:8px'},h('summary',{textContent:s('legT'),style:'cursor:pointer;font-weight:700'}),
+      h('div',{class:'row',style:'gap:10px;margin-top:6px;flex-wrap:wrap'},
+        ['deep','early','office','late'].map(k=>h('span',{class:'row',style:'gap:4px'},h('i',{style:'display:inline-block;width:12px;height:12px;border-radius:3px;background:'+BCOL[k]}),h('small',{textContent:s({deep:'pDeep',early:'pEarly',office:'pOffice',late:'pLate'}[k])}))),
+        ['core','callin','callin_off','oncall','off'].map(k=>h('span',{class:'spw k-'+k,style:'padding:2px 8px;min-height:0'},h('small',{textContent:k==='off'?s('kOff'):kindLbl(k)}))))));
+    return box;
+  }
+
+  /* ---------- the weekly update from the company system ---------- */
+  function parsePieces(list){
+    const out=[];let last=null;
+    (Array.isArray(list)?list:String(list||'').split(/[,+]/)).forEach(x=>{
+      x=String(x).trim();if(!x)return;const nx=x[0]==='+';const m=x.replace(/^\+/,'').match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/);if(!m)throw new Error('time '+x);
+      let i=(+m[1])*60+(+m[2]),o=(+m[3])*60+(+m[4]);
+      if(nx)i+=1440;else if(last!=null)while(i<last)i+=1440;
+      while(o<=i)o+=1440;out.push({i:i,o:o});last=o;});
+    return out;
+  }
+  function readCode(txt){
+    let j;try{j=JSON.parse(String(txt).trim().replace(/^```(json)?|```$/g,''));}catch(e){throw new Error('json');}
+    if(!j||typeof j!=='object'||!j.sp)throw new Error('sp');
+    const D=/^\d{4}-\d{2}-\d{2}$/,r={plan:{},att:{},xt:{},bal:{}};
+    Object.keys(j.plan||{}).forEach(d=>{if(!D.test(d))return;const v=j.plan[d];
+      if(v==='off'||(v&&v.off))r.plan[d]={off:1,p:[]};else r.plan[d]={off:0,p:parsePieces(v.p||v),k:KINDS.indexOf(v.k)>=0?v.k:'core'};});
+    Object.keys(j.att||{}).forEach(d=>{if(!D.test(d))return;const v=j.att[d];
+      if(v==='plan')r.att[d]={src:'sp',a:0,l:0};else if(v==='absent'||(v&&v.ab))r.att[d]={src:'sp',ab:1};
+      else{const o={src:'sp',p:parsePieces(v.p)};if(v.miss)o.miss=String(v.miss).slice(0,8);if(v.why)o.why=String(v.why).slice(0,400);if(v.sent)o.sent=1;r.att[d]=o;}});
+    (j.xt||[]).forEach((v,n)=>{if(!v||!D.test(v.d||''))return;const id=String(v.id||('sp'+v.d.replace(/-/g,'')+n)).replace(/[^\w-]/g,'').slice(0,40);
+      const o={d:v.d,k:['req','air','meet','hand','back'].indexOf(v.k)>=0?v.k:'req',m:toMin(v.m),st:['ok','wait','no','todo'].indexOf(v.st)>=0?v.st:'wait',to:v.to==='ot'?'ot':'bal',n:String(v.n||'').slice(0,400),src:'sp'};
+      if(v.t){try{const q=parsePieces([v.t])[0];o.i=q.i;o.o=q.o;}catch(e){}}if(!o.m&&o.i!=null)o.m=o.o-o.i;r.xt[id]=o;});
+    Object.keys(j.bal||{}).forEach(mk=>{if(!/^\d{4}-\d{2}$/.test(mk))return;const v=j.bal[mk],o={};['cov','req','air','hand','back','ot','deep','left'].forEach(k=>{if(v[k]!=null)o[k]=toMin(v[k]);});if(v.at)o.at=String(v.at).slice(0,10);r.bal[mk]=o;});
+    return r;
+  }
+  function preview(r){
+    const R=RSx().plan,sg=p=>p?(p.off?'off':plSig(p)+'|'+kindOf(p)):'',pv={plan:[],att:[],xt:[],bal:[]};
+    Object.keys(r.plan).sort().forEach(d=>{const o=R[d];if(!o)pv.plan.push([d,'new']);else if(sg(o)!==sg(r.plan[d]))pv.plan.push([d,'chg',o]);});
+    const cn=o=>JSON.stringify(Object.keys(o).filter(k=>k!=='at'&&k!=='sg').sort().map(k=>[k,o[k]]));
+    Object.keys(r.att).sort().forEach(d=>{const o=SP.att[d];if(!o)pv.att.push([d,'new']);else if(cn(o)!==cn(r.att[d]))pv.att.push([d,'chg']);});
+    Object.keys(r.xt).forEach(id=>{const o=SP.xt[id];if(!o)pv.xt.push([id,'new']);else if(cn(o)!==cn(r.xt[id]))pv.xt.push([id,'chg']);});
+    Object.keys(r.bal).forEach(mk=>{if(!SP.bal[mk]||cn(SP.bal[mk])!==cn(r.bal[mk]))pv.bal.push([mk,'chg']);});
+    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length;pv.r=r;return pv;
+  }
+  async function applyCode(pv){
+    const r=pv.r,RS=RSx();
+    const pl=Object.keys(r.plan).map(d=>({date:d,off:r.plan[d].off,p:r.plan[d].p}));
+    if(pl.length&&window.WHRS){WHRS.apply(pl);Object.keys(r.plan).forEach(d=>{if(RS.plan[d]){if(r.plan[d].off)delete RS.plan[d].k;else if(r.plan[d].k&&r.plan[d].k!=='core')RS.plan[d].k=r.plan[d].k;else delete RS.plan[d].k;}});await WHRS.save();WHRS.redraw();}
+    Object.keys(r.att).forEach(d=>{const o=r.att[d];if(!o.p&&!o.ab){const p=RS.plan[d];o.sg=plSig(p);}o.at=Date.now();SP.att[d]=o;});
+    Object.keys(r.xt).forEach(id=>{SP.xt[id]=r.xt[id];});
+    Object.keys(r.bal).forEach(mk=>{SP.bal[mk]=r.bal[mk];});
+    await spSave();
+    for(const d of Object.keys(r.att))await applyAtt(d);
+    try{renderAll();}catch(e){}
+  }
+  function importBox(){
+    const ta=h('textarea',{rows:4,placeholder:s('imPh'),value:imTxt,oninput:e=>{imTxt=e.target.value;imPv=null;},style:'width:100%;direction:ltr;font-family:monospace;font-size:12px'});
+    let fi=document.getElementById('spFile');if(!fi){fi=h('input',{id:'spFile',type:'file',accept:'.json,.txt,application/json,text/plain',style:'display:none',onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;imTxt=await f.text();doPrev();}});document.body.append(fi);}
+    function doPrev(){try{imPv=preview(readCode(imTxt));imMsg=imPv.n?'':s('imNone');}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}renderSp();}
+    const kids=[h('div',{class:'sub',style:'margin-bottom:6px',textContent:s('imSub')}),ta,
+      h('div',{class:'row',style:'margin-top:6px'},h('button',{textContent:s('imFile'),onclick:()=>fi.click()}),h('button',{class:'pri',textContent:s('imPrev'),onclick:doPrev}))];
+    if(imMsg)kids.push(h('div',{class:'sub',style:'margin-top:6px',textContent:imMsg}));
+    if(imPv&&imPv.n){
+      const ln=(lbl,a,fmt)=>a.length?h('div',{class:'sub',style:'margin-top:4px'},h('b',{textContent:lbl+' ('+a.length+'): '}),a.map(x=>fmt(x)).join(' ، ')):'';
+      kids.push(h('div',{class:'spx',style:'cursor:default'},
+        ln(s('imPlan'),imPv.plan,x=>x[0].slice(5)+(x[1]==='chg'?' ⚡'+s('imChg'):'')),
+        ln(s('imAtt'),imPv.att,x=>x[0].slice(5)+(x[1]==='chg'?' ⚡':'')),
+        ln(s('imXt'),imPv.xt,x=>{const v=imPv.r.xt[x[0]];return v.d.slice(5)+' '+hmm(v.m)+(x[1]==='chg'?' ⚡':'');}),
+        ln(s('imBal'),imPv.bal,x=>x[0]),
+        h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'pri',textContent:s('imApply'),onclick:async ev=>{ev.currentTarget.disabled=true;const n=imPv.n;await applyCode(imPv);imPv=null;imTxt='';imMsg=s('imDone',{n:n});renderSp();}}))));
+    }
+    return h('details',{class:'spim',open:!!(imTxt||imMsg)},h('summary',{textContent:'🔄 '+s('imT'),style:'cursor:pointer;font-weight:700'}),h('div',{style:'margin-top:6px'},kids));
+  }
+  function setBox(){
+    return h('details',{class:'spim'},h('summary',{textContent:'⚙️ '+s('setT'),style:'cursor:pointer;font-weight:700'}),
+      h('div',{class:'grid2',style:'margin-top:8px'},
+        h('div',{class:'fld'},h('label',{textContent:s('setAtt')}),sel([['ask',s('setAsk')],['punch',s('setPunch')]],P.attMode||'ask',v=>{P.attMode=v;saveSettings();applyMode();renderAll();})),
+        h('div',{class:'fld'},h('label',{textContent:s('setOt')}),sel([['co',s('setCo')],['ten',s('setTen',{h:std})]],P.otMode||'co',v=>{P.otMode=v;saveSettings();renderAll();})),
+        h('div',{class:'fld'},h('label',{textContent:s('setGr')}),h('input',{type:'number',min:1,max:120,value:grace(),onchange:e=>{P.spGrace=Math.max(1,Math.round(+e.target.value||15));saveSettings();renderSp();}}))));
+  }
+  function renderSp(){
+    const c=document.getElementById('spCard');if(!c)return;
+    const cm=co(spM);
+    const nav=h('div',{class:'row sp',style:'margin:4px 0 10px'},
+      h('button',{textContent:t('prev'),onclick:()=>{spM=addM(spM,-1);renderSp();}}),
+      h('input',{type:'month',value:spM,onchange:e=>{if(e.target.value){spM=e.target.value;renderSp();}}}),
+      h('button',{textContent:t('next'),onclick:()=>{spM=addM(spM,1);renderSp();}}));
+    const ask=askBlock(3);
+    c.replaceChildren(h('h2',{textContent:'⏱️ '+s('spT')}),h('div',{class:'sub',style:'margin-bottom:8px',textContent:s('spSub')}),
+      ask?ask:h('div',{class:'sub ok',style:'margin:6px 0',textContent:s('askNone')}),
+      nav,
+      h('h3',{class:'dx-h',textContent:'📊 '+s('sumT')}),sumTiles(cm),
+      h('h3',{class:'dx-h',textContent:'⚖️ '+s('balT',{m:spM})}),balTiles(cm),h('div',{class:'sub',style:'margin-top:4px',textContent:s('balNote')}),
+      xtBox(cm),attBox(spM),weekBox(spM),importBox(),setBox());
+  }
+
+  /* ---------- Home: the question card on top; punching hidden in question mode ---------- */
+  function applyMode(){document.body.classList.toggle('spask-m',isMode('ask'));}
+  const rd0=renderDash;
+  renderDash=function(){rd0.apply(this,arguments);try{
+    const o=document.getElementById('spHome');if(o)o.remove();
+    const b=askBlock(1);if(!b)return;b.id='spHome';b.hidden=sec!=='dash';const d=$('#today');if(d)d.before(b);
+  }catch(e){}};
+  // in question mode the Today card shows today's shift instead of a clock
+  const rt0=renderToday;
+  renderToday=function(){rt0.apply(this,arguments);try{
+    if(!isMode('ask'))return;const c=$('#today');if(!c)return;const td=today(),p=planOf(td);
+    const box=h('div',{class:'sptd'});
+    if(!p)box.append(h('div',{class:'sub',textContent:s('tdNone')}));
+    else if(p.off)box.append(h('b',{textContent:'🌴 '+s('kOff')}));
+    else{const b=bandsOf(p.p),nm=nowMin(),st=p.p[0].i,en=p.p[p.p.length-1].o;
+      box.append(h('div',{class:'sub',textContent:s('tdShift')}),h('div',{class:'big ltr',style:'font-size:24px',textContent:ptxt(p.p)}),
+        h('div',{class:'sub',textContent:hmm(b.all)+' '+s('rH')+' • '+kindLbl(kindOf(p))+(b.deep&&kindOf(p)==='core'?' • '+s('bDeep')+' '+hmm(b.deep):'')}),bandBar(p.p),
+        h('div',{class:'sub',style:'margin-top:4px',textContent:nm<st?s('tdBefore',{m:hmm(st-nm)}):(nm<en?s('tdNow',{m:hmm(en-nm)}):s('tdAfter'))}));}
+    const big=c.querySelector('.big');if(big)big.replaceWith(box);else c.append(box);
+  }catch(e){}};
+
+  /* ---------- reports ---------- */
+  const E=v=>esc(v),B=v=>'<span class="ltr">'+esc(v)+'</span>';
+  const css=()=>(window.WHRep?WHRep.css():'')+'.rp2 .ch{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;margin:1px;background:#f2f4f7;color:#344054}.rp2 .ch.ok{background:#dcfae6;color:#067647}.rp2 .ch.no{background:#fee4e2;color:#b42318}.rp2 .ch.wait,.rp2 .ch.todo{background:#fef0c7;color:#93370d}.rp2 .ch.deep{background:#ebe9fe;color:#5925dc}.rp2 .k.d b{color:#5925dc}.rp2 .bb{display:flex;height:6px;border-radius:3px;overflow:hidden;min-width:70px;margin-top:3px}.rp2 .bb i{display:block}.rp2 ul{margin:4px 0;padding-inline-start:18px}.rp2 td.tm{white-space:nowrap;font-variant-numeric:tabular-nums}.rp2 td.cs{min-width:120px}.rp2 td.nw{font-size:10.5px;color:#475467;min-width:140px}';
+  const doc=(title,body)=>'<!DOCTYPE html><html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(title)+'</title><style>body{margin:0;background:#eef0f3;padding:16px}'+css()+'@media print{body{background:#fff;padding:0}}</style></head><body>'+body+'</body></html>';
+  const head=(title,sub,per)=>{const nm=P.empName||'';return '<div class="hd"><div class="lg"><div class="mk">'+E((nm[0]||'M').toUpperCase())+'</div><div><div class="tt">'+E(title)+'</div><div class="st">'+E([nm,P.empPos,P.empCo].filter(Boolean).join(' • ')||sub||'')+'</div></div></div><div class="mt">'+E(t('month'))+': <b>'+B(per)+'</b><br>'+E(lang==='ar'?'تاريخ الإصدار':'Issued')+': <b>'+B(today())+'</b></div></div>';};
+  const kk=(l,v,c)=>'<div class="k'+(c?' '+c:'')+'"><small>'+E(l)+'</small><b>'+E(v)+'</b></div>';
+  function spReport(mk){
+    const c=co(mk),R=RSx().plan,rows=attRows(mk),xs=c.xs;
+    const st={ok:s('stOk'),wait:s('stWait'),no:s('stNo'),todo:s('stTodo')},kd={req:s('kReq'),air:s('kAir'),meet:s('kMeet'),hand:s('kHand'),back:s('kBack')};
+    const tw=ps=>(ps||[]).map(q=>B(tt(q.i)+'→'+(q.o==null?'…':tt(q.o)))).join('<br>');
+    const bb=ps=>{const b=bandsOf(ps);return b.all?'<div class="bb">'+['early','office','late','deep'].filter(k=>b[k]).map(k=>'<i style="flex:'+b[k]+';background:'+BCOL[k]+'"></i>').join('')+'</div>':'';};
+    const day=monthDates(mk).filter(d=>d<=today()&&(R[d]||realDay(d)||SP.att[d])).map((d,i)=>{
+      const p=R[d],r=rows.find(x=>x.d===d),b=p&&!p.off?bandsOf(p.p):null;
+      return '<tr><td class="n">'+B(d.slice(8)+'/'+d.slice(5,7))+'</td><td>'+E(dn(d,true))+'</td><td class="tm">'+(p?(p.off?E(s('kOff')):tw(p.p)+bb(p.p)):'—')+'</td><td>'+(p&&!p.off?E(kindLbl(kindOf(p))):'')+'</td>'
+        +'<td class="n">'+(b?B(hmm(b.all)):'—')+'</td><td class="n o">'+(b&&kindOf(p)==='core'&&b.deep?B(hmm(b.deep)):'—')+'</td><td class="tm">'+(r&&r.act?tw(r.act):'—')+'</td><td class="n">'+(r&&r.w?B(hmm(r.w)):'—')+'</td><td class="cs">'+(r?r.chips.filter(x=>x[0]!==s('cImp')).map(x=>'<span class="ch '+x[1]+'">'+E(x[0])+'</span>').join(''):'')+'</td><td class="nw">'+(r&&r.a.why?E(r.a.why):'')+'</td></tr>';}).join('');
+    let wk='';weeksOf(mk).forEach(w=>{let tot=0,ot=0,act=0;for(let i=0;i<7;i++){const d=addD(w,i),p=R[d];if(p&&!p.off&&p.p){const b=bandsOf(p.p);tot+=b.all;if(kindOf(p)==='core')ot+=b.deep;}if(realDay(d))act+=total(d).t;}
+      wk+='<tr><td class="n">'+B(w+' → '+addD(w,6))+'</td><td class="n">'+B(hmm(tot))+'</td><td class="n o">'+B(hmm(ot))+'</td><td class="n">'+B(hmm(act))+'</td></tr>';});
+    const xr=xs.map(x=>'<tr><td class="n">'+B(x.d)+'</td><td>'+E(kd[x.k]||x.k)+'</td><td class="n">'+(x.i!=null?B(tt(x.i)+' → '+tt(x.o)):'—')+'</td><td class="n o">'+B((x.k==='back'?'−':'')+hmm(x.m))+'</td><td><span class="ch '+(x.k==='back'?'':x.st)+'">'+E(x.k==='back'?s('kBack'):st[x.st])+'</span></td><td>'+E(x.k==='back'?'':(x.to==='ot'?s('toOt'):s('toBal')))+'</td><td>'+E(x.n||'')+'</td></tr>').join('');
+    const q=[];
+    rows.forEach(r=>{const dd=r.d.slice(8)+'/'+r.d.slice(5,7);if(r.df.unc)q.push(s('rQun',{d:dd}));else if(r.chips.some(x=>x[0]===s('cWhy')))q.push(s('rQ15',{d:dd,m:Math.max(Math.abs(r.df.a||0),Math.abs(r.df.l||0))}));});
+    xs.forEach(x=>{const dd=x.d.slice(8)+'/'+x.d.slice(5,7);if(x.st==='todo'&&x.k!=='back')q.push(s('rQtodo',{d:dd,m:hmm(x.m)}));if(x.st==='wait')q.push(s('rQwait',{d:dd,m:hmm(x.m)}));if(x.st==='no')q.push(s('rQno',{d:dd,m:hmm(x.m)}));});
+    const ov=k=>c.offV(k)!=null?' ('+s('bSys',{v:hmm(c.offV(k))})+')':'';
+    const body='<div class="rp2">'+head(s('rpT'),t('title'),mk)
+      +'<h3>'+E(s('sumT'))+'</h3><div class="ks">'+kk(s('sWorked'),hmm(c.worked))+kk(s('sRost'),hmm(c.rost))+kk(s('sUnconf'),hmm(c.unconf))+kk(s('sPend'),hmm(c.pend))+kk(s('bDeep'),hmm(c.deep),'d')+kk(s('bLeft'),hmm(c.left),'o')+kk(s('sPay'),hmm(c.paidMin),'o')+(hasPay()?kk(s('rMoney'),raw(()=>money(c.paidMin/60*P.otRate)),'o'):'')+'</div>'
+      +'<h3>'+E(s('balT',{m:mk}))+'</h3><table><thead><tr><th></th><th>'+E(lang==='ar'?'التطبيق':'App')+'</th></tr></thead><tbody>'
+      +[[s('bCov'),c.cov,'cov'],[s('bReq'),c.req,'req'],[s('bAir'),c.air,'air'],[s('bHand'),c.hand,'hand'],[s('bBack'),-c.back,'back'],[s('bLeft'),c.left,'left'],[s('bOt'),c.ot,'ot'],[s('bDeep')+' = '+hmm(c.deepR)+' + '+hmm(c.deepX),c.deep,'deep']].map(r=>'<tr><td>'+E(r[0])+'</td><td class="n">'+B(hmm(r[1]))+E(ov(r[2]))+'</td></tr>').join('')+'</tbody></table>'
+      +'<h3>'+E(s('rDay'))+'</h3><table><thead><tr><th>'+E(s('xDate'))+'</th><th></th><th>'+E(s('atPlan'))+'</th><th>'+E(s('xKind'))+'</th><th>'+E(s('rH'))+'</th><th>'+E(s('pDeep'))+'</th><th>'+E(s('atAct'))+'</th><th>'+E(s('atWorked'))+'</th><th>'+E(s('atSt'))+'</th><th>'+E(s('xNote'))+'</th></tr></thead><tbody>'+(day||'<tr><td colspan="10">'+E(s('noData'))+'</td></tr>')+'</tbody>'
+      +'<tfoot><tr><td colspan="4">'+E(s('total'))+'</td><td class="n">'+B(hmm(c.rost))+'</td><td class="n o">'+B(hmm(c.deepR))+'</td><td></td><td class="n">'+B(hmm(c.shiftW))+'</td><td colspan="2"></td></tr></tfoot></table>'
+      +'<h3>'+E(s('rWeek'))+'</h3><table><thead><tr><th></th><th>'+E(s('atPlan'))+'</th><th>OT</th><th>'+E(s('atAct'))+'</th></tr></thead><tbody>'+wk+'</tbody></table>'
+      +'<h3>'+E(s('rX'))+'</h3><table><thead><tr><th>'+E(s('xDate'))+'</th><th>'+E(s('xKind'))+'</th><th>'+E(s('xFrom'))+'</th><th>'+E(s('xMins'))+'</th><th>'+E(s('xSt'))+'</th><th>'+E(s('xTo2'))+'</th><th>'+E(s('xNote'))+'</th></tr></thead><tbody>'+(xr||'<tr><td colspan="7">'+E(s('xNone'))+'</td></tr>')+'</tbody></table>'
+      +'<h3>'+E(s('rQ'))+'</h3><div class="nt">'+(q.length?'<ul>'+q.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>':E(s('rQnone')))+'</div>'
+      +'<div class="nt"><b>'+E(s('rBasis'))+':</b> '+E(s('rBasisTxt'))+'</div>'
+      +'<div class="ft"><span>'+B('MS-SP-'+mk)+'</span><span>'+E(t('title'))+'</span></div></div>';
+    return doc(s('rpT')+' — '+mk,body);
+  }
+  function monReport(mk){
+    const S=monSum(mk),rows=S.mv.slice().sort((a,b)=>a.d.localeCompare(b.d));
+    const accN=id=>id&&mny[id]?mny[id].name:'';
+    const tr=rows.map(x=>'<tr><td class="n">'+B(x.d)+'</td><td>'+E(x.t==='in'?s('inT'):(x.t==='ou'?s('outT'):'⇄'))+'</td><td>'+E(x.t==='tr'?accN(x.from)+' → '+accN(x.to):mcL(x.cat))+'</td><td>'+E(x.note||'')+'</td><td>'+E(accN(x.acc))+'</td><td class="n'+(x.t==='ou'?' o':'')+'">'+B(money(x.amt))+'</td></tr>').join('');
+    const cats=catTot(S.ouM),ct=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]).map(k=>'<tr><td>'+E(mcL(k))+'</td><td class="n">'+B(money(cats[k]))+'</td></tr>').join('');
+    const body='<div class="rp2">'+head(s('r5'),t('title'),mk)+'<div class="ks">'+kk(s('inT'),money(S.tin))+kk(s('outT'),money(S.tout),'o')+kk(s('netT'),money(S.tin-S.tout))+'</div>'
+      +'<h3>'+E(s('r5'))+'</h3><table><thead><tr><th>'+E(s('xDate'))+'</th><th></th><th>'+E(s('xKind'))+'</th><th>'+E(s('xNote'))+'</th><th>'+E(s('accT'))+'</th><th>'+E(s('total'))+'</th></tr></thead><tbody>'+(tr||'<tr><td colspan="6">'+E(s('noData'))+'</td></tr>')+'</tbody></table>'
+      +(ct?'<h3>'+E(s('outT'))+'</h3><table><tbody>'+ct+'</tbody></table>':'')+'</div>';
+    return doc(s('r5')+' — '+mk,body);
+  }
+  function accReport(){
+    const acc=mlist('ac').map(i=>'<tr><td>'+E(mny[i].name)+'</td><td class="n">'+B(money(accBal(i)))+'</td></tr>').join('');
+    const db=mlist('db').map(i=>{const x=mny[i],pd=dpOf(i);return '<tr><td>'+E(x.who||'')+'</td><td>'+E(x.dir==='me'?s('dMe'):s('dThey'))+'</td><td class="n">'+B(money(x.amt))+'</td><td class="n">'+B(money(pd))+'</td><td class="n o">'+B(money(x.amt-pd))+'</td><td class="n">'+B(x.due||'—')+'</td><td>'+E(x.note||'')+'</td></tr>';}).join('');
+    const body='<div class="rp2">'+head(s('r6'),t('title'),today())+'<h3>'+E(s('accT'))+'</h3><table><tbody>'+(acc||'<tr><td>'+E(s('noData'))+'</td></tr>')+'</tbody></table>'
+      +'<h3>'+E(s('dbtT'))+'</h3><table><thead><tr><th></th><th></th><th>'+E(s('total'))+'</th><th>'+E(s('dPaid'))+'</th><th>'+E(s('dLeft'))+'</th><th>'+E(s('due'))+'</th><th>'+E(s('xNote'))+'</th></tr></thead><tbody>'+(db||'<tr><td colspan="7">'+E(s('noData'))+'</td></tr>')+'</tbody></table></div>';
+    return doc(s('r6'),body);
+  }
+  function fileOf(key,mk){
+    const f=window.WHRep?WHRep.files(mk):[];
+    if(key==='sp')return [raw(()=>spReport(mk)),'shifts-overtime-'+mk+'.html'];
+    if(key==='att')return [f[0]&&f[0][2],'attendance-report-'+mk+'.html'];
+    if(key==='sal')return [f[1]&&f[1][2],'salary-statement-'+mk+'.html'];
+    if(key==='com'){const csv=f[2]?f[2][2]:'';const L2=csv.replace(/^\uFEFF/,'').split('\n').filter(Boolean).map(l=>l.split(','));const html=doc(s('r4')+' — '+mk,'<div class="rp2">'+head(s('r4'),t('title'),mk)+'<table><thead><tr>'+(L2[0]||[]).map(x=>'<th>'+E(x)+'</th>').join('')+'</tr></thead><tbody>'+(L2.slice(1).map(r=>'<tr>'+r.map(x=>'<td>'+E(x.replace(/^"|"$/g,''))+'</td>').join('')+'</tr>').join('')||'<tr><td>'+E(s('noData'))+'</td></tr>')+'</tbody></table></div>');return [raw(()=>html),'commissions-'+mk+'.html'];}
+    if(key==='mon')return [raw(()=>monReport(mk)),'money-flow-'+mk+'.html'];
+    if(key==='acc')return [raw(()=>accReport()),'accounts-debts-'+today()+'.html'];
+    return [null,''];
+  }
+  function openRep(key,mk){const r=fileOf(key,mk||today().slice(0,7));if(!r[0])return;if(window.WHRep)WHRep.print(r[0],r[1]);else saveFile(r[1],r[0]);}
+  window.WHOpenRep=openRep;window.WHRepHtml=(k,mk)=>fileOf(k,mk)[0];
+  const REPS=[['sp','⏱️','r1','r1s'],['att','🕘','r2','r2s'],['sal','💰','r3','r3s'],['com','💼','r4','r4s'],['mon','💵','r5','r5s'],['acc','🏦','r6','r6s']];
+  let rhM=today().slice(0,7);
+  function renderHub(){
+    const c=document.getElementById('repHub');if(!c)return;
+    c.replaceChildren(h('h2',{textContent:'📄 '+s('rpHubT')}),h('div',{class:'sub',style:'margin-bottom:8px',textContent:s('rpHubSub')}),
+      h('div',{class:'row',style:'margin-bottom:8px'},h('input',{type:'month',value:rhM,onchange:e=>{if(e.target.value)rhM=e.target.value;}})),
+      h('div',{class:'sprh'},REPS.map(r=>h('div',{class:'sprb'},h('div',{},h('b',{textContent:r[1]+' '+s(r[2])}),h('div',{class:'sub',textContent:s(r[3])})),
+        h('div',{class:'row'},h('button',{class:'pri',textContent:'🖨 PDF',onclick:()=>openRep(r[0],rhM)}),h('button',{textContent:'⬇',title:'HTML',onclick:()=>{const f=fileOf(r[0],rhM);if(f[0])saveFile(f[1],f[0]);}}))))));
+  }
+  // one report button at the end of every page
+  const PAGE_REP={dash:'sp',sp:'sp',day:'att',rost:'sp',month:'att',sal:'sal',com:'com',mon:'mon',acc:'acc'};
+  function pageBtn(){
+    let b=document.getElementById('pgRep');
+    const key=PAGE_REP[sec];
+    if(!key){if(b)b.hidden=true;return;}
+    if(!b){b=h('div',{id:'pgRep',class:'noprint'});}
+    const S=SECTIONS.find(x=>x.id===sec);if(!S)return;
+    const last=S.cards.map(id=>document.getElementById(id)).filter(e=>e&&!e.hidden).pop();
+    if(!last)return;if(last.nextElementSibling!==b)last.after(b);
+    const mk=sec==='sp'?spM:(typeof month!=='undefined'&&(sec==='month'||sec==='day')?month:today().slice(0,7));
+    b.hidden=false;b.replaceChildren(h('button',{textContent:s('rpPage')+' ('+(key==='acc'?today():mk)+')',onclick:()=>openRep(key,mk)}),h('button',{textContent:'📄 '+s('nReps'),onclick:()=>{go('month');setTimeout(()=>{const e=document.getElementById('repHub');if(e)e.scrollIntoView({behavior:'smooth'});},80);}}));
+  }
+
+  /* ---------- mount ---------- */
+  function mount(){
+    if(!document.getElementById('spCard')){const c=h('div',{class:'card',id:'spCard',hidden:true});const a=$('#monthCard');if(a)a.after(c);else document.body.append(c);}
+    if(!document.getElementById('repHub')){const c=h('div',{class:'card',id:'repHub',hidden:true});const a=$('#monthCard');if(a)a.before(c);}
+    if(!SECTIONS.some(x=>x.id==='sp'))SECTIONS.push({id:'sp',icon:'⏱️',k:'nSp',cards:['spCard']});
+    const D=SECTIONS.find(x=>x.id==='dash');if(D&&D.cards.indexOf('spHome')<0){const i=D.cards.indexOf('today');D.cards.splice(i<0?0:i,0,'spHome');}
+    const M=SECTIONS.find(x=>x.id==='month');if(M&&M.cards.indexOf('repHub')<0)M.cards.unshift('repHub');
+    const wk=GROUPS.find(g=>g.id==='work');if(wk&&wk.items.indexOf('sp')<0)wk.items.splice(1,0,'sp');
+    try{Object.assign(T.ar,{nMonth:'الملخص والتقارير'});}catch(e){}
+  }
+  const rn0=renderNav;renderNav=function(){rn0.apply(this,arguments);try{pageBtn();}catch(e){}};
+  const ra0=renderAll;renderAll=function(){ra0.apply(this,arguments);try{applyMode();renderSp();renderHub();pageBtn();}catch(e){console.error(e);}};
+  // backups carry this data too
+  const bk0=bkData;bkData=function(){const o=JSON.parse(bk0.apply(this,arguments));o.docs=o.docs||{};o.docs.sp=SP;return JSON.stringify(o);};
+  const dr0=window.WHDocsRestore;window.WHDocsRestore=async function(d){if(dr0)await dr0.apply(this,arguments);try{if(d&&d.sp&&typeof d.sp==='object'&&typeof col!=='undefined'&&col){SP=norm(d.sp);await col.doc('sp').set(SP);renderAll();}}catch(e){}};
+  const al0=applyLang;applyLang=function(){al0.apply(this,arguments);try{renderSp();renderHub();pageBtn();}catch(e){}};
+
+  safe(mount)();safe(applyMode)();
+  const tick=()=>{spLoad().then(async ch=>{try{await followRoster();}catch(e){}if(ch){try{renderAll();}catch(e){}}});};
+  tick();setInterval(tick,3000);
+  setTimeout(()=>{try{renderNav();renderAll();}catch(e){}},400);
+  window.WHSP={get:()=>SP,save:spSave,co:co,readCode:readCode,preview:preview,applyCode:applyCode,waiting:waiting,spReport:spReport};
+})();

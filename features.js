@@ -296,7 +296,7 @@
   const UK='whundo';let ulog=[];try{ulog=JSON.parse(localStorage.getItem(UK)||'[]');}catch(e){ulog=[];}
   const saveLog=()=>{try{localStorage.setItem(UK,JSON.stringify(ulog.slice(0,20)));}catch(e){}};
   const idKind=id=>{
-    if(!id||id==='settings'||id==='bkreg'||id==='roster'||id==='coms'||id==='slips'||id==='oblig'||id.indexOf('a-')===0)return null;
+    if(!id||id==='settings'||id==='bkreg'||id==='roster'||id==='sp'||id==='coms'||id==='slips'||id==='oblig'||id.indexOf('a-')===0)return null;
     if(id.indexOf('v-')===0)return 'tLv';if(id.indexOf('x-')===0)return 'tX';if(id.indexOf('j-')===0)return 'tJ';if(id.indexOf('p-')===0)return 'tP';
     if(id.indexOf('ci-')===0||id.indexOf('cf-')===0)return 'tC';if(id.indexOf('e-')===0)return 'tE';if(id.indexOf('m-')===0)return 'tM';if(id.indexOf('t-')===0)return 'tT';
     return 'tDay';
@@ -855,7 +855,7 @@
     if(chd.length)out.push({c:'bad',t:s('rsChgAlert',{d:chd.map(d=>dn(d,true)+' '+d.slice(5)+' ('+s('rsWas')+' '+fmtP(RS.plan[d].hist&&RS.plan[d].hist[0])+' ← '+fmtP(RS.plan[d])+')').join('  |  ')}),b:s('rsAck'),f:async()=>{chd.forEach(d=>{delete RS.plan[d].chg;});await rsSave();renderRost();renderRsBar();}});
     // today vs plan
     const pl=planOf2(td),dd=days[td]||[];
-    if(pl&&!pl.off&&pl.p&&pl.p.length){
+    if(P.attMode==='punch'&&pl&&!pl.off&&pl.p&&pl.p.length){
       const st=pl.p[0].i,last=pl.p[pl.p.length-1].o;
       if(!dd.length&&nm>st+30)out.push({c:'bad',t:s('alStart',{t:hm(st)}),b:s('alPunchIn'),f:()=>punch()});
       if(dd.some(x=>x.o==null)&&last<1440&&nm>last+60)out.push({c:'bad',t:s('alEnd',{t:hm(last)}),b:s('alPunchOut'),f:()=>punch()});
@@ -863,7 +863,7 @@
     // missing days (last 7 days)
     const miss=[];
     for(let k=1;k<=7;k++){const d=addD(td,-k);if(d<(P.startDate||'0000'))continue;if((days[d]||[]).length||leaves[d]||isOff(d))continue;const p=planOf2(d);if(p&&p.off)continue;miss.push(d);}
-    if(miss.length)out.push({c:'warn',t:s('alMiss',{d:miss.map(d=>d.slice(5)).join(' ، ')}),b:s('alFix'),f:()=>{selDate=miss[0];renderEditor();go('day');}});
+    if(miss.length&&P.attMode==='punch')out.push({c:'warn',t:s('alMiss',{d:miss.map(d=>d.slice(5)).join(' ، ')}),b:s('alFix'),f:()=>{selDate=miss[0];renderEditor();go('day');}});
     return out;
   }
   function renderRsBar(){
@@ -884,6 +884,7 @@
   const isOff0=isOff;
   isOff=function(d){const p=RS.plan[d];if(p)return !!p.off||isMarked(d)||!!(leaves[d]&&leaves[d].type==='holiday');return isOff0(d);};
   window.WHPlan=d=>RS.plan[d]||null;
+  window.WHRS={get:()=>RS,save:()=>rsSave(),apply:l=>applyDays(l),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
   window.WHPlanTxt=p=>fmtP(p);
   let rsSigAll='';
   function rsSpread(){const g=JSON.stringify(RS.plan);if(g===rsSigAll)return;rsSigAll=g;try{renderAll();}catch(e){}}
@@ -1316,6 +1317,7 @@
     }finally{period=p0;month=m0;}
   }
   window.WHMonthFiles=mk=>monthFiles(mk).map(f=>f[0]+':'+f[2].length);
+  window.WHRep={files:mk=>monthFiles(mk),print:(html,name)=>printHtml(html,name),css:()=>RCSS};
   async function driveMonthly(tok,folder,force){
     const mk=prevM(today().slice(0,7));let done={};try{done=JSON.parse(localStorage.getItem('whgmon')||'{}');}catch(e){}
     if(done[mk]&&!force)return false;

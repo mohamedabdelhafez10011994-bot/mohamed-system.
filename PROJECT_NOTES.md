@@ -38,3 +38,16 @@ git pull; commit; `git push origin main` -> Netlify. Commit trailers: Co-Authore
 
 ## Open / user-only
 Restore old data via Settings > Data > Import; keep the Android keystore safe (backup it yourself); Drive upload may need a Google confirmation click; fingerprint in the Android app not tested on a real phone.
+
+## v14 (2026-12-18): shifts and overtime like the company system (shift.js)
+- New file `shift.js` (loaded after features.js, listed in sw.js). features.js exposes `window.WHRS` (roster get/save/apply) and `window.WHRep` (month files, print, report CSS).
+- Special doc `sp` (no `date` field, included in backups): `{att:{date:{src:'me'|'sp',a,l,p,ab,miss,why,sent,sg}}, xt:{id:{d,k,i,o,m,st,to,n,lk,src}}, bal:{'YYYY-MM':{cov,req,air,hand,back,ot,deep,left,at}}}`.
+  - att: `a`/`l` = minutes late/early at arrival and stayed/left early at leaving (src 'me', from the question card); `p` = actual pieces (src 'sp', from the company fingerprint). Confirming writes the day's punches (`d-` doc), so all older totals keep working. A day answered from the roster follows later roster changes (`sg`).
+  - xt: k = req/air/meet/hand/back, st = ok/wait/no/todo (todo = not filed in ShiftPilot yet), to = bal/ot, lk = linked to a stayed-late answer (already inside the punches, not added twice).
+- Periods: deep 01-05, early 05-08, office 08-22, late 22-01; pieces after midnight belong to the start date. Plan days may carry `k` (core/callin/callin_off/oncall).
+- Company method (P.otMode 'co', default): paid OT = roster deep minutes of core days up to today + approved xt to 'ot'; balance = coverage (official figure from bal, else call-in estimate) + approved req/meet + all approved airport trips + hand − given back; month pay = (deep + balance) × otRate. P.otMode 'ten' keeps the old 10 h/day rule. P.attMode 'ask' (default) hides punching; 'punch' brings it back. P.spGrace = minutes that need a reason (15).
+- Actual hours = confirmed punches + approved xt (not back, not linked).
+- Weekly update code (pasted or file) on the "Shifts & overtime" page:
+  `{"sp":1,"plan":{"YYYY-MM-DD":{"k":"core","p":["13:00-21:30","00:30-04:40"]}|"off"},"att":{"YYYY-MM-DD":"plan"|"absent"|{"p":["13:34-00:04"],"miss":"in|out","why":"..","sent":1}},"xt":[{"id":"..","d":"YYYY-MM-DD","k":"req|air|meet|hand|back","t":"HH:MM-HH:MM","m":"h:mm","st":"ok|wait|no|todo","to":"bal|ot","n":".."}],"bal":{"YYYY-MM":{"cov":"h:mm",...}}}`
+  Pieces are read in order; a piece earlier than the previous end moves to the next day; "+HH:MM-.." forces next day. Preview shows changes before applying; applying again is a no-op.
+- Reports: "Summary & reports" page has a reports hub (shifts & OT, attendance, salary, commissions, money flow, accounts & debts); every page ends with a "report for this page" button.
