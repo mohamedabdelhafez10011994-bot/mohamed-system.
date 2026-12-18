@@ -884,7 +884,7 @@
   const isOff0=isOff;
   isOff=function(d){const p=RS.plan[d];if(p)return !!p.off||isMarked(d)||!!(leaves[d]&&leaves[d].type==='holiday');return isOff0(d);};
   window.WHPlan=d=>RS.plan[d]||null;
-  window.WHRS={get:()=>RS,save:()=>rsSave(),apply:l=>applyDays(l),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
+  window.WHRS={get:()=>RS,save:()=>rsSave(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
   window.WHPlanTxt=p=>fmtP(p);
   let rsSigAll='';
   function rsSpread(){const g=JSON.stringify(RS.plan);if(g===rsSigAll)return;rsSigAll=g;try{renderAll();}catch(e){}}
@@ -1228,6 +1228,7 @@
   const alS=alerts;alerts=function(){const out=alS.apply(this,arguments);try{
     const td=today(),seen=JSON.parse(localStorage.getItem('whspx')||'{}');
     [addD(td,-1),td].forEach(d=>{const pun=days[d]||[],pl=RS.plan[d];if(!pun.length||pun.__plan||pun.some(x=>x.o==null)||seen[d])return;
+      const sa=window.WHSP&&WHSP.get().att[d];if(sa&&(sa.sent||sa.src==='sp'))return;
       const plan=pl&&!pl.off?minsOf(pl):0,ex=total(d).t-plan;if(ex<15)return;
       out.push({c:'warn',t:s('spX',{d:d.slice(5),m:hrsTxt(ex)}),b:s('spOk'),f:()=>{seen[d]=1;try{localStorage.setItem('whspx',JSON.stringify(seen));}catch(e){}renderRsBar();}});});
   }catch(e){}return out;};

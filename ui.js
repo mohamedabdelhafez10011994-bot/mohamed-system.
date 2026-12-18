@@ -6,7 +6,7 @@
   const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
   const ico=(k,sz)=>{const s=document.createElement('span');s.className='ico';s.innerHTML='<svg viewBox="0 0 24 24" width="'+(sz||20)+'" height="'+(sz||20)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICONS[k]||'')+'</svg>';return s;};
   const retrig=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);};
-  let built='',firstPlace=true,openG=null,lastG=null;
+  let built='',firstPlace=true,openG=null,lastG=null;const gOpen={};
   const chev=()=>{const s=document.createElement('span');s.className='chev';s.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';return s;};
 
   /* sliding highlight: moves to the active item */
@@ -29,8 +29,16 @@
     GROUPS.forEach(g=>{
       const b=h('button',{class:'ri',type:'button',onclick:()=>go(lastIn[g.id]||g.items[0])},ico('g_'+g.id,20),h('span',{class:'tx',textContent:t(g.k)}));
       b.dataset.g=g.id;
-      const subs=h('div',{class:'rsub'},...g.items.map(id=>{const S=SECTIONS.find(x=>x.id===id);if(!S)return '';const sb=h('button',{class:'rsi',type:'button',onclick:()=>{go(id);document.body.classList.remove('navopen');}},ico(id,17),h('span',{textContent:t(S.k)}));sb.dataset.id=id;return sb;}));
-      box.append(h('div',{class:'rb'},h('div',{class:'rin'},b,subs)));
+      b.append(chev());
+      const subs=h('div',{class:'rsub'},...g.items.map(id=>{const S=SECTIONS.find(x=>x.id===id);if(!S)return '';
+        const sb=h('button',{class:'rsi',type:'button',onclick:()=>{go(id);document.body.classList.remove('navopen');}},ico(id,17),h('span',{textContent:t(S.k)}));sb.dataset.id=id;
+        const kids=(window.WHNavKids&&WHNavKids[id])||[];
+        if(!kids.length)return sb;
+        return h('div',{class:'rsg'},sb,h('div',{class:'rs3'},...kids.map(k=>h('button',{class:'rs3i',type:'button',onclick:()=>{k[2]();document.body.classList.remove('navopen');}},h('span',{textContent:k[1]()})))));}));
+      const wrap=h('div',{class:'rb'+(gOpen[g.id]?' gopen':'')},h('div',{class:'rin'},b,subs));wrap.dataset.g=g.id;
+      // back-office style: on a wide screen the group header opens and closes its list
+      b.addEventListener('click',e=>{if(innerWidth<900)return;e.stopImmediatePropagation();gOpen[g.id]=!wrap.classList.contains('gopen');wrap.classList.toggle('gopen',gOpen[g.id]);setTimeout(()=>placeAll(true),30);},true);
+      box.append(wrap);
     });
     rn.append(box);
     gp.replaceChildren(h('i',{class:'pill','aria-hidden':'true'}),...GROUPS.map(g=>{
@@ -70,7 +78,7 @@
     const bk=lang+'|'+GROUPS.map(x=>x.items.join(',')).join(';');if(built!==bk){buildNav();built=bk;firstPlace=true;}
     all('#rnav .ri').forEach(b=>{const on=b.dataset.g?b.dataset.g===g.id:b.dataset.id===sec;b.classList.toggle('sel',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     all('#grp .gb').forEach(b=>b.classList.toggle('sel',b.dataset.g===g.id));all('#rnav .rsi').forEach(b=>b.classList.toggle('sel',b.dataset.id===sec));
-    if(g.id!==lastG){openG=g.id;lastG=g.id;}
+    if(g.id!==lastG){openG=g.id;lastG=g.id;gOpen[g.id]=true;all('#rnav .rb').forEach(r=>{if(r.dataset.g===g.id)r.classList.add('gopen');});}
     applyOpen();
     $('#side').replaceChildren(...items.map(s=>h('button',{class:'chip'+(s.id===sec?' sel':''),type:'button',onclick:()=>go(s.id)},ico(s.id,17),h('span',{textContent:t(s.k)}))));
     const cur=SECTIONS.find(s=>s.id===sec);

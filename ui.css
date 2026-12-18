@@ -404,3 +404,23 @@ body.spask-m #today .go.pri,body.spask-m #today .go.out{display:none}
 body.spask-m #lv3{display:none}
 body.spask-m #today .tag{display:none}
 .sprb button{white-space:nowrap}
+/* v14.1: back-office style side menu on a wide screen (group > pages > sections) */
+@media (min-width:900px){
+  .rsub{display:none;gap:2px;margin:2px 0 8px;padding-inline-start:14px}
+  .rb.gopen .rsub{display:grid}
+  .rsi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+  .rsi:hover{background:color-mix(in srgb,var(--tx) 6%,transparent);color:var(--tx)}
+  .rsi.sel{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri);font-weight:700}
+  #rnav .ri .chev{margin-inline-start:auto;transition:transform .25s var(--ease)}
+  #rnav .rb.gopen .ri .chev{transform:rotate(180deg)}
+  #side{display:none!important}
+}
+@media (max-width:899px){#rnav .ri .chev{display:none}}
+.rs3{display:grid;gap:1px;padding-inline-start:30px;margin-bottom:4px}
+.rs3i{border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;text-align:start;padding:5px 10px;border-radius:8px;cursor:pointer}
+.rs3i:hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 6%,transparent)}
+.spgs{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-top:8px}
+.spgi{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:6px}
+.spgt{display:grid;gap:3px;justify-items:center}
+.spgt img{width:100%;height:90px;object-fit:cover;border-radius:8px;background:rgba(127,127,127,.15);cursor:pointer}
+.spgt .row{gap:4px;flex-wrap:nowrap}.spgt button{padding:4px 8px;min-height:0;font-size:12px}

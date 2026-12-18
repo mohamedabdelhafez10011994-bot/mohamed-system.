@@ -51,3 +51,9 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
   `{"sp":1,"plan":{"YYYY-MM-DD":{"k":"core","p":["13:00-21:30","00:30-04:40"]}|"off"},"att":{"YYYY-MM-DD":"plan"|"absent"|{"p":["13:34-00:04"],"miss":"in|out","why":"..","sent":1}},"xt":[{"id":"..","d":"YYYY-MM-DD","k":"req|air|meet|hand|back","t":"HH:MM-HH:MM","m":"h:mm","st":"ok|wait|no|todo","to":"bal|ot","n":".."}],"bal":{"YYYY-MM":{"cov":"h:mm",...}}}`
   Pieces are read in order; a piece earlier than the previous end moves to the next day; "+HH:MM-.." forces next day. Preview shows changes before applying; applying again is a no-op.
 - Reports: "Summary & reports" page has a reports hub (shifts & OT, attendance, salary, commissions, money flow, accounts & debts); every page ends with a "report for this page" button.
+
+## v14.1 (2026-12-18)
+- Nav: group "me" renamed "Personal accounts" (sal, com, mon, acc, tk; tk moved out of the work group). `window.WHNavKids` adds a third menu level (back-office style): sp (confirm, balance, extra time, attendance, weeks, photos, update), sal, mon, acc, month. On >=900px a group click opens/closes it instead of navigating.
+- Home (ask mode): "Confirm attendance" button opens the ask card for today (forceAsk) even before the shift ends; minutes stayed late create a linked extra-time request.
+- Company photos: doc `sp.img` = [{id, ws (week start), sl 's'|'e' (start/end of week), c 'r'|'x'|'a'|'b'|'o' (roster/extra time/attendance/balance/other), at, n}]; files stored via cloud assets (WHRS.shrink). 📷 buttons on balance, extra time, attendance and roster headers; gallery per week shows missing categories.
+- The "week roster not added" alert clears once the update code (or roster) covers that week.
