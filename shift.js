@@ -15,7 +15,7 @@
   const L={ar:{
     nSp:'الدوام والأوفر تايم',nReps:'التقارير',gMe:'الحسابات الشخصية',kTx:'المعاملات',kDbt:'الديون',kGl:'الأهداف',kAcc:'الحسابات',kSlip:'كشف الشركة',kYr:'السنة',kSal:'المرتب',
     askBtn:'✓ أكّد الحضور والانصراف',askPick:'أكّد يوم تاني',askEditT:'تعديل التأكيد',
-    gT:'صور سيستم الشركة',gSub:'ارفع هنا الصور اللي بتاخدها من ShiftPilot مرتين في الأسبوع (أول الأسبوع وآخره). بتتحفظ على حسابك وتقدر تبعتهالي في أي وقت عشان أقارن وأطلع الفروقات.',
+    gT:'صور سيستم الشركة',gSub:'ارفع هنا صور ShiftPilot (الجدول، My extra time، My attendance، My balance). الأبلكيشن بيحفظها على حسابك ويقراها لوحده، ويوريك اللي اتغير قبل ما تطبقه.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور My balance أو My extra time أو My attendance أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت الصور، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',gReadB:'📷 اقرا صور السيستم',
     gWk:'الأسبوع',gStart:'أول الأسبوع',gEnd:'آخر الأسبوع',gUp:'📷 ارفع صور',gBusy:'بنحفظ الصور…',gNone:'لسه مفيش صور للأسبوع ده',gDel:'حذف',gShare:'ابعت',gDone:'اتحفظت {n} صورة ✓',
     cR:'الجدول',gFail:'مقدرتش أحفظ الصور',kBal:'رصيدي',cX:'الوقت الإضافي',cA:'الحضور',cB:'الرصيد',cO:'أخرى',gMiss:'ناقص: {c}',tdShift:'دوامك النهارده',tdNone:'مفيش جدول للنهارده',tdBefore:'باقي {m} على بداية الدوام',tdNow:'في الدوام دلوقتي، باقي {m}',tdAfter:'الدوام خلص، هسألك جيت ومشيت في المعاد ولا لأ',
     spT:'الدوام والأوفر تايم (زي سيستم الشركة)',spSub:'مفيش بصمة: بعد كل دوام التطبيق بيسألك جيت ومشيت في المعاد ولا لأ، وبيحسب الساعات والأوفر تايم والرصيد بنفس طريقة ShiftPilot.',
@@ -37,7 +37,7 @@
     cOn:'في المعاد',cLate:'متأخر +{m}',cEarlyIn:'بدري {m}',cStay:'خرج متأخر +{m}',cLeft:'خرج بدري −{m}',cMiss:'بصمة ناقصة',cAbs:'غياب',cPlan:'من الجدول (مش متأكد)',cRost:'حسب الجدول (من غير بصمة)',cWhy:'محتاج سبب',cSent:'السبب اتبعت',cImp:'من سيستم الشركة',
     wkT:'الجدول أسبوع بأسبوع',wkHd:'{a} → {b}',wkTot:'الإجمالي {h}',wkOt:'OT {o}',wkCont:'بيكمل بعد نص الليل',
     legT:'دليل الألوان',
-    imT:'تحديث من سيستم الشركة',imSub:'ابعتلي صور ShiftPilot أول الأسبوع وآخره (الجدول، My extra time، My attendance، My balance) وأنا هجهزلك كود. الصقه هنا أو اختار الملف، وراجع التغييرات قبل ما تطبق.',
+    imT:'تحديث من سيستم الشركة',imSub:'ارفع صور ShiftPilot (My balance، My extra time، My attendance، والجدول) والأبلكيشن هيقراها لوحده ويقارنها باللي عنده ويوريك الفروقات قبل ما تطبق. ولو عندك كود تحديث جاهز تقدر تلصقه أو تختار ملفه.',
     imPh:'الصق الكود هنا',imFile:'اختار ملف',imPrev:'راجع التغييرات',imApply:'طبّق التحديث',imBad:'الكود ده مش مفهوم',imNone:'مفيش تغييرات جديدة',imDone:'اتحدث ✓ {n} تغيير',
     imPlan:'أيام في الجدول',imAtt:'أيام حضور',imXt:'طلبات وقت إضافي',imBal:'أرقام الرصيد من السيستم',imChg:'اتغير',imNew:'جديد',
     setT:'طريقة الحساب',setAtt:'تسجيل الحضور',setAsk:'سؤال بعد كل دوام (من غير بصمة)',setPunch:'بصمة حضور وانصراف',setOt:'حساب الأوفر تايم',setCo:'زي سيستم الشركة (ليلي + رصيد)',setTen:'كل ساعة فوق {h} ساعات في اليوم',setGr:'الفرق اللي محتاج سبب (دقايق)',
@@ -49,7 +49,7 @@
   },en:{
     nSp:'Shifts & overtime',nReps:'Reports',gMe:'Personal accounts',kTx:'Transactions',kDbt:'Debts',kGl:'Goals',kAcc:'Accounts',kSlip:'Company payslip',kYr:'Year',kSal:'Salary',
     askBtn:'✓ Confirm arrival and leaving',askPick:'Confirm another day',askEditT:'Edit confirmation',
-    gT:'Company system photos',gSub:'Upload the screenshots you take from ShiftPilot twice a week (start and end of the week). They are kept on your account and you can send them to me any time so I can compare and find differences.',
+    gT:'Company system photos',gSub:'Upload ShiftPilot screenshots here (roster, My extra time, My attendance, My balance). The app keeps them on your account, reads them by itself and shows what changed before you apply it.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Photos read, everything in them already matches the app ✓',gReadB:'📷 Read company screenshots',
     gWk:'Week',gStart:'Start of week',gEnd:'End of week',gUp:'📷 Upload photos',gBusy:'Saving the photos…',gNone:'No photos for this week yet',gDel:'Delete',gShare:'Send',gDone:'Saved {n} photo(s) ✓',
     cR:'Roster',gFail:'Could not save the photos',kBal:'My balance',cX:'Extra time',cA:'Attendance',cB:'Balance',cO:'Other',gMiss:'Missing: {c}',tdShift:'Your shift today',tdNone:'No schedule for today',tdBefore:'{m} until your shift starts',tdNow:'On shift now, {m} left',tdAfter:'Shift over, I will ask whether you arrived and left on time',
     spT:'Shifts & overtime (like the company system)',spSub:'No punching: after each shift the app asks whether you arrived and left on time, and counts hours, overtime and the balance the way ShiftPilot does.',
@@ -71,7 +71,7 @@
     cOn:'On time',cLate:'Late +{m}',cEarlyIn:'Early {m}',cStay:'Stayed late +{m}',cLeft:'Left early −{m}',cMiss:'Missing punch',cAbs:'Absent',cPlan:'From roster (not confirmed)',cRost:'Per roster (no fingerprint)',cWhy:'Reason needed',cSent:'Reason sent',cImp:'From the company system',
     wkT:'Roster week by week',wkHd:'{a} → {b}',wkTot:'Total {h}',wkOt:'OT {o}',wkCont:'Continues after midnight',
     legT:'Colour guide',
-    imT:'Update from the company system',imSub:'Send me ShiftPilot screenshots at the start and end of each week (roster, My extra time, My attendance, My balance) and I will prepare a code. Paste it here or choose the file, and check the changes before applying.',
+    imT:'Update from the company system',imSub:'Upload ShiftPilot screenshots (My balance, My extra time, My attendance and the roster). The app reads them by itself, compares them with what it has and shows the differences before you apply. You can also paste a ready update code or choose its file.',
     imPh:'Paste the code here',imFile:'Choose file',imPrev:'Check the changes',imApply:'Apply the update',imBad:'This code cannot be read',imNone:'No new changes',imDone:'Updated ✓ {n} change(s)',
     imPlan:'Roster days',imAtt:'Attendance days',imXt:'Extra time requests',imBal:'Balance figures from the system',imChg:'changed',imNew:'new',
     setT:'How it counts',setAtt:'Attendance',setAsk:'A question after each shift (no punching)',setPunch:'Clock in and out',setOt:'Overtime',setCo:'Like the company (deep night + balance)',setTen:'Every hour above {h} hours a day',setGr:'Difference that needs a reason (minutes)',
@@ -403,6 +403,9 @@
   }
   function readCode(txt){
     let j;try{j=JSON.parse(String(txt).trim().replace(/^```(json)?|```$/g,''));}catch(e){throw new Error('json');}
+    return readObj(j);
+  }
+  function readObj(j){
     if(!j||typeof j!=='object'||!j.sp)throw new Error('sp');
     const D=/^\d{4}-\d{2}-\d{2}$/,r={plan:{},att:{},xt:{},bal:{}};
     Object.keys(j.plan||{}).forEach(d=>{if(!D.test(d))return;const v=j.plan[d];
@@ -441,7 +444,7 @@
     let fi=document.getElementById('spFile');if(!fi){fi=h('input',{id:'spFile',type:'file',accept:'.json,.txt,application/json,text/plain',style:'display:none',onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;imTxt=await f.text();doPrev();}});document.body.append(fi);}
     function doPrev(){try{imPv=preview(readCode(imTxt));imMsg=imPv.n?'':s('imNone');}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}renderSp();}
     const kids=[h('div',{class:'sub',style:'margin-bottom:6px',textContent:s('imSub')}),ta,
-      h('div',{class:'row',style:'margin-top:6px'},h('button',{textContent:s('imFile'),onclick:()=>fi.click()}),h('button',{class:'pri',textContent:s('imPrev'),onclick:doPrev}))];
+      h('div',{class:'row',style:'margin-top:6px'},h('button',{class:'pri',textContent:s('gReadB'),onclick:()=>{gWs=wkOf(today());gSlot=null;gPick();}}),h('button',{textContent:s('imFile'),onclick:()=>fi.click()}),h('button',{class:'pri',textContent:s('imPrev'),onclick:doPrev}))];
     if(imMsg)kids.push(h('div',{class:'sub',style:'margin-top:6px',textContent:imMsg}));
     if(imPv&&imPv.n){
       const ln=(lbl,a,fmt)=>a.length?h('div',{class:'sub',style:'margin-top:4px'},h('b',{textContent:lbl+' ('+a.length+'): '}),a.map(x=>fmt(x)).join(' ، ')):'';
@@ -470,9 +473,45 @@
   async function gUpload(files){
     if(gBusy)return;gBusy=true;gMsg=s('gBusy');renderSp();let n=0;
     try{const A=await claude.use('assets');
-      for(const f of files){let b=f;try{b=await WHRS.shrink(f);}catch(e){}const up=await A.upload(b);SP.img.push({id:up.id,ws:gWs,sl:gSlot||slotNow(),c:gCat,at:Date.now(),n:String(f.name||'').slice(0,60)});n++;}
-      await spSave();gMsg=s('gDone',{n:n});}catch(e){gMsg=s('gFail')+' ('+((e&&e.message)||e)+')';}
+      const st=[];
+      for(const f of files){let b=f;try{b=await WHRS.shrink(f);}catch(e){}const up=await A.upload(b);const e={id:up.id,ws:gWs,sl:gSlot||slotNow(),c:gCat,at:Date.now(),n:String(f.name||'').slice(0,60)};SP.img.push(e);st.push(e);n++;}
+      await spSave();gMsg=s('gDone',{n:n});
+      await readShots(files,st);
+    }catch(e){gMsg=s('gFail')+' ('+((e&&e.message)||e)+')';}
     gBusy=false;renderSp();
+  }
+  /* read company screenshots: balance, extra time and attendance go to the update preview; rosters go to the roster */
+  async function readShots(files,stored){
+    const res=[],cats={};let ros=0;
+    for(let k=0;k<files.length;k++){
+      gMsg=s('gRead',{a:k+1,b:files.length});renderSp();
+      let w=null;try{w=await WHRS.ocr(files[k]);}catch(e){continue;}
+      const r=window.ShotParse?ShotParse.parse(w,{near:today()}):{kinds:[]},id=stored&&stored[k]?stored[k].id:null,im={};
+      if(r.kinds.length){res.push(r);if(id)cats[id]=r.kinds.indexOf('bal')>=0?'b':(r.kinds.indexOf('xt')>=0?'x':'a');continue;}
+      const rp=window.RosterParse?RosterParse.parse(w,{near:today()}):null;
+      if(rp&&rp.ok&&rp.days.filter(d=>d.off||d.p.length).length>=4){ros++;if(id)cats[id]='r';try{await WHRS.run(files[k]);}catch(e){}}
+    }
+    if(Object.keys(cats).length){SP.img.forEach(x=>{if(cats[x.id])x.c=cats[x.id];});try{await spSave();}catch(e){}}
+    const said=[];if(ros)said.push(s('gRos',{n:ros}));
+    if(!res.length){gMsg=ros?s('gReadOk',{x:said.join(' ، ')}):s('gNoRead');renderSp();return;}
+    const j=ShotParse.merge(res),R=RSx().plan;
+    const nAtt=Object.keys(j.att).length;
+    // days with no attendance card on the company page = worked as rostered
+    let nPlan=0;
+    if(res.some(r=>r.cards.length||r.attSeen)){
+      const mks=new Set(Object.keys(j.att).map(d=>d.slice(0,7)));if(!mks.size)mks.add(today().slice(0,7));
+      Object.keys(R).sort().forEach(d=>{if(!mks.has(d.slice(0,7))||d>=today()||(P.startDate&&d<P.startDate))return;const p=R[d];if(!p||p.off||!(p.p||[]).length)return;if(j.att[d]||SP.att[d])return;j.att[d]='plan';nPlan++;});
+    }
+    // keep the ids, notes and times already in the app for the same extra-time items
+    const used=new Set(),fm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
+    j.xt.forEach(x=>{const m=toMin(x.m);
+      const id=Object.keys(SP.xt).find(i=>!used.has(i)&&SP.xt[i].src==='sp'&&SP.xt[i].d===x.d&&SP.xt[i].k===x.k&&SP.xt[i].m===m);
+      if(id){used.add(id);x.id=id;const o=SP.xt[id];if(!x.n&&o.n)x.n=o.n;if(!x.t&&o.i!=null)x.t=fm(o.i)+'-'+fm(o.o);}
+      else x.id='ss'+x.d.replace(/-/g,'')+Math.random().toString(36).slice(2,6);});
+    Object.keys(j.att).forEach(d=>{const o=SP.att[d],v=j.att[d];if(o&&o.why&&v&&typeof v==='object'&&!v.why)v.why=o.why;});
+    if(Object.keys(j.bal).length)said.push(s('gBalW'));if(j.xt.length)said.push(s('gXtW',{n:j.xt.length}));if(nAtt)said.push(s('gAtW',{n:nAtt}));if(nPlan)said.push(s('gPlanW',{n:nPlan}));
+    try{imPv=preview(readObj(j));imTxt='';imMsg=imPv.n?s('gReadOk',{x:said.join(' ، ')}):s('gNoChg');if(!imPv.n)imPv=null;}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}
+    gMsg=imMsg;renderSp();jump('spImp');
   }
   function gView(u){const v=h('div',{id:'rsView',onclick:()=>v.remove()},h('img',{src:u}),h('button',{class:'pri',textContent:'✕'}));document.body.append(v);}
   async function gShare(x){try{const u=await WHRS.img(x.id);const b=await (await fetch(u)).blob();const f=new File([b],'shiftpilot-'+x.ws+'-'+x.c+'.jpg',{type:b.type||'image/jpeg'});
@@ -650,5 +689,5 @@
   const tick=()=>{spLoad().then(async ch=>{try{await followRoster();}catch(e){}if(ch){try{renderAll();}catch(e){}}});};
   tick();setInterval(tick,3000);
   setTimeout(()=>{try{renderNav();renderAll();}catch(e){}},400);
-  window.WHSP={get:()=>SP,save:spSave,co:co,readCode:readCode,preview:preview,applyCode:applyCode,waiting:waiting,spReport:spReport};
+  window.WHSP={get:()=>SP,save:spSave,co:co,readCode:readCode,readObj:readObj,readShots:readShots,preview:preview,applyCode:applyCode,waiting:waiting,spReport:spReport};
 })();

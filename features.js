@@ -710,7 +710,7 @@
       const old=RS.plan[d.date];
       if(old&&sig(old)!==sig(nv)){
         const hist=(old.hist||[]);hist.unshift({off:old.off?1:0,p:old.p||[],at:Date.now()});
-        RS.plan[d.date]={off:nv.off,p:nv.p,hist:hist.slice(0,5),chg:Date.now()};
+        RS.plan[d.date]={off:nv.off,p:nv.p,hist:hist.slice(0,5),chg:Date.now()};if(old.k&&!nv.off)RS.plan[d.date].k=old.k;
         ch.push({date:d.date,was:{off:old.off,p:old.p},now:nv});
       }else if(!old)RS.plan[d.date]={off:nv.off,p:nv.p};
     });
@@ -740,12 +740,14 @@
       ws=r.ws;
       if(pick&&wsOf(ws)!==pick)notes.push(s('rsWarnWk',{a:ws+' → '+addD(ws,6),b:pick+' → '+addD(pick,6)}));
       changes=applyDays(r.days);
+      // shift kind read from the card (call-in hours go to the balance, not to deep-night overtime)
+      r.days.forEach(d=>{const pl=RS.plan[d.date];if(!pl||pl.off)return;if(d.k)pl.k=d.k;});
       // the part of the previous day's shift that continues into this week's first day
       if(r.before&&r.before.length){
         const pd=addD(ws,-1),pl=RS.plan[pd];
         if(pl&&!pl.off){const m=(pl.p||[]).slice();r.before.forEach(x=>{if(!m.some(q=>q.i===x.i&&q.o===x.o))m.push(x);});m.sort((x,y)=>x.i-y.i);
           const mm=[];m.forEach(x=>{const l=mm[mm.length-1];if(l&&x.i<=l.o)l.o=Math.max(l.o,x.o);else mm.push({i:x.i,o:x.o});});
-          if(sig({p:mm})!==sig(pl)){const hist=(pl.hist||[]);hist.unshift({off:0,p:pl.p||[],at:Date.now()});RS.plan[pd]={off:0,p:mm,hist:hist.slice(0,5),chg:Date.now()};notes.push(s('rsPrevAdded',{d:pd}));}}
+          if(sig({p:mm})!==sig(pl)){const hist=(pl.hist||[]);hist.unshift({off:0,p:pl.p||[],at:Date.now()});RS.plan[pd]={off:0,p:mm,hist:hist.slice(0,5),chg:Date.now()};if(pl.k)RS.plan[pd].k=pl.k;notes.push(s('rsPrevAdded',{d:pd}));}}
       }
       if(r.totalMin!=null&&Math.abs(r.totalMin-r.parsedMin)>4)notes.push(s('rsWarnTotal',{a:hrsTxt(r.totalMin),b:hrsTxt(r.parsedMin)}));
       r.days.forEach(d=>{if(d.missing)notes.push(d.date.slice(5)+': '+s('rsWarnMiss',{m:hrsTxt(d.missing)}));});
@@ -889,7 +891,7 @@
   const isOff0=isOff;
   isOff=function(d){const p=RS.plan[d];if(p)return !!p.off||isMarked(d)||!!(leaves[d]&&leaves[d].type==='holiday');return isOff0(d);};
   window.WHPlan=d=>RS.plan[d]||null;
-  window.WHRS={get:()=>RS,save:()=>rsSave(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
+  window.WHRS={get:()=>RS,save:()=>rsSave(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),run:f=>rsRun(f),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
   window.WHPlanTxt=p=>fmtP(p);
   let rsSigAll='';
   function rsSpread(){const g=JSON.stringify(RS.plan);if(g===rsSigAll)return;rsSigAll=g;try{renderAll();}catch(e){}}

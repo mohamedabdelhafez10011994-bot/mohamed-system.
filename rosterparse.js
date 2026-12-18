@@ -82,6 +82,7 @@
       }
       c.ranges.sort((a,b)=>a.y-b.y);
       c.anyTime=ws.some(w=>/\d{1,2}:\d{2}/.test(w.text));
+      const all=toks.join(' ');c.kind=/ca[l1i]{1,2}\W*[-–]?\W*[il1]n\b|calkin|call-?in/i.test(all)?(/taken|office/i.test(all)?'callin_off':'callin'):(/on\W*call/i.test(all)?'oncall':null);
     });
     // a day column with no times at all while the other days have shifts is a day off (the grey "Off" is often missed by OCR)
     const busy=cols.filter(c=>c.ranges.length).length;
@@ -104,7 +105,7 @@
       });
     });
     // 5. assemble days (continuations belong to the day before)
-    const out=cols.map(c=>({date:c.date,off:c.off&&!c.main.length,p:c.main.map(x=>({i:x.i,o:x.o})),expMin:c.exp,missing:0,warn:''}));
+    const out=cols.map(c=>({date:c.date,off:c.off&&!c.main.length,p:c.main.map(x=>({i:x.i,o:x.o})),k:c.kind,expMin:c.exp,missing:0,warn:''}));
     const before=[];
     cols.forEach((c,i)=>{
       c.cont.forEach(x=>{const seg={i:x.i+1440,o:x.o+1440};if(i===0)before.push(seg);else out[i-1].p.push(seg);});

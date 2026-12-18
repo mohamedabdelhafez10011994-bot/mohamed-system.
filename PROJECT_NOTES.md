@@ -57,3 +57,9 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Home (ask mode): "Confirm attendance" button opens the ask card for today (forceAsk) even before the shift ends; minutes stayed late create a linked extra-time request.
 - Company photos: doc `sp.img` = [{id, ws (week start), sl 's'|'e' (start/end of week), c 'r'|'x'|'a'|'b'|'o' (roster/extra time/attendance/balance/other), at, n}]; files stored via cloud assets (WHRS.shrink). 📷 buttons on balance, extra time, attendance and roster headers; gallery per week shows missing categories.
 - The "week roster not added" alert clears once the update code (or roster) covers that week.
+
+## v15 (2026-12-18): the app reads company screenshots by itself
+- shotparse.js (window.ShotParse): OCR words -> update code. Reads "My balance" tiles, "My extra time" cards (status, kind, h:mm, Into the balance/Overtime, date, time range, "Deep night: paid as overtime") and "My attendance: send the reason" cards (Planned/In/Out per piece). OCR time fixes (233 PM -> 2:33 PM).
+- shift.js readShots(files): every photo uploaded in "Company system photos" (or the 📷 buttons / "Read company screenshots") is stored, then read: roster photos go to the roster reader (WHRS.run), the rest are merged into one code and shown in the update preview. Past roster days of that month with no attendance card become "as rostered" (the company page only lists days with remarks). Extra-time items matching an existing one (date, kind, minutes) keep its id, note and times, so re-reading the same photos changes nothing.
+- rosterparse.js returns the shift kind per day (call-in / call-in taken off the office), kept in RS.plan[d].k (call-in deep hours go to the balance).
+- Test with his real Dec screenshots (thread uploads): deep 17:05, still to give back 15:00, paid 32:05, pending 2:10 = company figures.
