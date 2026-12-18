@@ -108,7 +108,7 @@
   Object.assign(L.ar,{
     rsReading:'بنقرا الصورة…',rsReadOk:'اتقرا {n} يوم ✓',rsReadFail:'مقدرتش أقرا الصورة تلقائي (محتاج إنترنت أول مرة). الصورة اتحفظت، ضيف المواعيد بإيدك أو الصقها.',
     rsChanged:'اتعدّل',rsWas:'كان',plT:'الدوام حسب الجدول',plToday:'دوام النهارده',plTom:'بكرا',plNone:'مفيش جدول لليوم ده',plUse:'سجّل حسب الجدول',plUsed:'اتسجّل اليوم حسب الجدول',plAuto:'📋 مفيش بصمة لليوم ده، فالساعات والأوفر محسوبين من الجدول. لو اشتغلت غير كده عدّل المواعيد هنا.',rsNow:'دلوقتي',rsRestore:'ارجع للقديم',rsAck:'تمام، اطلعت',rsWeek:'مواعيد الأسبوع',rsH:'س',rsM:'د',
-    rsWarnTotal:'الإجمالي المكتوب في الصورة {a} والمقروء {b}. راجع الأيام (ممكن يكون فيه شيفت بيكمل لأسبوع بعده).',rsWarnWk:'الصورة اللي رفعتها طلعت جدول أسبوع {a}، مش الأسبوع اللي اخترته {b}. اتأكد إنك رفعت صورة الأسبوع الصح.',rsWarnMiss:'ناقص {m} بعد منتصف الليل هيظهر في جدول الأسبوع الجاي',
+    rsWarnTotal:'الإجمالي المكتوب في الصورة {a} والمقروء {b}. راجع الأيام (ممكن يكون فيه شيفت بيكمل لأسبوع بعده).',rsReread:'اقرا الصورة تاني',rsWarnWk:'الصورة اللي رفعتها طلعت جدول أسبوع {a}، مش الأسبوع اللي اخترته {b}. اتأكد إنك رفعت صورة الأسبوع الصح.',rsWarnMiss:'ناقص {m} بعد منتصف الليل هيظهر في جدول الأسبوع الجاي',
     rsChgAlert:'الجدول اتعدّل: {d}',rsAllOk:'مفيش تعديلات عن الجدول القديم',rsPrevAdded:'اتضاف باقي شيفت {d} من الصورة دي',
     rsNoRead:'مفيش أيام اتقرت من الصورة',rsImgN:'نسخة',rsMan:'تعديل يدوي للمواعيد',rsHint:'تاريخ تقريبي للأسبوع (لو الصورة مفيهاش تواريخ واضحة)',
     bioT:'البصمة',bioSub:'افتح التطبيق بالبصمة على الجهاز ده بدل كتابة الباسورد. الباسورد بيفضل احتياطي.',bioOn:'فعّل البصمة على الجهاز ده',bioOff:'إلغاء البصمة',bioNeedPin:'اعمل باسورد للقفل الأول (من فوق).',
@@ -118,7 +118,7 @@
   Object.assign(L.en,{
     rsReading:'Reading the photo…',rsReadOk:'Read {n} day(s) ✓',rsReadFail:'Could not read the photo automatically (needs internet the first time). The photo is saved, add the times by hand or paste them.',
     rsChanged:'Changed',rsWas:'Was',plT:'Planned shift (schedule)',plToday:'Today shift',plTom:'Tomorrow',plNone:'No schedule for this day',plUse:'Log as scheduled',plUsed:'Day logged from the schedule',plAuto:'📋 No punch for this day, so hours and overtime come from the schedule. If you worked differently, edit the times here.',rsNow:'Now',rsRestore:'Restore old',rsAck:'OK, seen',rsWeek:'Week times',rsH:'h',rsM:'m',
-    rsWarnTotal:'The photo says total {a} but the app read {b}. Check the days (a shift may continue into the next week).',rsWarnWk:'The photo you uploaded is the roster of week {a}, not the week you picked ({b}). Make sure you uploaded the right week.',rsWarnMiss:'{m} after midnight is missing, it will show in next week\'s schedule',
+    rsWarnTotal:'The photo says total {a} but the app read {b}. Check the days (a shift may continue into the next week).',rsReread:'Read again',rsWarnWk:'The photo you uploaded is the roster of week {a}, not the week you picked ({b}). Make sure you uploaded the right week.',rsWarnMiss:'{m} after midnight is missing, it will show in next week\'s schedule',
     rsChgAlert:'Schedule changed: {d}',rsAllOk:'No changes from the old schedule',rsPrevAdded:'Added the rest of the {d} shift from this photo',
     rsNoRead:'No days were read from the photo',rsImgN:'Version',rsMan:'Edit times by hand',rsHint:'Approximate week date (if the photo has no clear dates)',
     bioT:'Fingerprint',bioSub:'Open the app with your fingerprint on this device instead of typing the password. The password stays as backup.',bioOn:'Enable fingerprint on this device',bioOff:'Disable fingerprint',bioNeedPin:'Set a lock password first (above).',
@@ -724,17 +724,21 @@
     try{
       const a=await claude.use('assets');if(!a)throw new Error('no storage');up=await a.upload(blob);
     }catch(e){rsMsg=s('rsBad')+' ('+((e&&e.message)||e)+')';rsBusyF=false;renderRost();return;}
-    let ws=rsWsPick||wsOf(today()),notes=[],changes=[];
     // keep the photo right away, before reading it, so nothing is lost if reading fails or the app is closed
-    const ent={ws:ws,img:up.id,at:Date.now(),size:blob.size};RS.weeks.unshift(ent);
+    const ent={ws:rsWsPick||wsOf(today()),img:up.id,at:Date.now(),size:blob.size};RS.weeks.unshift(ent);
     try{await rsSave();}catch(e){}
+    await rsRead(ent,file,rsWsPick);
+  }
+  /* read a roster photo and put its days in the plan; pick = the week the person chose (or null) */
+  async function rsRead(ent,file,pick){
+    let ws=ent.ws,notes=[],changes=[];
     try{
       rsMsg=s('rsReading');renderRost();
       const words=await ocrWords(file),RP=window.RosterParse;
-      const r=RP.parse(words,{near:rsWsPick||today()});
+      const r=RP.parse(words,{near:pick||today()});
       if(!r.ok||!r.days.length)throw new Error('parse');
       ws=r.ws;
-      if(rsWsPick&&wsOf(ws)!==rsWsPick)notes.push(s('rsWarnWk',{a:ws+' → '+addD(ws,6),b:rsWsPick+' → '+addD(rsWsPick,6)}));
+      if(pick&&wsOf(ws)!==pick)notes.push(s('rsWarnWk',{a:ws+' → '+addD(ws,6),b:pick+' → '+addD(pick,6)}));
       changes=applyDays(r.days);
       // the part of the previous day's shift that continues into this week's first day
       if(r.before&&r.before.length){
@@ -801,7 +805,7 @@
       im.onclick=async()=>{const u=await imgUrl(w.img);if(!u)return;const v=h('div',{id:'rsView',onclick:()=>v.remove()},h('img',{src:u}),h('button',{class:'pri',textContent:s('rsClose')}));document.body.append(v);};
       const hp=Array.from({length:7},(_,i)=>addD(w.ws,i)).some(d=>RS.plan[d]);
       list.append(h('div',{class:'rsi'},im,h('div',{class:'rsm'},h('b',{textContent:w.ws+' → '+addD(w.ws,6)}),h('div',{class:'sub',textContent:hp?s('rsHasPlan'):s('rsNoPlan')})),
-        h('div',{class:'row'},h('button',{textContent:s('rsEdit'),onclick:()=>{rsSel=w.ws;rsDraft=null;renderRost();}}),h('button',{textContent:s('rsDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{try{const a=await claude.use('assets');await a.delete(w.img);}catch(e){}RS.weeks=RS.weeks.filter(x=>x!==w);if(rsSel===w.ws)rsSel=null;await rsSave();renderRost();renderRsBar();})}))));
+        h('div',{class:'row'},h('button',{textContent:s('rsEdit'),onclick:()=>{rsSel=w.ws;rsDraft=null;renderRost();}}),h('button',{textContent:s('rsReread'),onclick:async()=>{if(rsBusyF)return;rsBusyF=true;try{const b=await blobOf(w.img);if(!b)throw new Error('img');await rsRead(w,b,null);}catch(e){rsMsg=s('rsReadFail');rsBusyF=false;renderRost();}}}),h('button',{textContent:s('rsDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{try{const a=await claude.use('assets');await a.delete(w.img);}catch(e){}RS.weeks=RS.weeks.filter(x=>x!==w);if(rsSel===w.ws)rsSel=null;await rsSave();renderRost();renderRsBar();})}))));
     });
     kids.push(list);
     kids.push(h('h3',{class:'dx-h',style:'margin-top:22px',textContent:s('rsWeek')+' '+(rsSel||wsPick)+' → '+addD(rsSel||wsPick,6)}));

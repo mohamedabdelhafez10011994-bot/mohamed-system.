@@ -67,7 +67,7 @@
       for(let k=0;k<ws.length;k++){
         const w=ws[k],tx=w.text;
         if(/^off$/i.test(tx))c.off=true;
-        if(/^(core|split)$/i.test(tx)||/^\d+h$/i.test(tx)||/^\d+min$/i.test(tx))c.labels.push({y:w.y0,text:tx});
+        if(/^(core|sp[il1|!]{0,3}t?|call\W*in\W*|on\W*call)$/i.test(tx)||/^\d+h$/i.test(tx)||/^\d+min$/i.test(tx))c.labels.push({y:w.y0,text:tx});
         // time range: t1 ap1 [-] t2 ap2
         if(/^\d{1,2}:\d{2}$/.test(tx)){
           let j=k+1,ap1=null,t2=null,ap2=null,skip=0;
@@ -81,7 +81,11 @@
         }
       }
       c.ranges.sort((a,b)=>a.y-b.y);
+      c.anyTime=ws.some(w=>/\d{1,2}:\d{2}/.test(w.text));
     });
+    // a day column with no times at all while the other days have shifts is a day off (the grey "Off" is often missed by OCR)
+    const busy=cols.filter(c=>c.ranges.length).length;
+    cols.forEach(c=>{if(!c.anyTime&&busy>=3)c.off=true;});
     // 4. main vs continuation
     cols.forEach(c=>{
       c.main=[];c.cont=[];c.exp=null;
@@ -89,7 +93,8 @@
       c.ranges.forEach((r,k)=>{
         const nextY=k<lastIdx?c.ranges[k+1].y:r.y+200;
         const below=c.labels.filter(l=>l.y>r.y&&l.y<nextY);
-        const isMain=c.labels.length?below.length>0:true;
+        // the part of yesterday's shift after midnight sits at the top of the cell, starts before 06:00 and has no Core/Split line under it
+        const isMain=!(k===0&&r.i<360&&!below.length&&(c.ranges.length>1||!c.labels.length));
         const o=r.o<=r.i?r.o+1440:r.o;
         if(isMain){
           c.main.push({i:r.i,o:o});
