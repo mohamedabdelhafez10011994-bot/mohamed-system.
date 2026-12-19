@@ -15,69 +15,69 @@
   const L={ar:{
     nSp:'الدوام والأوفر تايم',nReps:'التقارير',gMe:'الحسابات الشخصية',kTx:'المعاملات',kDbt:'الديون',kGl:'الأهداف',kAcc:'الحسابات',kSlip:'كشف الشركة',kYr:'السنة',kSal:'المرتب',
     askBtn:'✓ أكّد الحضور والانصراف',askPick:'أكّد يوم تاني',askEditT:'تعديل التأكيد',
-    gT:'صور سيستم الشركة',gSub:'ارفع هنا صور ShiftPilot (الجدول، My extra time، My attendance، My balance). الأبلكيشن بيحفظها على حسابك ويقراها لوحده، ويوريك اللي اتغير قبل ما تطبقه.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور My balance أو My extra time أو My attendance أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت الصور، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',gReadB:'📷 اقرا صور السيستم',
+    gT:'صور السيستم',gSub:'ارفع هنا صور السيستم (الجدول، الوقت الإضافي، الحضور، الرصيد). الأبلكيشن بيحفظها على حسابك ويقراها لوحده، ويوريك اللي اتغير قبل ما تطبقه.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور الرصيد أو الوقت الإضافي أو الحضور أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت البيانات، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',lnkDone:'✓ اتضافت البيانات اللي بعتهالك Claude ({n} تحديث). الأرقام دلوقتي زي السيستم.',gReadB:'📷 اقرا صور السيستم',
     gWk:'الأسبوع',gStart:'أول الأسبوع',gEnd:'آخر الأسبوع',gUp:'📷 ارفع صور',gBusy:'بنحفظ الصور…',gNone:'لسه مفيش صور للأسبوع ده',gDel:'حذف',gShare:'ابعت',gDone:'اتحفظت {n} صورة ✓',
     cR:'الجدول',gFail:'مقدرتش أحفظ الصور',kBal:'رصيدي',cX:'الوقت الإضافي',cA:'الحضور',cB:'الرصيد',cO:'أخرى',gMiss:'ناقص: {c}',tdShift:'دوامك النهارده',tdNone:'مفيش جدول للنهارده',tdBefore:'باقي {m} على بداية الدوام',tdNow:'في الدوام دلوقتي، باقي {m}',tdAfter:'الدوام خلص، هسألك جيت ومشيت في المعاد ولا لأ',
-    spT:'الدوام والأوفر تايم (زي سيستم الشركة)',spSub:'مفيش بصمة: بعد كل دوام التطبيق بيسألك جيت ومشيت في المعاد ولا لأ، وبيحسب الساعات والأوفر تايم والرصيد بنفس طريقة ShiftPilot.',
+    spT:'الدوام والأوفر تايم (زي السيستم)',spSub:'مفيش بصمة: بعد كل دوام التطبيق بيسألك جيت ومشيت في المعاد ولا لأ، وبيحسب الساعات والأوفر تايم والرصيد بنفس طريقة السيستم.',
     askT:'تأكيد الدوام',askSub:'جاوب على السؤالين وبس. لو الدوام مقسوم، التأخير بيتحسب على أول فترة والزيادة على آخر فترة.',
     askIn:'جيت في المعاد؟',askOut:'مشيت في المعاد؟',onT:'في المعاد',late:'متأخر',early:'بدري',stay:'مشيت متأخر',leftE:'مشيت بدري',mins:'كام دقيقة؟',
     askAbs:'ماروحتش اليوم ده',askOk:'تأكيد',askMore:'وكمان {n} يوم مستنيين التأكيد',askNone:'كل الدوامات اللي خلصت متأكدة ✓',
-    askWhy:'السبب (هيتبعت في ShiftPilot خلال 24 ساعة)',askWhyPh:'مثال: RNT-2531 العميل رجع متأخر',askReq:'اطلب الوقت ده وقت إضافي (للرصيد)',ask15:'الفرق {m} دقيقة: لازم تبعت السبب في ShiftPilot ← My attendance خلال 24 ساعة.',
+    askWhy:'السبب (هيتبعت على السيستم خلال 24 ساعة)',askWhyPh:'مثال: RNT-2531 العميل رجع متأخر',askReq:'اطلب الوقت ده وقت إضافي (للرصيد)',ask15:'الفرق {m} دقيقة: لازم تبعت السبب في السيستم ← صفحة الحضور خلال 24 ساعة.',
     askDone:'اتسجل ✓',askEdit:'تعديل',askClear:'إلغاء التأكيد',
     pDeep:'ليلي 1-5',pEarly:'باكر 5-8',pOffice:'مكتب 8-10م',pLate:'متأخر 10م-1',
-    kCore:'أساسي',kCallin:'Call-in (للرصيد)',kCallinOff:'Call-in من ساعات المكتب',kOncall:'On call',kOff:'راحة',
-    balT:'رصيدي — {m}',bLeft:'متبقي يترد',bCov:'تغطية في الجدول',bReq:'طلبات وتأخير',bAir:'رحلات مطار',bHand:'يدوي',bBack:'اترد',bOt:'أوفر تايم',bDeep:'أوفر تايم ليلي',bSys:'السيستم: {v}',bEst:'تقديري',bNoSys:'من سيستم الشركة',
+    kCore:'أساسي',kCallin:'استدعاء (للرصيد)',kCallinOff:'استدعاء من ساعات المكتب',kOncall:'تحت الطلب',kOff:'راحة',
+    balT:'رصيدي — {m}',bLeft:'متبقي يترد',bCov:'تغطية في الجدول',bReq:'طلبات وتأخير',bAir:'رحلات مطار',bHand:'يدوي',bBack:'اترد',bOt:'أوفر تايم',bDeep:'أوفر تايم ليلي',bSys:'السيستم: {v}',bEst:'تقديري',bNoSys:'من السيستم',
     balNote:'الرصيد = التغطية + الطلبات + رحلات المطار + اليدوي − اللي اترد. اللي ما يترجعش لحد آخر الشهر بيتدفع أوفر تايم.',
     sumT:'ملخص الشهر',sWorked:'ساعات العمل الفعلية',sWorkedSub:'الدوامات المتأكدة + الوقت الإضافي المعتمد',sUnconf:'مستني تأكيد (من الجدول)',sPend:'وقت إضافي معلق',sRost:'ساعات الجدول لحد النهارده',sPay:'الأوفر المتوقع آخر الشهر',sPaySub:'ليلي {d} + الرصيد {b}',sRate:'بسعر {r} للساعة',
     xT:'سجل الوقت الإضافي',xAdd:'+ إضافة',xNone:'مفيش وقت إضافي الشهر ده',xDate:'اليوم',xKind:'النوع',xFrom:'من',xTo:'لحد',xMins:'المدة',xSt:'الحالة',xTo2:'بيروح فين',xNote:'ملاحظة',xSave:'حفظ',xCancel:'إلغاء',xDel:'حذف',xEdit:'تعديل',
     kReq:'طلبي',kAir:'رحلة مطار',kMeet:'اجتماع',kHand:'يدوي',kBack:'اترد (أخدته من الرصيد)',
     stOk:'معتمد',stWait:'مستني الموافقة',stNo:'مرفوض',stTodo:'لسه ما اتقدمش',toBal:'للرصيد',toOt:'أوفر تايم ليلي',
-    xTodoW:'{n} طلب لسه ما اتقدمش في ShiftPilot (لازم خلال 24 ساعة من الدوام)',
+    xTodoW:'{n} طلب لسه ما اتقدمش على السيستم (لازم خلال 24 ساعة من الدوام)',
     atT:'الحضور مقارنة بالجدول',atPlan:'المخطط',atAct:'الفعلي',atSt:'الحالة',atWorked:'الساعات',atNone:'مفيش دوامات في الشهر ده لسه',
-    cOn:'في المعاد',cLate:'متأخر +{m}',cEarlyIn:'بدري {m}',cStay:'خرج متأخر +{m}',cLeft:'خرج بدري −{m}',cMiss:'بصمة ناقصة',cAbs:'غياب',cPlan:'من الجدول (مش متأكد)',cRost:'حسب الجدول (من غير بصمة)',cWhy:'محتاج سبب',cSent:'السبب اتبعت',cImp:'من سيستم الشركة',
+    cOn:'في المعاد',cLate:'متأخر +{m}',cEarlyIn:'بدري {m}',cStay:'خرج متأخر +{m}',cLeft:'خرج بدري −{m}',cMiss:'بصمة ناقصة',cAbs:'غياب',cPlan:'من الجدول (مش متأكد)',cRost:'حسب الجدول (من غير بصمة)',cWhy:'محتاج سبب',cSent:'السبب اتبعت',cImp:'من السيستم',
     wkT:'الجدول أسبوع بأسبوع',wkHd:'{a} → {b}',wkTot:'الإجمالي {h}',wkOt:'OT {o}',wkCont:'بيكمل بعد نص الليل',
     legT:'دليل الألوان',
-    imT:'تحديث من سيستم الشركة',imSub:'ارفع صور ShiftPilot (My balance، My extra time، My attendance، والجدول) والأبلكيشن هيقراها لوحده ويقارنها باللي عنده ويوريك الفروقات قبل ما تطبق. ولو عندك كود تحديث جاهز تقدر تلصقه أو تختار ملفه.',
+    imT:'تحديث من السيستم',imSub:'ارفع صور السيستم (الرصيد، الوقت الإضافي، الحضور، والجدول) والأبلكيشن هيقراها لوحده ويقارنها باللي عنده ويوريك الفروقات قبل ما تطبق. ولو عندك كود تحديث جاهز تقدر تلصقه أو تختار ملفه.',
     imPh:'الصق الكود هنا',imFile:'اختار ملف',imPrev:'راجع التغييرات',imApply:'طبّق التحديث',imBad:'الكود ده مش مفهوم',imNone:'مفيش تغييرات جديدة',imDone:'اتحدث ✓ {n} تغيير',
     imPlan:'أيام في الجدول',imAtt:'أيام حضور',imXt:'طلبات وقت إضافي',imBal:'أرقام الرصيد من السيستم',imChg:'اتغير',imNew:'جديد',
-    setT:'طريقة الحساب',setAtt:'تسجيل الحضور',setAsk:'سؤال بعد كل دوام (من غير بصمة)',setPunch:'بصمة حضور وانصراف',setOt:'حساب الأوفر تايم',setCo:'زي سيستم الشركة (ليلي + رصيد)',setTen:'كل ساعة فوق {h} ساعات في اليوم',setGr:'الفرق اللي محتاج سبب (دقايق)',
+    setT:'طريقة الحساب',setAtt:'تسجيل الحضور',setAsk:'سؤال بعد كل دوام (من غير بصمة)',setPunch:'بصمة حضور وانصراف',setOt:'حساب الأوفر تايم',setCo:'زي السيستم (ليلي + رصيد)',setTen:'كل ساعة فوق {h} ساعات في اليوم',setGr:'الفرق اللي محتاج سبب (دقايق)',
     rpT:'تقرير الدوام والأوفر تايم',rpPage:'📄 تقرير الصفحة دي',rpHubT:'كل التقارير',rpHubSub:'اختار الشهر وبعدين التقرير. كل تقرير بيفتح شاشة الطباعة، اختار "Save as PDF" عشان يبقى ملف.',
-    r1:'الدوام والأوفر تايم (زي ShiftPilot)',r1s:'ملخص، رصيد، يوم بيوم بالفترات، الوقت الإضافي، وحاجات محتاجة متابعة',r2:'الحضور والانصراف',r2s:'كل يوم: الجدول والفعلي والحالة، للتقديم لأي جهة',r3:'كشف المرتب',r3s:'المرتب والأوفر والخصومات والصافي',r4:'العمولات',r4s:'دفعة العمولات (16 لـ 15) بالحالة والمبلغ',r5:'حركة الفلوس',r5s:'الداخل والخارج في الشهر بالتصنيف',r6:'الحسابات والديون',r6s:'رصيد كل حساب، الديون اللي ليك وعليك',
-    rDay:'يوم بيوم',rWeek:'الأسابيع',rX:'الوقت الإضافي',rQ:'حاجات محتاجة متابعة',rQ15:'{d}: الفرق {m} دقيقة ومحتاج سبب في ShiftPilot',rQtodo:'{d}: {m} لسه ما اتقدمش كوقت إضافي',rQwait:'{d}: {m} مستني موافقة الإدارة',rQno:'{d}: {m} اترفض',rQun:'{d}: الدوام لسه ما اتأكدش',rQnone:'مفيش حاجة معلقة ✓',rBasis:'أساس الحساب',
+    r1:'الدوام والأوفر تايم (زي السيستم)',r1s:'ملخص، رصيد، يوم بيوم بالفترات، الوقت الإضافي، وحاجات محتاجة متابعة',r2:'الحضور والانصراف',r2s:'كل يوم: الجدول والفعلي والحالة، للتقديم لأي جهة',r3:'كشف المرتب',r3s:'المرتب والأوفر والخصومات والصافي',r4:'العمولات',r4s:'دفعة العمولات (16 لـ 15) بالحالة والمبلغ',r5:'حركة الفلوس',r5s:'الداخل والخارج في الشهر بالتصنيف',r6:'الحسابات والديون',r6s:'رصيد كل حساب، الديون اللي ليك وعليك',
+    rDay:'يوم بيوم',rWeek:'الأسابيع',rX:'الوقت الإضافي',rQ:'حاجات محتاجة متابعة',rQ15:'{d}: الفرق {m} دقيقة ومحتاج سبب على السيستم',rQtodo:'{d}: {m} لسه ما اتقدمش كوقت إضافي',rQwait:'{d}: {m} مستني موافقة الإدارة',rQno:'{d}: {m} اترفض',rQun:'{d}: الدوام لسه ما اتأكدش',rQnone:'مفيش حاجة معلقة ✓',rBasis:'أساس الحساب',
     rBasisTxt:'اليوم بيتقسم لفترات: ليلي 1-5 ص، باكر 5-8 ص، مكتب 8 ص-10 م، متأخر 10 م-1 ص. أي ساعات في الجدول بين 1 و5 الفجر (في الدوام الأساسي) أوفر تايم ليلي بيتدفع، ومعاها الطلبات المعتمدة "ليلي". الرصيد = التغطية + الطلبات + رحلات المطار + اليدوي − اللي اترد، واللي ما يترجعش آخر الشهر بيتدفع أوفر تايم. القطع اللي بعد نص الليل بتتنسب ليوم بداية الدوام. ساعات العمل الفعلية = الدوامات المتأكدة (من البصمة أو التأكيد) + الوقت الإضافي المعتمد خارج الدوام.',
     rMoney:'المبلغ المتوقع',rH:'س',noData:'مفيش بيانات',total:'الإجمالي',inT:'الداخل',outT:'الخارج',netT:'الصافي',accT:'الحسابات',dbtT:'الديون',dMe:'ليا',dThey:'عليا',dPaid:'اتدفع',dLeft:'الباقي',due:'الاستحقاق'
   },en:{
     nSp:'Shifts & overtime',nReps:'Reports',gMe:'Personal accounts',kTx:'Transactions',kDbt:'Debts',kGl:'Goals',kAcc:'Accounts',kSlip:'Company payslip',kYr:'Year',kSal:'Salary',
     askBtn:'✓ Confirm arrival and leaving',askPick:'Confirm another day',askEditT:'Edit confirmation',
-    gT:'Company system photos',gSub:'Upload ShiftPilot screenshots here (roster, My extra time, My attendance, My balance). The app keeps them on your account, reads them by itself and shows what changed before you apply it.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Photos read, everything in them already matches the app ✓',gReadB:'📷 Read company screenshots',
+    gT:'Work system photos',gSub:'Upload work system screenshots here (roster, My extra time, My attendance, My balance). The app keeps them on your account, reads them by itself and shows what changed before you apply it.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Data read, everything in it already matches the app ✓',lnkDone:'✓ The data Claude sent you was added ({n} updates). The numbers now match the system.',gReadB:'📷 Read company screenshots',
     gWk:'Week',gStart:'Start of week',gEnd:'End of week',gUp:'📷 Upload photos',gBusy:'Saving the photos…',gNone:'No photos for this week yet',gDel:'Delete',gShare:'Send',gDone:'Saved {n} photo(s) ✓',
     cR:'Roster',gFail:'Could not save the photos',kBal:'My balance',cX:'Extra time',cA:'Attendance',cB:'Balance',cO:'Other',gMiss:'Missing: {c}',tdShift:'Your shift today',tdNone:'No schedule for today',tdBefore:'{m} until your shift starts',tdNow:'On shift now, {m} left',tdAfter:'Shift over, I will ask whether you arrived and left on time',
-    spT:'Shifts & overtime (like the company system)',spSub:'No punching: after each shift the app asks whether you arrived and left on time, and counts hours, overtime and the balance the way ShiftPilot does.',
+    spT:'Shifts & overtime (like the work system)',spSub:'No punching: after each shift the app asks whether you arrived and left on time, and counts hours, overtime and the balance the way the work system does.',
     askT:'Confirm your shift',askSub:'Answer the two questions. For a split shift, late arrival counts on the first period and staying late on the last one.',
     askIn:'Did you arrive on time?',askOut:'Did you leave on time?',onT:'On time',late:'Late',early:'Early',stay:'Stayed late',leftE:'Left early',mins:'How many minutes?',
     askAbs:'I did not work that day',askOk:'Confirm',askMore:'and {n} more day(s) waiting',askNone:'All finished shifts are confirmed ✓',
-    askWhy:'Reason (send it in ShiftPilot within 24 hours)',askWhyPh:'e.g. RNT-2531 customer returned late',askReq:'Request this time as extra time (to the balance)',ask15:'{m} minutes difference: send the reason in ShiftPilot > My attendance within 24 hours.',
+    askWhy:'Reason (send it in the work system within 24 hours)',askWhyPh:'e.g. RNT-2531 customer returned late',askReq:'Request this time as extra time (to the balance)',ask15:'{m} minutes difference: send the reason in the work system > My attendance within 24 hours.',
     askDone:'Saved ✓',askEdit:'Edit',askClear:'Undo confirmation',
     pDeep:'Deep night 1-5',pEarly:'Early 5-8',pOffice:'Office 8am-10pm',pLate:'Late 10pm-1',
     kCore:'Core',kCallin:'Call-in (to balance)',kCallinOff:'Call-in, taken off the office',kOncall:'On call',kOff:'Off',
-    balT:'My balance — {m}',bLeft:'Still to be given back',bCov:'Coverage in the roster',bReq:'Took longer and requests',bAir:'Airport trips',bHand:'By hand',bBack:'Given back',bOt:'Overtime',bDeep:'Deep night overtime',bSys:'System: {v}',bEst:'estimate',bNoSys:'from the company system',
+    balT:'My balance — {m}',bLeft:'Still to be given back',bCov:'Coverage in the roster',bReq:'Took longer and requests',bAir:'Airport trips',bHand:'By hand',bBack:'Given back',bOt:'Overtime',bDeep:'Deep night overtime',bSys:'System: {v}',bEst:'estimate',bNoSys:'from the work system',
     balNote:'Balance = coverage + requests + airport trips + by hand − given back. What is not given back by month end is paid as overtime.',
     sumT:'Month summary',sWorked:'Actual hours worked',sWorkedSub:'confirmed shifts + approved extra time',sUnconf:'Waiting for confirmation (roster)',sPend:'Extra time pending',sRost:'Roster hours up to today',sPay:'Expected overtime at month end',sPaySub:'deep night {d} + balance {b}',sRate:'at {r} per hour',
     xT:'Extra time log',xAdd:'+ Add',xNone:'No extra time this month',xDate:'Day',xKind:'Type',xFrom:'From',xTo:'To',xMins:'Duration',xSt:'Status',xTo2:'Goes to',xNote:'Note',xSave:'Save',xCancel:'Cancel',xDel:'Delete',xEdit:'Edit',
     kReq:'My request',kAir:'Airport trip',kMeet:'Meeting',kHand:'By hand',kBack:'Given back (time off)',
     stOk:'Approved',stWait:'Awaiting approval',stNo:'Rejected',stTodo:'Not filed yet',toBal:'Into the balance',toOt:'Deep night overtime',
-    xTodoW:'{n} request(s) not filed in ShiftPilot yet (must be within 24 hours of the shift)',
+    xTodoW:'{n} request(s) not filed in the work system yet (must be within 24 hours of the shift)',
     atT:'Attendance vs roster',atPlan:'Planned',atAct:'Actual',atSt:'Status',atWorked:'Hours',atNone:'No shifts this month yet',
-    cOn:'On time',cLate:'Late +{m}',cEarlyIn:'Early {m}',cStay:'Stayed late +{m}',cLeft:'Left early −{m}',cMiss:'Missing punch',cAbs:'Absent',cPlan:'From roster (not confirmed)',cRost:'Per roster (no fingerprint)',cWhy:'Reason needed',cSent:'Reason sent',cImp:'From the company system',
+    cOn:'On time',cLate:'Late +{m}',cEarlyIn:'Early {m}',cStay:'Stayed late +{m}',cLeft:'Left early −{m}',cMiss:'Missing punch',cAbs:'Absent',cPlan:'From roster (not confirmed)',cRost:'Per roster (no fingerprint)',cWhy:'Reason needed',cSent:'Reason sent',cImp:'From the work system',
     wkT:'Roster week by week',wkHd:'{a} → {b}',wkTot:'Total {h}',wkOt:'OT {o}',wkCont:'Continues after midnight',
     legT:'Colour guide',
-    imT:'Update from the company system',imSub:'Upload ShiftPilot screenshots (My balance, My extra time, My attendance and the roster). The app reads them by itself, compares them with what it has and shows the differences before you apply. You can also paste a ready update code or choose its file.',
+    imT:'Update from the work system',imSub:'Upload work system screenshots (My balance, My extra time, My attendance and the roster). The app reads them by itself, compares them with what it has and shows the differences before you apply. You can also paste a ready update code or choose its file.',
     imPh:'Paste the code here',imFile:'Choose file',imPrev:'Check the changes',imApply:'Apply the update',imBad:'This code cannot be read',imNone:'No new changes',imDone:'Updated ✓ {n} change(s)',
     imPlan:'Roster days',imAtt:'Attendance days',imXt:'Extra time requests',imBal:'Balance figures from the system',imChg:'changed',imNew:'new',
     setT:'How it counts',setAtt:'Attendance',setAsk:'A question after each shift (no punching)',setPunch:'Clock in and out',setOt:'Overtime',setCo:'Like the company (deep night + balance)',setTen:'Every hour above {h} hours a day',setGr:'Difference that needs a reason (minutes)',
     rpT:'Shifts and overtime report',rpPage:'📄 Report for this page',rpHubT:'All reports',rpHubSub:'Pick the month, then the report. Each report opens the print screen; choose "Save as PDF" to get a file.',
-    r1:'Shifts and overtime (like ShiftPilot)',r1s:'Summary, balance, day by day with periods, extra time, follow-ups',r2:'Attendance',r2s:'Every day: roster, actual and status, to hand to any authority',r3:'Salary statement',r3s:'Salary, overtime, deductions and net',r4:'Commissions',r4s:'The commission batch (16th to 15th) with status and amount',r5:'Money flow',r5s:'Money in and out this month by category',r6:'Accounts and debts',r6s:'Balance of each account, debts owed to you and by you',
-    rDay:'Day by day',rWeek:'Weeks',rX:'Extra time',rQ:'Follow-ups',rQ15:'{d}: {m} minutes difference needs a reason in ShiftPilot',rQtodo:'{d}: {m} not filed as extra time yet',rQwait:'{d}: {m} waiting for management approval',rQno:'{d}: {m} rejected',rQun:'{d}: shift not confirmed yet',rQnone:'Nothing pending ✓',rBasis:'Basis of calculation',
+    r1:'Shifts and overtime (like the work system)',r1s:'Summary, balance, day by day with periods, extra time, follow-ups',r2:'Attendance',r2s:'Every day: roster, actual and status, to hand to any authority',r3:'Salary statement',r3s:'Salary, overtime, deductions and net',r4:'Commissions',r4s:'The commission batch (16th to 15th) with status and amount',r5:'Money flow',r5s:'Money in and out this month by category',r6:'Accounts and debts',r6s:'Balance of each account, debts owed to you and by you',
+    rDay:'Day by day',rWeek:'Weeks',rX:'Extra time',rQ:'Follow-ups',rQ15:'{d}: {m} minutes difference needs a reason in the work system',rQtodo:'{d}: {m} not filed as extra time yet',rQwait:'{d}: {m} waiting for management approval',rQno:'{d}: {m} rejected',rQun:'{d}: shift not confirmed yet',rQnone:'Nothing pending ✓',rBasis:'Basis of calculation',
     rBasisTxt:'The day is split into periods: deep night 1-5am, early 5-8am, office 8am-10pm, late 10pm-1am. Roster hours between 1 and 5am (core shifts) are paid deep-night overtime, together with approved "deep night" requests. Balance = coverage + requests + airport trips + by hand − given back; what is not given back by month end is paid as overtime. Pieces after midnight belong to the day the shift started. Actual hours = confirmed shifts (fingerprint or confirmation) + approved extra time outside the shift.',
     rMoney:'Expected amount',rH:'h',noData:'No data',total:'Total',inT:'In',outT:'Out',netT:'Net',accT:'Accounts',dbtT:'Debts',dMe:'Owed to me',dThey:'I owe',dPaid:'Paid',dLeft:'Left',due:'Due'
   }};
@@ -420,6 +420,11 @@
     return r;
   }
   function preview(r){
+    // an item already in the app (same day, kind and minutes) keeps its id, so reading the same data twice never doubles it
+    const taken=new Set(Object.keys(r.xt));
+    Object.keys(r.xt).forEach(id=>{if(SP.xt[id])return;const x=r.xt[id];
+      const old=Object.keys(SP.xt).find(i=>!taken.has(i)&&SP.xt[i].src==='sp'&&SP.xt[i].d===x.d&&SP.xt[i].k===x.k&&SP.xt[i].m===x.m);
+      if(old){taken.add(old);const o=SP.xt[old];if(!x.n&&o.n)x.n=o.n;if(x.i==null&&o.i!=null){x.i=o.i;x.o=o.o;}delete r.xt[id];r.xt[old]=x;}});
     const R=RSx().plan,sg=p=>p?(p.off?'off':plSig(p)+'|'+kindOf(p)):'',pv={plan:[],att:[],xt:[],bal:[]};
     Object.keys(r.plan).sort().forEach(d=>{const o=R[d];if(!o)pv.plan.push([d,'new']);else if(sg(o)!==sg(r.plan[d]))pv.plan.push([d,'chg',o]);});
     const cn=o=>JSON.stringify(Object.keys(o).filter(k=>k!=='at'&&k!=='sg').sort().map(k=>[k,o[k]]));
@@ -447,7 +452,7 @@
       h('div',{class:'row',style:'margin-top:6px'},h('button',{class:'pri',textContent:s('gReadB'),onclick:()=>{gWs=wkOf(today());gSlot=null;gPick();}}),h('button',{textContent:s('imFile'),onclick:()=>fi.click()}),h('button',{class:'pri',textContent:s('imPrev'),onclick:doPrev}))];
     if(imMsg)kids.push(h('div',{class:'sub',style:'margin-top:6px',textContent:imMsg}));
     if(imPv&&imPv.n){
-      const ln=(lbl,a,fmt)=>a.length?h('div',{class:'sub',style:'margin-top:4px'},h('b',{textContent:lbl+' ('+a.length+'): '}),a.map(x=>fmt(x)).join(' ، ')):'';
+      const ln=(lbl,a,fmt)=>a.length?h('div',{class:'sub',style:'margin-top:4px'},h('b',{textContent:lbl+' ('+a.length+'): '}),a.map(x=>fmt(x)).join(SEPc())):'';
       kids.push(h('div',{class:'spx',style:'cursor:default'},
         ln(s('imPlan'),imPv.plan,x=>x[0].slice(5)+(x[1]==='chg'?' ⚡'+s('imChg'):'')),
         ln(s('imAtt'),imPv.att,x=>x[0].slice(5)+(x[1]==='chg'?' ⚡':'')),
@@ -493,7 +498,7 @@
     }
     if(Object.keys(cats).length){SP.img.forEach(x=>{if(cats[x.id])x.c=cats[x.id];});try{await spSave();}catch(e){}}
     const said=[];if(ros)said.push(s('gRos',{n:ros}));
-    if(!res.length){gMsg=ros?s('gReadOk',{x:said.join(' ، ')}):s('gNoRead');renderSp();return;}
+    if(!res.length){gMsg=ros?s('gReadOk',{x:said.join(SEPc())}):s('gNoRead');renderSp();return;}
     const j=ShotParse.merge(res),R=RSx().plan;
     const nAtt=Object.keys(j.att).length;
     // days with no attendance card on the company page = worked as rostered
@@ -510,24 +515,24 @@
       else x.id='ss'+x.d.replace(/-/g,'')+Math.random().toString(36).slice(2,6);});
     Object.keys(j.att).forEach(d=>{const o=SP.att[d],v=j.att[d];if(o&&o.why&&v&&typeof v==='object'&&!v.why)v.why=o.why;});
     if(Object.keys(j.bal).length)said.push(s('gBalW'));if(j.xt.length)said.push(s('gXtW',{n:j.xt.length}));if(nAtt)said.push(s('gAtW',{n:nAtt}));if(nPlan)said.push(s('gPlanW',{n:nPlan}));
-    try{imPv=preview(readObj(j));imTxt='';imMsg=imPv.n?s('gReadOk',{x:said.join(' ، ')}):s('gNoChg');if(!imPv.n)imPv=null;}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}
+    try{imPv=preview(readObj(j));imTxt='';imMsg=imPv.n?s('gReadOk',{x:said.join(SEPc())}):s('gNoChg');if(!imPv.n)imPv=null;}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}
     gMsg=imMsg;renderSp();jump('spImp');
   }
   function gView(u){const v=h('div',{id:'rsView',onclick:()=>v.remove()},h('img',{src:u}),h('button',{class:'pri',textContent:'✕'}));document.body.append(v);}
   async function gShare(x){try{const u=await WHRS.img(x.id);const b=await (await fetch(u)).blob();const f=new File([b],'shiftpilot-'+x.ws+'-'+x.c+'.jpg',{type:b.type||'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'ShiftPilot '+x.ws});else saveFile(f.name,b);}catch(e){}}
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:(lang==='ar'?'صور السيستم ':'Work system ')+x.ws});else saveFile(f.name,b);}catch(e){}}
   function galBox(){
     const list=SP.img.filter(x=>x.ws===gWs),cl=c=>(CATS().find(k=>k[0]===c)||['',c])[1];
     const slotBox=sl=>{const its=list.filter(x=>x.sl===sl),miss=['r','x','a','b'].filter(c=>!its.some(x=>x.c===c)).map(cl);
       return h('div',{class:'spgs'},h('div',{class:'row sp'},h('b',{textContent:sl==='s'?s('gStart'):s('gEnd')}),h('button',{disabled:gBusy,textContent:s('gUp'),onclick:()=>{gSlot=sl;gPick();}})),
         its.length?h('div',{class:'spgi'},its.map(x=>{const im=h('img',{alt:''});WHRS.img(x.id).then(u=>{if(u)im.src=u;});im.onclick=()=>{if(im.src)gView(im.src);};
           return h('div',{class:'spgt'},im,h('small',{textContent:cl(x.c)}),h('div',{class:'row'},h('button',{textContent:s('gShare'),onclick:()=>gShare(x)}),h('button',{textContent:'✕',title:s('gDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{try{const A=await claude.use('assets');await A.delete(x.id);}catch(e){}SP.img=SP.img.filter(y=>y!==x);await spSave();renderSp();})})));})):h('div',{class:'sub',textContent:s('gNone')}),
-        miss.length&&its.length?h('div',{class:'sub',style:'color:var(--ot)',textContent:s('gMiss',{c:miss.join(' ، ')})}):'');};
+        miss.length&&its.length?h('div',{class:'sub',style:'color:var(--ot)',textContent:s('gMiss',{c:miss.join(SEPc())})}):'');};
     return h('details',{class:'spim',id:'spGal',open:!!(list.length||gMsg)},h('summary',{textContent:'📸 '+s('gT')+(list.length?' ('+list.length+')':''),style:'cursor:pointer;font-weight:700'}),
       h('div',{class:'sub',style:'margin:6px 0',textContent:s('gSub')}),
       h('div',{class:'row'},h('button',{textContent:t('prev'),onclick:()=>{gWs=addD(gWs,-7);renderSp();}}),h('b',{textContent:s('gWk')+' '+gWs.slice(8)+'/'+gWs.slice(5,7)+' → '+addD(gWs,6).slice(8)+'/'+addD(gWs,6).slice(5,7)}),h('button',{textContent:t('next'),onclick:()=>{gWs=addD(gWs,7);renderSp();}})),
       h('div',{class:'row',style:'margin:6px 0'},h('small',{textContent:s('xKind')}),sel(CATS(),gCat,v=>{gCat=v;})),
-      gMsg?h('div',{class:'sub',textContent:gMsg}):'',slotBox('s'),slotBox('e'));
+      slotBox('s'),slotBox('e'));
   }
   const camBtn=cat=>h('button',{title:s('gUp'),textContent:'📷',onclick:()=>{gWs=wkOf(today());gSlot=null;gPick(cat);}});
   function jump(id){setTimeout(()=>{const e=document.getElementById(id);if(e){if(e.tagName==='DETAILS')e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'});}},120);}
@@ -542,12 +547,16 @@
       h('button',{textContent:t('next'),onclick:()=>{spM=addM(spM,1);renderSp();}}));
     const ask=askBlock(3);let pick=today();
     c.replaceChildren(h('h2',{textContent:'⏱️ '+s('spT')}),h('div',{class:'sub',style:'margin-bottom:8px',textContent:s('spSub')}),
+      // the two things done most: read the system photos, confirm a day
+      h('div',{class:'row sptop',style:'margin:6px 0 10px'},
+        h('button',{class:'pri',textContent:s('gReadB'),onclick:()=>{gWs=wkOf(today());gSlot=null;gPick();}}),
+        h('span',{class:'row'},h('input',{type:'date',value:pick,max:addD(today(),1),onchange:e=>{pick=e.target.value;}}),h('button',{textContent:s('askPick'),onclick:()=>askOther(pick)}))),
+      gMsg&&!gBusy?h('div',{class:'sub',style:'margin:-4px 0 8px'},gMsg):'',gBusy?h('div',{class:'sub',style:'margin:-4px 0 8px'},'⏳ '+gMsg):'',
       ask?ask:h('div',{class:'sub ok',style:'margin:6px 0',textContent:s('askNone')}),
-      h('div',{class:'row',style:'margin:6px 0'},h('input',{type:'date',value:pick,max:addD(today(),1),onchange:e=>{pick=e.target.value;}}),h('button',{textContent:s('askPick'),onclick:()=>askOther(pick)})),
       nav,
       h('h3',{class:'dx-h',id:'spSum',textContent:'📊 '+s('sumT')}),sumTiles(cm),
       h('div',{class:'row sp'},h('h3',{class:'dx-h',id:'spBal',textContent:'⚖️ '+s('balT',{m:spM})}),camBtn('b')),balTiles(cm),h('div',{class:'sub',style:'margin-top:4px',textContent:s('balNote')}),
-      xtBox(cm),attBox(spM),weekBox(spM),galBox(),importBox(),setBox());
+      importBox(),galBox(),xtBox(cm),attBox(spM),weekBox(spM),setBox());
   }
 
   /* ---------- Home: the question card on top; punching hidden in question mode ---------- */
@@ -689,5 +698,26 @@
   const tick=()=>{spLoad().then(async ch=>{try{await followRoster();}catch(e){}if(ch){try{renderAll();}catch(e){}}});};
   tick();setInterval(tick,3000);
   setTimeout(()=>{try{renderNav();renderAll();}catch(e){}},400);
+  /* ---------- data sent as a private link (#imp=...): applied once the account is open ---------- */
+  async function b64deflate(s){
+    const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(st).text();
+  }
+  (function(){try{const m=location.hash.match(/^#imp=([\w-]+)/);if(m){localStorage.setItem('whimp',m[1]);history.replaceState(null,'',location.pathname+location.search);}}catch(e){}})();
+  async function linkImport(){
+    let raw='';try{raw=localStorage.getItem('whimp')||'';}catch(e){}
+    if(!raw)return;
+    for(let i=0;i<120&&(typeof col==='undefined'||!col);i++)await new Promise(r=>setTimeout(r,1000));
+    if(typeof col==='undefined'||!col)return;
+    try{await spLoad();}catch(e){}
+    try{
+      const txt=await b64deflate(raw),pv=preview(readCode(txt)),n=pv.n;
+      if(n)await applyCode(pv);
+      localStorage.removeItem('whimp');
+      imMsg=n?s('lnkDone',{n:n}):s('gNoChg');
+      go('sp');renderSp();jump('spImp');
+    }catch(e){imMsg=s('imBad')+' ('+((e&&e.message)||e)+')';try{localStorage.removeItem('whimp');}catch(_){}renderSp();}
+  }
+  setTimeout(linkImport,1500);
   window.WHSP={get:()=>SP,save:spSave,co:co,readCode:readCode,readObj:readObj,readShots:readShots,preview:preview,applyCode:applyCode,waiting:waiting,spReport:spReport};
 })();

@@ -63,3 +63,9 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - shift.js readShots(files): every photo uploaded in "Company system photos" (or the 📷 buttons / "Read company screenshots") is stored, then read: roster photos go to the roster reader (WHRS.run), the rest are merged into one code and shown in the update preview. Past roster days of that month with no attendance card become "as rostered" (the company page only lists days with remarks). Extra-time items matching an existing one (date, kind, minutes) keep its id, note and times, so re-reading the same photos changes nothing.
 - rosterparse.js returns the shift kind per day (call-in / call-in taken off the office), kept in RS.plan[d].k (call-in deep hours go to the balance).
 - Test with his real Dec screenshots (thread uploads): deep 17:05, still to give back 15:00, paid 32:05, pending 2:10 = company figures.
+
+## v15.1 (2026-12-19)
+- Private data link: `<site>/#imp=<base64url(deflate-raw(update code JSON))>`. shift.js stores it in localStorage 'whimp', clears the hash, waits for the account (col), then previews + applies it and shows the result on the Shifts page. Used to load his data without him importing files; never commit the data, send the link in chat only. Build: python zlib.compressobj(9, DEFLATED, -15) + urlsafe_b64encode, no padding.
+- preview() maps an incoming extra-time item onto an existing one with the same day, kind and minutes (keeps id/notes), so link + screenshots never double items.
+- Opening without flicker: head script sets data-theme, dir, lang and the saved background (localStorage 'whbg') before first paint, adds html.boot (app hidden) until the first renders settle (max 2.5 s). Amounts start hidden (priv=true) instead of a re-render at 900 ms.
+- Language: "company system/ShiftPilot" wording now "السيستم" / "the work system"; list separators follow the language (SEPc()); currency shows ر.ع in Arabic.

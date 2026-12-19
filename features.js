@@ -77,7 +77,7 @@
 
   Object.assign(L.ar,{
     nRost:'جدول الدوام',
-    rsT:'جدول الدوام الأسبوعي',rsSub:'ارفع صورة الجدول اللي بينزل على سيستم الشركة، وهتتحفظ على حسابك وعلى الدرايف. اكتب مواعيد الأسبوع جنبها عشان التطبيق يفكّرك.',
+    rsT:'جدول الدوام الأسبوعي',rsSub:'ارفع صورة الجدول اللي بينزل على السيستم، وهتتحفظ على حسابك وعلى الدرايف. اكتب مواعيد الأسبوع جنبها عشان التطبيق يفكّرك.',
     rsWk:'بداية الأسبوع',rsPick:'اختار الصورة',rsUp:'احفظ الصورة',rsBusy:'بنحفظ الصورة…',rsSaved:'الصورة اتحفظت ✓',rsNoImg:'اختار صورة الأول',rsBad:'مقدرناش نقرا الصورة',
     rsList:'الجداول المحفوظة',rsNone:'لسه مفيش جداول محفوظة',rsView:'عرض',rsDel:'حذف',rsEdit:'المواعيد',rsHasPlan:'مواعيد مكتوبة',rsNoPlan:'من غير مواعيد',
     rsPlanT:'مواعيد أسبوع',rsWork:'دوام',rsOff:'راحة',rsAdd:'+ فترة',rsSavePlan:'احفظ المواعيد',rsPlanOk:'اتحفظت ✓',rsClose:'إغلاق',
@@ -92,7 +92,7 @@
   });
   Object.assign(L.en,{
     nRost:'Work schedule',
-    rsT:'Weekly work schedule',rsSub:'Upload the photo of the schedule from the company system. It is saved on your account and Drive. Type the week times next to it so the app can remind you.',
+    rsT:'Weekly work schedule',rsSub:'Upload the photo of the schedule from the work system. It is saved on your account and Drive. Type the week times next to it so the app can remind you.',
     rsWk:'Week starts on',rsPick:'Choose photo',rsUp:'Save photo',rsBusy:'Saving the photo…',rsSaved:'Photo saved ✓',rsNoImg:'Choose a photo first',rsBad:'Could not read the photo',
     rsList:'Saved schedules',rsNone:'No saved schedules yet',rsView:'View',rsDel:'Delete',rsEdit:'Times',rsHasPlan:'times entered',rsNoPlan:'no times yet',
     rsPlanT:'Week times',rsWork:'Work',rsOff:'Off',rsAdd:'+ Period',rsSavePlan:'Save times',rsPlanOk:'Saved ✓',rsClose:'Close',
@@ -253,7 +253,7 @@
     const body=[];
     if(BX.mode==='shift'){
       const names=[0,1,2,3,4,5,6].map(i=>new Date(2026,11,6+i).toLocaleDateString(t('loc2'),{weekday:'short'}));
-      const sel=h('select',{onchange:e=>{BX.tpl=+e.target.value;renderBulk();}},h('option',{value:'-1',textContent:s('custom')}),tpl.map((x,i)=>h('option',{value:String(i),textContent:x.n+' ('+x.p.map(q=>hm(q.i)+'–'+hm(q.o)).join(' ، ')+')'})));sel.value=String(BX.tpl);
+      const sel=h('select',{onchange:e=>{BX.tpl=+e.target.value;renderBulk();}},h('option',{value:'-1',textContent:s('custom')}),tpl.map((x,i)=>h('option',{value:String(i),textContent:x.n+' ('+x.p.map(q=>hm(q.i)+'–'+hm(q.o)).join(SEPc())+')'})));sel.value=String(BX.tpl);
       body.push(h('div',{class:'grid2'},dt(s('from'),'from'),dt(s('to'),'to')),
         h('div',{class:'fld',style:'margin-top:10px'},h('label',{textContent:s('wdays')}),h('div',{class:'row'},names.map((n,i)=>h('button',{class:'bseg'+(BX.wd[i]?' sel':''),textContent:n,onclick:()=>{BX.wd[i]=BX.wd[i]?0:1;renderBulk();}})))),
         h('div',{class:'fld',style:'margin-top:10px'},h('label',{textContent:s('shiftSrc')}),sel),
@@ -608,7 +608,7 @@
   /* ================= phone menu button ================= */
   function mkNavBtn(){
     const pg=$('#pg');if(!pg||$('#navBtn'))return;
-    const b=h('button',{id:'navBtn',type:'button','aria-label':'Menu',onclick:()=>document.body.classList.toggle('navopen')});
+    const b=h('button',{id:'navBtn',type:'button','aria-label':lang==='ar'?'القائمة':'Menu',title:lang==='ar'?'القائمة':'Menu',onclick:()=>document.body.classList.toggle('navopen')});
     b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
     pg.insertBefore(b,pg.firstChild);
     document.body.append(h('div',{id:'navBk',onclick:()=>document.body.classList.remove('navopen')}));
@@ -698,7 +698,7 @@
   }
   const sig=p=>p?(p.off?'off':(p.p||[]).map(q=>q.i+'-'+q.o).join(',')):'';
   const fmtT=m=>hm(m)+(m>=1440?'⁺¹':'');
-  const fmtP=p=>!p?'—':(p.off?s('rsOff'):(p.p&&p.p.length?p.p.map(q=>fmtT(q.i)+' → '+fmtT(q.o)).join(' ، '):'—'));
+  const fmtP=p=>!p?'—':(p.off?s('rsOff'):(p.p&&p.p.length?p.p.map(q=>fmtT(q.i)+' → '+fmtT(q.o)).join(SEPc()):'—'));
   const minsOf=p=>p&&!p.off&&p.p?p.p.reduce((a,q)=>a+q.o-q.i,0):0;
   const hrsTxt=m=>Math.floor(m/60)+s('rsH')+(m%60?' '+(m%60)+s('rsM'):'');
   /* apply days to the plan: keeps the old version of any changed day and marks it */
@@ -751,7 +751,7 @@
       }
       if(r.totalMin!=null&&Math.abs(r.totalMin-r.parsedMin)>4)notes.push(s('rsWarnTotal',{a:hrsTxt(r.totalMin),b:hrsTxt(r.parsedMin)}));
       r.days.forEach(d=>{if(d.missing)notes.push(d.date.slice(5)+': '+s('rsWarnMiss',{m:hrsTxt(d.missing)}));});
-      rsMsg=s('rsReadOk',{n:r.days.filter(d=>d.off||d.p.length).length})+(changes.length?'  •  '+s('rsChgAlert',{d:changes.map(c=>c.date.slice(5)).join(' ، ')}):'  •  '+(RS.weeks.some(w=>w.ws===ws)?s('rsAllOk'):''));
+      rsMsg=s('rsReadOk',{n:r.days.filter(d=>d.off||d.p.length).length})+(changes.length?'  •  '+s('rsChgAlert',{d:changes.map(c=>c.date.slice(5)).join(SEPc())}):'  •  '+(RS.weeks.some(w=>w.ws===ws)?s('rsAllOk'):''));
     }catch(e){rsMsg=s('rsReadFail')+(e&&e.message&&e.message!=='parse'?' ('+e.message+')':'');}
     ent.ws=ws;RS.weeks.sort((x,y)=>y.ws<x.ws?-1:(y.ws>x.ws?1:y.at-x.at));
     try{await rsSave();}catch(e){}
@@ -870,7 +870,7 @@
     // missing days (last 7 days)
     const miss=[];
     for(let k=1;k<=7;k++){const d=addD(td,-k);if(d<(P.startDate||'0000'))continue;if((days[d]||[]).length||leaves[d]||isOff(d))continue;const p=planOf2(d);if(p&&p.off)continue;miss.push(d);}
-    if(miss.length&&P.attMode==='punch')out.push({c:'warn',t:s('alMiss',{d:miss.map(d=>d.slice(5)).join(' ، ')}),b:s('alFix'),f:()=>{selDate=miss[0];renderEditor();go('day');}});
+    if(miss.length&&P.attMode==='punch')out.push({c:'warn',t:s('alMiss',{d:miss.map(d=>d.slice(5)).join(SEPc())}),b:s('alFix'),f:()=>{selDate=miss[0];renderEditor();go('day');}});
     return out;
   }
   function renderRsBar(){
@@ -985,7 +985,7 @@
   Object.assign(L.ar,{rpTitle:'تقرير الحضور والانصراف والعمل الإضافي',rpEmp:'بيانات الموظف',rpName:'الاسم',rpId:'الرقم الوظيفي',rpPos:'الوظيفة',rpCo:'جهة العمل',rpPer:'الفترة',rpIss:'تاريخ الإصدار',rpRef:'رقم المرجع',rpDate:'التاريخ',rpDay:'اليوم',rpSch:'الدوام المجدول',rpAct:'الحضور الفعلي',rpHrs:'ساعات العمل',rpOt:'عمل إضافي',rpSt:'الحالة',rpNote:'ملاحظات',
     stAtt:'حضور',stSch:'حسب الجدول',stRest:'راحة',stAbs:'بدون تسجيل',rpSum:'ملخص الفترة',kSchH:'الساعات المجدولة',kActH:'ساعات العمل',kOt:'إضافي الدوام',kXt:'إضافي خارج الدوام',kAllOt:'إجمالي العمل الإضافي',kWd:'أيام العمل',kRest:'أيام الراحة',kLv:'أيام الإجازات',kAbs:'أيام بدون تسجيل',
     rpXT:'عمل إضافي خارج الدوام',rpRules:'أساس الحساب',rpRulesTxt:'الدوام الأساسي {h} ساعات يوميا، وما زاد عنها يُحتسب عملا إضافيا، والعمل في يوم الراحة يُحتسب كله عملا إضافيا. الأيام المعلّمة "حسب الجدول" لم تُسجَّل فيها بصمة، وحُسبت ساعاتها من جدول الدوام الصادر من جهة العمل.',
-    rpPay:'الملخص المالي',rpSigE:'توقيع الموظف',rpSigM:'المدير المباشر',rpSigH:'الموارد البشرية',rpSigD:'التاريخ',rpInfo:'البيانات اللي تظهر في التقرير',rpIncPay:'إظهار المبالغ في التقرير',rpTotal:'الإجمالي',rpPrint:'طباعة / PDF',rpHtml:'تنزيل التقرير',rpXls:'تنزيل Excel',rpH:'التقارير',rpTip:'التقرير بيشمل كل يوم في الفترة: البصمة، والدوام المجدول، والأيام المحسوبة من الجدول، والراحة والإجازات. للـ PDF اضغط "طباعة / PDF" واختار حفظ كـ PDF.',rpPage:'صفحة',
+    rpPay:'الملخص المالي',rpSigE:'توقيع الموظف',rpSigM:'المدير المباشر',rpSigH:'الموارد البشرية',rpSigD:'التاريخ',rpInfo:'البيانات اللي تظهر في التقرير',rpIncPay:'إظهار المبالغ في التقرير',rpTotal:'الإجمالي',rpPrint:'طباعة / PDF',rpHtml:'تنزيل التقرير',rpXls:'تنزيل ملف إكسل',rpH:'التقارير',rpTip:'التقرير بيشمل كل يوم في الفترة: البصمة، والدوام المجدول، والأيام المحسوبة من الجدول، والراحة والإجازات. للـ PDF اضغط "طباعة / PDF" واختار حفظ كـ PDF.',rpPage:'صفحة',
     salM:'الشهر',salY:'السنة',
     nTk:'المهام'});
   Object.assign(L.en,{rpTitle:'Attendance and overtime report',rpEmp:'Employee details',rpName:'Name',rpId:'Employee ID',rpPos:'Position',rpCo:'Employer',rpPer:'Period',rpIss:'Issued on',rpRef:'Reference',rpDate:'Date',rpDay:'Day',rpSch:'Scheduled shift',rpAct:'Actual attendance',rpHrs:'Hours worked',rpOt:'Overtime',rpSt:'Status',rpNote:'Notes',
@@ -1032,7 +1032,7 @@
   repHTML=function(d){
     const E=esc,B=v=>'<span class="ltr">'+esc(v)+'</span>',x=(l,v,c)=>'<div class="k'+(c?' '+c:'')+'"><small>'+E(l)+'</small><b>'+E(v)+'</b></div>';
     const nm=P.empName||t('title')||'',ref='MS-'+d.label.replace(/\D/g,'').slice(0,14)+'-'+String(Math.round(d.tot)%9973).padStart(4,'0');
-    const body=d.rows.map((r,i)=>'<tr><td class="n">'+(i+1)+'</td><td class="n">'+B(r.d)+'</td><td>'+E(r.n)+'</td><td class="n">'+(r.sch.split(' ، ').map(B).join(' ، '))+'</td><td class="n">'+(r.p.split('  ،  ').map(B).join(' ، '))+'</td><td class="n">'+(r.t?E(dur(r.t)):'—')+'</td><td class="n o">'+(r.o?E(dur(r.o)):'—')+'</td><td><span class="c '+r.cls+'">'+E(r.st)+'</span></td><td>'+E(r.note)+'</td></tr>').join('')||'<tr><td colspan="9">'+E(t('nodata'))+'</td></tr>';
+    const body=d.rows.map((r,i)=>'<tr><td class="n">'+(i+1)+'</td><td class="n">'+B(r.d)+'</td><td>'+E(r.n)+'</td><td class="n">'+(r.sch.split(SEPc()).map(B).join(SEPc()))+'</td><td class="n">'+(r.p.split('  ،  ').map(B).join(SEPc()))+'</td><td class="n">'+(r.t?E(dur(r.t)):'—')+'</td><td class="n o">'+(r.o?E(dur(r.o)):'—')+'</td><td><span class="c '+r.cls+'">'+E(r.st)+'</span></td><td>'+E(r.note)+'</td></tr>').join('')||'<tr><td colspan="9">'+E(t('nodata'))+'</td></tr>';
     const xr=d.xs.map(q=>'<tr><td class="n">'+B(q.date)+'</td><td>'+E(dn(q.date))+'</td><td class="n o">'+E(dur(q.mins))+'</td><td colspan="2">'+E(q.note)+'</td></tr>').join('');
     let pay='';
     if(P.repPay&&hasPay()){const mp=d.mp;pay='<h3>'+E(s('rpPay'))+'</h3><div class="ks">'+(mp?x(t('salT'),money(mp.base))+x(t('otShift'),money(mp.o1*P.otRate),'o')+(mp.o2>0?x(t('otOffW'),money(mp.o2*P.otRate),'o'):'')+(mp.ex>0?x(t('payEx'),money(mp.ex*P.otRate),'o'):'')+(mp.adj?x(t('adjT'),money(mp.adj)):'')+x(t('payTot'),money(mp.total)):x(t('payE'),money(d.pay),'o'))+'</div>';}
@@ -1091,7 +1091,7 @@
   Object.assign(L.ar,{nCom:'العمولات',cmT:'العمولات',cmSub:'سجّل كل عمولة أول ما العميل يدفع. الدفعة الشهرية من يوم 16 لحد يوم 15 من الشهر اللي بعده.',cmBatch:'دفعة',cmFrom:'من',cmTo:'لحد',
     cmTot:'إجمالي المطالبات',cmWait:'مستنية المراجعة',cmOk:'اتعتمدت',cmBad:'محتاجة تصحيح',cmPaid:'اتصرفت',cmN:'{n} مطالبة',cmAdd:'إضافة عمولة',cmRef:'نوع المرجع',cmNo:'الرقم',cmType:'نوع العمولة',cmChg:'المبلغ المستحق (شامل الضريبة بعد الخصم)',cmPct:'النسبة',cmAmt:'العمولة',cmCat:'فئة السيارة',cmDays:'الأيام المحسوبة',cmRate:'سعر اليوم',cmManAmt:'مبلغ العمولة (حسب الشرائح في Workspace)',cmDisc:'سعر أقل من سعر Wheels بخصم معتمد (5%)',cmPay:'تاريخ دفع العميل',cmNote:'ملاحظات',cmSave:'حفظ',cmSaveMore:'حفظ وإضافة واحدة تانية لنفس المرجع',cmFin:'العقد خلص',
     cmList:'مطالبات الدفعة',cmNone:'مفيش عمولات في الدفعة دي',cmSt:'الحالة',sDraft:'مسودة',sSub:'اتقدمت',sOk:'اتعتمدت',sBad:'مرفوضة / مش متحققة',sPaid:'اتصرفت',sRef:'استرجاع (العميل استرد فلوسه)',cmDel:'مسح',cmSure:'متأكد؟',cmPaidOn:'اتصرفت يوم',
-    cmDup:'⚠ نفس المرجع ونفس النوع متسجل قبل كده',cmLate:'⚠ {r}: فاضل {d} يوم على آخر ميعاد للتقديم (60 يوم من دفع العميل)',cmExp:'⛔ {r}: عدّى 60 يوم من دفع العميل',cmRes:'⚠ {r}: مرفوضة، تقدر تعيد تقديمها مرة واحدة لحد {d}',cmMany:'⚠ عندك {n} مطالبات غلط في الدفعة دي. لو عدّوا 5 بيتخصم 10% من عمولات الدفعة كلها.',cmPayInfo:'الصرف المتوقع خلال 15 يوم عمل من تقديم الدفعة.',cmBadNo:'اكتب رقم المرجع',cmBadAmt:'اكتب المبلغ',cmCsv:'تنزيل الدفعة (Excel CSV)',cmUpNote:'لو البيعة ترقية، بتاخد عمولة الترقية بس ومينفعش تاخد عمولة الإيجار معاها.',
+    cmDup:'⚠ نفس المرجع ونفس النوع متسجل قبل كده',cmLate:'⚠ {r}: فاضل {d} يوم على آخر ميعاد للتقديم (60 يوم من دفع العميل)',cmExp:'⛔ {r}: عدّى 60 يوم من دفع العميل',cmRes:'⚠ {r}: مرفوضة، تقدر تعيد تقديمها مرة واحدة لحد {d}',cmMany:'⚠ عندك {n} مطالبات غلط في الدفعة دي. لو عدّوا 5 بيتخصم 10% من عمولات الدفعة كلها.',cmPayInfo:'الصرف المتوقع خلال 15 يوم عمل من تقديم الدفعة.',cmBadNo:'اكتب رقم المرجع',cmBadAmt:'اكتب المبلغ',cmCsv:'تنزيل الدفعة (ملف إكسل)',cmUpNote:'لو البيعة ترقية، بتاخد عمولة الترقية بس ومينفعش تاخد عمولة الإيجار معاها.',
     salCom:'العمولات المصروفة',salComE:'عمولات معتمدة لسه ما اتصرفتش',
     obT:'الالتزامات الشهرية',obSub:'إيجار، أقساط، فواتير، اشتراكات. بتتكرر كل شهر لوحدها.',obName:'الاسم',obAmt:'المبلغ',obDay:'يوم الاستحقاق',obAdd:'إضافة التزام',obPaidM:'اتدفع الشهر ده',obTot:'إجمالي الالتزامات',obLeft:'الباقي من المرتب بعد الالتزامات',obNone:'مفيش التزامات',obDue:'💳 {n} مستحق يوم {d} ({a})',obPay:'اتدفع',obEnd:'آخر شهر (اختياري)',
     lfT:'ملخص الشهر',lfOt:'أوفر الشهر',lfCom:'عمولات الدفعة',lfOb:'أقرب التزام',lfTk:'أقرب مهمة',lfNone:'—'});
@@ -1230,8 +1230,8 @@
 
 
   // ShiftPilot: extra time beyond the schedule must be logged there within 24h
-  Object.assign(L.ar,{spX:'⏱ يوم {d} اشتغلت {m} زيادة عن جدولك. سجّلها في ShiftPilot ← My extra time خلال 24 ساعة.',spOk:'سجّلتها'});
-  Object.assign(L.en,{spX:'⏱ On {d} you worked {m} beyond your schedule. Log it in ShiftPilot → My extra time within 24 hours.',spOk:'Logged'});
+  Object.assign(L.ar,{spX:'⏱ يوم {d} اشتغلت {m} زيادة عن جدولك. سجّلها على السيستم ← صفحة الوقت الإضافي خلال 24 ساعة.',spOk:'سجّلتها'});
+  Object.assign(L.en,{spX:'⏱ On {d} you worked {m} beyond your schedule. Log it in the work system → My extra time within 24 hours.',spOk:'Logged'});
   const alS=alerts;alerts=function(){const out=alS.apply(this,arguments);try{
     const td=today(),seen=JSON.parse(localStorage.getItem('whspx')||'{}');
     [addD(td,-1),td].forEach(d=>{const pun=days[d]||[],pl=RS.plan[d];if(!pun.length||pun.__plan||pun.some(x=>x.o==null)||seen[d])return;
@@ -1605,7 +1605,6 @@
   // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
   const rsTick=()=>{if(rsBusyF)return;rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
   rsTick();setInterval(rsTick,3000);cmTick();setInterval(cmTick,3000);psTick();setInterval(psTick,4000);
-  setTimeout(()=>{if(!priv)setPriv(true);},900);
   setInterval(safe(hook),700);hook();
   safe(()=>{renderNav();})();
   setTimeout(safe(autoSnap),12000);setTimeout(safe(driveAuto),16000);
