@@ -317,6 +317,7 @@
       const o=g.ops[0];let now=false;try{now=(await rawDocFn(o.id).get()).exists;}catch(e){}
       const act=o.prev==null?'aAdd':(now?'aEdit':'aDel'),k=idKind(o.id);
       label=s(act)+' '+s(k)+(k==='tDay'?' '+o.id.replace(/^d-/,''):'');
+      if(act==='aAdd'&&window.WHok)try{WHok();}catch(e){}
     }else label=s('nChg',{n:g.ops.length});
     ulog.unshift({t:g.t,label:label,n:g.ops.length,big:big,ops:big?[]:g.ops});
     ulog=ulog.slice(0,20);saveLog();toast(label,0);renderData();

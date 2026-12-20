@@ -20,7 +20,7 @@
 @media print{.grp{display:none!important}}
 </style><script>/* before the first paint: theme colour, direction and a short cover while the app builds, so it opens without flashing */
 try{var r=document.documentElement,th=JSON.parse(localStorage.getItem('whtheme')||'null')||{},m=th.mode||'auto',dk=m==='dark'||(m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),l=localStorage.getItem('whlang'),bg=localStorage.getItem('whbg')||(dk?'#0b1220':'');
-r.setAttribute('data-theme',dk?'dark':'light');r.classList.add('boot');r.dir=l==='en'?'ltr':'rtl';r.lang=l==='en'?'en':'ar';
+r.setAttribute('data-theme',dk?'dark':'light');r.classList.add('boot');var fx=localStorage.getItem('whfx');if(fx&&dk)r.setAttribute('data-fx',fx);r.dir=l==='en'?'ltr':'rtl';r.lang=l==='en'?'en':'ar';
 if(bg){var st=document.createElement('style');st.id='preBg';st.textContent='html,html body{background:'+bg+'}';document.head.appendChild(st);}}catch(e){}</script></head><body>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">

@@ -77,3 +77,12 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Gallery button "ابعت" (opened Windows share) renamed "⬇ تنزيل".
 - shotparse: handles full browser-window screenshots (sidebar text on the same line), "Reviewed" attendance cards, "I:2:18PM" OCR, "Aiport" OCR, "N min of Deep night paid as overtime" (x.dn: part of a balance item paid as deep-night OT), weekday-only dates when the month is cut, balance values line with sidebar text.
 - Paid overtime uses the system's own deep/left figures when its balance screenshot was read (deepPay/leftPay in co()); the app's own numbers stay for the differences list.
+
+## v17 (2026-12-21) navigation + look redesign (his 8 agreed points)
+- GROUPS: home ['dash'] | work ['spa','spx','sp','sps','rost','day'] (tabs omit day; day's cards are merged into spa, WHNavParent maps day->spa) | me ['sal','com','mon','acc','tk'] | rep ['reps','month'] (repHub is its own section 'reps') | set. g.tabs = visible tabs.
+- Side menu (wide): the four sections flat, settings alone at the bottom (.rbot). Pages inside a section = tabs (#side) on every screen; WHNavKids with a card id (k[3], only 'acc' now) show as a second row (#side2) and filter the cards (kidSel in ui.js).
+- Phone: #grp is a fixed bottom bar (☰ drawer hidden).
+- Home: #homeCard (greeting, today's shift, six tiles that open their pages, numbers count up).
+- Quick add: #qFab + #qMenu (log today's attendance, upload system screenshots, add expense, add extra time).
+- Themes added first in THEMES: jade, amoled, violet (fx gradient), glass (fx blur); data-fx on <html> (whfx in localStorage for first paint). Per-section accent --acc via html[data-g].
+- Motion: page slide (existing), countUp, tile scale on touch, WHok() animated check (attendance confirm, extra time save, screenshots applied, any single add via the undo log), boot skeleton (html.boot body::before).
