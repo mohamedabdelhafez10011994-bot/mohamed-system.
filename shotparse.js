@@ -29,7 +29,13 @@
   /* "Wed 9 Dec" -> ISO date, picking the year that puts it closest to `near` */
   function dateOf(text,near){
     const m=String(text).match(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\w*\.?\s+(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*/i);
-    if(!m)return null;
+    if(!m){
+      // month cut off (e.g. by a notification badge): use the weekday to find the date near today
+      const w=String(text).match(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\w*\.?\s+([0-9tlI|]{1,2})(?:\s+D\w{0,2})?\s*\W*$/i);if(!w)return null;
+      const dn=+w[2].replace(/[tlI|]/g,'1');if(!(dn>=1&&dn<=31))return null;
+      const wd=['sun','mon','tue','wed','thu','fri','sat'].indexOf(w[1].slice(0,3).toLowerCase()),n0=new Date((near||new Date().toISOString().slice(0,10))+'T12:00:00');
+      for(let k=0;k<=45;k++){const t=new Date(n0.getTime()-k*864e5);if(t.getDate()===dn&&t.getDay()===wd)return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(dn);}
+      return null;}
     const mo=MON[m[3].slice(0,3).toLowerCase()],d=+m[2],n=new Date((near||new Date().toISOString().slice(0,10))+'T12:00:00');
     let best=null,bd=1e15;
     [n.getFullYear()-1,n.getFullYear(),n.getFullYear()+1].forEach(y=>{const t=new Date(y,mo-1,d,12);const df=Math.abs(t-n);if(df<bd){bd=df;best=y+'-'+pad(mo)+'-'+pad(d);}});
@@ -47,7 +53,7 @@
       if(!/[a-z]/i.test(l.text)||/this\s*month/i.test(l.text))continue;
       // label line: split into phrases by gaps between words
       const ph=[];l.ws.forEach(w=>{const p=ph[ph.length-1];if(p&&w.x0-p.x1<w.h*1.2){p.t+=' '+w.t;p.x1=w.x1;}else ph.push({t:w.t,x0:w.x0,x1:w.x1});});
-      const vl=L.slice(i+1,i+3).find(v=>/^\s*\d{1,3}:\d{2}(\s+\d{1,3}:\d{2})*\s*$/.test(v.text));
+      const vl=L.slice(i+1,i+3).find(v=>/^\s*\d{1,3}:\d{2}(\s+\d{1,3}:\d{2})*\s*$/.test(v.text)||(v.ws.filter(w=>/^\d{1,3}:\d{2}$/.test(w.t)).length>=2&&!/[AaPp]\.?[Mm]\b/.test(v.text)));
       if(!vl)continue;
       ph.forEach(p=>{
         let k=null;
@@ -62,7 +68,7 @@
     if(Object.keys(o).length>=3){o.at=new Date().toISOString().slice(0,10);out.bal[key]=o;}
   }
   const ST=/\b(Approved|Awaiting\s*approval|Pending|Rejected|Declined)\b/i;
-  function kindOf(t){if(/airport/i.test(t))return 'air';if(/given\s*back|time\s*back/i.test(t))return 'back';if(/by\s*hand/i.test(t))return 'hand';if(/meeting/i.test(t))return 'meet';return 'req';}
+  function kindOf(t){if(/\b(airport|aiport|airpot|arport|airprt|alrport|airporl)\b|port\s+tr[il1]p/i.test(t))return 'air';if(/given\s*back|time\s*back/i.test(t))return 'back';if(/by\s*hand/i.test(t))return 'hand';if(/meeting/i.test(t))return 'meet';return 'req';}
   function extra(L,near,out){
     for(let i=0;i<L.length;i++){
       const l=L[i],sm=l.text.match(ST);if(!sm)continue;
@@ -70,27 +76,30 @@
       const d=dateOf(l.text,near);if(!am||!d)continue;
       const st=/approved/i.test(sm[1])?'ok':(/reject|declin/i.test(sm[1])?'no':'wait');
       const x={d:d,k:kindOf(l.text),m:am[1],st:st,to:/\bovertime\b/i.test(l.text.replace(/deep\s*night\s*overtime/i,''))?'ot':'bal'};
-      for(let j=i+1;j<L.length&&j<=i+4;j++){
-        const n=L[j].text;if(ST.test(n)||/^sent\b/i.test(n))break;
+      for(let j=i+1;j<L.length&&j<=i+7;j++){
+        const n=L[j].text;if((ST.test(n)&&dateOf(n,near))||/\b(sent|reviewed)\b.*\bmin\b/i.test(n))break;
         const tr=n.match(/(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)\s*[-–—]+\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/);
         if(tr&&!x.t)x.t=t24(tr[1])+'-'+t24(tr[2]);
-        if(/deep\s*night\s*:?\s*paid\s*as\s*overtime/i.test(n)){x.to='ot';x.dn=1;}
+        const pd=n.match(/(\d{1,3})\s*min\s*of\s*deep\s*night\s*paid\s*as\s*overtime/i);
+        if(pd){if(x.to!=='ot')x.dn=+pd[1];}
+        else if(/deep\s*night\s*:?\s*paid\s*as\s*overtime/i.test(n)){x.to='ot';}
       }
       out.xt.push(x);
     }
   }
   function attendance(L,near,out){
     for(let i=0;i<L.length;i++){
-      const l=L[i];if(!/^\W*sent\b/i.test(l.text))continue;
+      const l=L[i];if(!/\b(sent|reviewed)\b/i.test(l.text)||!/\bmin\b|missing|punch/i.test(l.text))continue;
       const d=dateOf(l.text,near);if(!d)continue;
       const kind=/missing\s*punch/i.test(l.text)?'miss':(/stayed\s*late/i.test(l.text)?'late_out':(/late/i.test(l.text)?'late_in':(/early/i.test(l.text)?'early':'other')));
       const mm=l.text.match(/(\d{1,4})\s*min/i);
       const c={d:d,kind:kind,min:mm?+mm[1]:null};
       for(let j=i+1;j<L.length&&j<=i+3;j++){
-        const n=L[j].text;if(/^\W*sent\b/i.test(n))break;
+        const n=L[j].text;if(/\b(sent|reviewed)\b/i.test(n)&&dateOf(n,near))break;
         const pl=n.match(/planned\s*:?\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)\s*[-–—]+\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i);
         if(pl){c.pi=t24(pl[1]);c.po=t24(pl[2]);
-          const im=n.match(/\bin\s*:?\s*(not\s*recorded|\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i),om=n.match(/\bout\s*:?\s*(not\s*recorded|\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i);
+          const rest=n.slice(n.indexOf(pl[0])+pl[0].length);
+          const im=rest.match(/\b[Il1|][nm]?\s*:?\s*(not\s*recorded|\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i),om=rest.match(/\bout\s*:?\s*(not\s*recorded|\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i);
           c.ai=im&&!/not/i.test(im[1])?t24(im[1]):null;c.ao=om&&!/not/i.test(om[1])?t24(om[1]):null;
           c.noIn=!!(im&&/not/i.test(im[1]));c.noOut=!!(om&&/not/i.test(om[1]));break;}
       }

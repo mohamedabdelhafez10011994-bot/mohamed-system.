@@ -428,3 +428,12 @@ body.spask-m #today .tag{display:none}
 /* v15.1: opening cover (index.html head script adds .boot, removed when the first renders settle) */
 html.boot .app{opacity:0}
 .app{transition:opacity .16s ease-out}
+
+/* v16: separate work pages */
+.pgsub{margin:-4px 0 10px;line-height:1.6}
+.spnav{margin:6px 0 10px}
+.spsteps{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.spsteps span{flex:1 1 120px;padding:8px 10px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.12));font-weight:600;font-size:.9em;text-align:center}
+.spres{padding:10px 12px;border-radius:10px;background:rgba(46,160,67,.13);margin:8px 0;line-height:1.6}
+.spdiff{margin:10px 0}
+button.big{font-size:1.05em;padding:12px 18px}

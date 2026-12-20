@@ -69,3 +69,11 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - preview() maps an incoming extra-time item onto an existing one with the same day, kind and minutes (keeps id/notes), so link + screenshots never double items.
 - Opening without flicker: head script sets data-theme, dir, lang and the saved background (localStorage 'whbg') before first paint, adds html.boot (app hidden) until the first renders settle (max 2.5 s). Amounts start hidden (priv=true) instead of a re-render at 900 ms.
 - Language: "company system/ShiftPilot" wording now "السيستم" / "the work system"; list separators follow the language (SEPc()); currency shows ر.ع in Arabic.
+
+## v16 (2026-12-20)
+- Work area split into separate pages (each its own SECTIONS entry/card): spa الحضور (spAttCard: confirm questions + attendance list), spx الوقت الإضافي (spXtCard), sp الأوفر تايم والرصيد (spCard: month summary, balance, week table), sps المطابقة مع السيستم (spSyncCard: upload button, last result, differences app vs system, photos gallery, advanced update code, how it counts). Work group order: dash, spa, spx, sp, sps, rost, day, month. Each page opens with one line explaining it.
+- Screenshots now apply automatically after reading (no preview/apply step); result line lists new/updated items. The manual code under "Advanced" still previews first.
+- Sidebar sub-items (salary, accounts, reports) show only their own card; the parent item shows the whole page.
+- Gallery button "ابعت" (opened Windows share) renamed "⬇ تنزيل".
+- shotparse: handles full browser-window screenshots (sidebar text on the same line), "Reviewed" attendance cards, "I:2:18PM" OCR, "Aiport" OCR, "N min of Deep night paid as overtime" (x.dn: part of a balance item paid as deep-night OT), weekday-only dates when the month is cut, balance values line with sidebar text.
+- Paid overtime uses the system's own deep/left figures when its balance screenshot was read (deepPay/leftPay in co()); the app's own numbers stay for the differences list.
