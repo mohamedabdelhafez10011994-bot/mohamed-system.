@@ -164,7 +164,8 @@
     // an item into the balance can carry a part of deep night paid as overtime (x.dn minutes)
     const dnOf=a=>a.reduce((t,x)=>t+(x.to!=='ot'&&x.k!=='back'?(+x.dn||0):0),0);
     const deepX=sum(ok.filter(x=>x.to==='ot'&&x.k!=='back'))+dnOf(ok);
-    const req=sum(ok.filter(x=>x.to!=='ot'&&(x.k==='req'||x.k==='meet')))-dnOf(ok.filter(x=>x.k==='req'||x.k==='meet'));
+    // the work system counts the deep-night part in both totals (like airport trips paid as overtime)
+    const req=sum(ok.filter(x=>x.to!=='ot'&&(x.k==='req'||x.k==='meet')));
     const air=sum(ok.filter(x=>x.k==='air'));
     const hand=sum(ok.filter(x=>x.k==='hand'));
     const backs=xs.filter(x=>x.k==='back'&&x.st!=='no'),backApp=sum(backs);
