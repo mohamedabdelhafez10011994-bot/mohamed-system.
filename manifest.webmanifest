@@ -29,5 +29,55 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "shortcuts": [
+  {
+   "name": "سجّل الحضور",
+   "short_name": "الحضور",
+   "url": "./#go=spa",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "أضف مصروف",
+   "short_name": "مصروف",
+   "url": "./#go=mon",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "صوّر فاتورة",
+   "short_name": "فاتورة",
+   "url": "./#go=bud&q=rc",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "التقويم",
+   "short_name": "التقويم",
+   "url": "./#go=cal2",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
  ]
 }

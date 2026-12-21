@@ -666,6 +666,7 @@
     return doc(s('r6'),body);
   }
   function fileOf(key,mk){
+    const xr=(window.WHRepX||[]).find(r=>r[0]===key);if(xr)return [raw(()=>xr[4](mk)),xr[5](mk)];
     const f=window.WHRep?WHRep.files(mk):[];
     if(key==='sp')return [raw(()=>spReport(mk)),'shifts-overtime-'+mk+'.html'];
     if(key==='att')return [f[0]&&f[0][2],'attendance-report-'+mk+'.html'];
@@ -676,21 +677,21 @@
     return [null,''];
   }
   function openRep(key,mk){const r=fileOf(key,mk||today().slice(0,7));if(!r[0])return;if(window.WHRep)WHRep.print(r[0],r[1]);else saveFile(r[1],r[0]);}
-  window.WHOpenRep=openRep;window.WHRepHtml=(k,mk)=>fileOf(k,mk)[0];
+  window.WHRepKit={doc:doc,head:head,kk:kk,E:E,B:B};window.WHOpenRep=openRep;window.WHRepHtml=(k,mk)=>fileOf(k,mk)[0];
   const REPS=[['sp','⏱️','r1','r1s'],['att','🕘','r2','r2s'],['sal','💰','r3','r3s'],['com','💼','r4','r4s'],['mon','💵','r5','r5s'],['acc','🏦','r6','r6s']];
   let rhM=today().slice(0,7);
   function renderHub(){
     const c=document.getElementById('repHub');if(!c)return;
     c.replaceChildren(h('h2',{textContent:'📄 '+s('rpHubT')}),h('div',{class:'sub',style:'margin-bottom:8px',textContent:s('rpHubSub')}),
       h('div',{class:'row',style:'margin-bottom:8px'},h('input',{type:'month',value:rhM,onchange:e=>{if(e.target.value)rhM=e.target.value;}})),
-      h('div',{class:'sprh'},REPS.map(r=>h('div',{class:'sprb'},h('div',{},h('b',{textContent:r[1]+' '+s(r[2])}),h('div',{class:'sub',textContent:s(r[3])})),
+      h('div',{class:'sprh'},REPS.concat(window.WHRepX||[]).map(r=>h('div',{class:'sprb'},h('div',{},h('b',{textContent:r[1]+' '+(typeof r[2]==='function'?r[2]():s(r[2]))}),h('div',{class:'sub',textContent:typeof r[3]==='function'?r[3]():s(r[3])})),
         h('div',{class:'row'},h('button',{class:'pri',textContent:'🖨 PDF',onclick:()=>openRep(r[0],rhM)}),h('button',{textContent:'⬇',title:'HTML',onclick:()=>{const f=fileOf(r[0],rhM);if(f[0])saveFile(f[1],f[0]);}}))))));
   }
   // one report button at the end of every page
   const PAGE_REP={dash:'sp',sp:'sp',spa:'att',spx:'sp',sps:'sp',day:'att',rost:'sp',month:'att',sal:'sal',com:'com',mon:'mon',acc:'acc'};
   function pageBtn(){
     let b=document.getElementById('pgRep');
-    const key=PAGE_REP[sec];
+    const key=PAGE_REP[sec]||(window.WHPageRep&&WHPageRep[sec]);
     if(!key){if(b)b.hidden=true;return;}
     if(!b){b=h('div',{id:'pgRep',class:'noprint'});}
     const S=SECTIONS.find(x=>x.id===sec);if(!S)return;
@@ -823,6 +824,7 @@
       it('✓','qAtt',()=>{askOther(today());}),
       it('📷','qShot',()=>{go('sps');gWs=wkOf(today());gSlot=null;gPick();}),
       it('🧾','qExp',()=>{go('mon');setTimeout(()=>{const i=document.querySelector('#monCard input[type=number]');if(i){i.scrollIntoView({behavior:'smooth',block:'center'});i.focus();}},250);}),
+      ...(window.WHQuickX||[]).map(x=>h('button',{type:'button',role:'menuitem',onclick:()=>{close();x[2]();}},h('span',{textContent:x[0]}),h('span',{textContent:x[1]()}))),
       it('⏱','qXt',()=>{go('spx');xe={d:today(),k:'req',i:null,o:null,m:60,st:'todo',to:'bal',n:''};renderSp();jump('spXt');}));
     const fab=h('button',{id:'qFab',type:'button','aria-label':s('qT'),title:s('qT'),textContent:'+',onclick:e=>{e.stopPropagation();fill();menu.hidden=!menu.hidden;fab.classList.toggle('on',!menu.hidden);}});
     document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==fab)close();});

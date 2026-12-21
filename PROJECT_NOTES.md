@@ -86,3 +86,12 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Quick add: #qFab + #qMenu (log today's attendance, upload system screenshots, add expense, add extra time).
 - Themes added first in THEMES: jade, amoled, violet (fx gradient), glass (fx blur); data-fx on <html> (whfx in localStorage for first paint). Per-section accent --acc via html[data-g].
 - Motion: page slide (existing), countUp, tile scale on touch, WHok() animated check (attendance confirm, extra time save, screenshots applied, any single add via the undo log), boot skeleton (html.boot body::before).
+
+## v18 (2026-12-21) life.js: all the ideas he approved
+- New file life.js (after shift.js, in sw.js FILES). Doc `life` (no date field, in backups) = {fam:{<mny id>:{omr,fee,egp,rate,to,via}}}. Family transfers are also normal `ou` money entries with cat `fam` (added to MCATS.out), so every total counts them.
+- New pages: work: cal2 (colored calendar + day details), lvb (leave: types annual=“إجازة شهرية” and sick, P.sickYr default 5/yr, per-month table); me: bud (budget per category P.budC, donut, receipt OCR via WHRS.ocr + rcParse), fam; rep: ana (forecast, compare vs last month, what-if), wky (weekly summary Sat-Fri + yearly report).
+- shift.js hooks: window.WHRepX (extra reports in hub: yr2, lv2, fam2), WHPageRep, WHQuickX (quick-add items), WHRepKit {doc,head,kk,E,B}.
+- Notifications: P.nf {sh,shM,ob,ph,phD,phH,wk,bud,wid}; fire log localStorage whnf; tick every 30s while open; sw.js notificationclick opens #go=<page>. .ics with alarms from Settings > General. No real widget in a PWA: manifest shortcuts (#go=spa|mon|bud&q=rc|cal2) + pinned notification.
+- Font per device: localStorage whff (plex|cairo|tajawal|kufi), whfz (body zoom), whtn (tabular nums); applied in the head boot script. Font files in fonts/ (Cairo/Kufi variable).
+- PIN: 4+ digits or 6+ char password.
+- Local test note: local mode still has a db (claude.use('db')), so seed leaves via col.doc('v-'+d), not leaves[d] alone.
