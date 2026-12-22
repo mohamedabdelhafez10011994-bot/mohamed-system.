@@ -660,4 +660,4 @@ html[data-g=zk] #qFab{display:none!important} /* it would sit on the counters */
 .plO{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--bd)}.plO>input{width:22px;height:22px;accent-color:var(--pri)}
 .plO.pd .plOt b{text-decoration:line-through;opacity:.6}.plOt{flex:1;min-width:150px;display:flex;flex-direction:column}
 .plV{display:flex;flex-direction:column;gap:2px}.plV small{color:var(--mut);font-size:11px}.plV.off{opacity:.55}
-@media (max-width:600px){.plI{grid-template-columns:28px 1fr}.plC{grid-column:2}.plOt{min-width:calc(100% - 40px)}.plV{margin-inline-start:34px}.plV+.plV{margin-inline-start:0}}
+@media (max-width:600px){.plI{grid-template-columns:28px 1fr}.plC{grid-column:2}.plO>input{margin:0}.plOt{min-width:calc(100% - 48px)}.plV{margin-inline-start:34px}.plV+.plV{margin-inline-start:0}}
