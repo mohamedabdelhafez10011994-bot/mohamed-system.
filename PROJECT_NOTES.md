@@ -106,6 +106,6 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 
 ## v20 (2026-12-22) his three leave kinds
 - Weekly: 5 a month (P.offQuota) on Tuesday (P.offDay). Counted by isWeekly(): roster off (or P.offDay with no roster) and not worked, or marked by hand. Type `off`; old `annual` docs mean the same and count as weekly. "Taken" counts up to today, later ones show as dashed chips. Only months since P.startDate or with data are filled automatically.
-- Annual (`yearly`): P.annQuota (30) paid days per two years; period starts at P.annFrom (default 2026-01-01, rolls every 2 years). Replaces P.annYr.
+- Annual (`yearly`): P.annQuota (30) paid days per two years; period starts at P.annFrom (default 2026-01-01, rolls every 2 years; set it to the contract start). P.annPre[period start] = days taken with no date in the calendar. Replaces P.annYr.
 - Sick: P.sickYr (5) a year; P.sickPre[year] = days taken with no date in the calendar.
-- The private link code accepts `"set":{"sickPre":{"YYYY":n},"annFrom":"YYYY-MM-DD"}`; waits for the account's settings doc before writing.
+- The private link code accepts `"set":{"sickPre":{"YYYY":n},"annFrom":"YYYY-MM-DD","annPre":{"<period start>":n}}`; waits for the account's settings doc before writing.

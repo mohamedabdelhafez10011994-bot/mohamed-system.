@@ -435,7 +435,8 @@
     Object.keys(j.bal||{}).forEach(mk=>{if(!/^\d{4}-\d{2}$/.test(mk))return;const v=j.bal[mk],o={};['cov','req','air','hand','back','ot','deep','left'].forEach(k=>{if(v[k]!=null)o[k]=toMin(v[k]);});if(v.at)o.at=String(v.at).slice(0,10);r.bal[mk]=o;});
     // leave settings (private link only): sick days without a date per year, annual allowance and its start
     if(j.set&&typeof j.set==='object'){const q=j.set,o={};if(q.sickPre&&typeof q.sickPre==='object'){o.sickPre={};Object.keys(q.sickPre).forEach(y=>{const n=Math.round(+q.sickPre[y]);if(/^\d{4}$/.test(y)&&n>=0&&n<=60)o.sickPre[y]=n;});}
-      if(D.test(q.annFrom||''))o.annFrom=q.annFrom;r.set=o;}
+      if(D.test(q.annFrom||''))o.annFrom=q.annFrom;
+      if(q.annPre&&typeof q.annPre==='object'){o.annPre={};Object.keys(q.annPre).forEach(d=>{const n=Math.round(+q.annPre[d]);if(D.test(d)&&n>=0&&n<=120)o.annPre[d]=n;});}r.set=o;}
     return r;
   }
   function preview(r){
@@ -453,7 +454,7 @@
     Object.keys(r.att).sort().forEach(d=>{const o=SP.att[d];if(!o)pv.att.push([d,'new']);else if(cn(o)!==cn(r.att[d]))pv.att.push([d,'chg']);});
     Object.keys(r.xt).forEach(id=>{const o=SP.xt[id];if(!o)pv.xt.push([id,'new']);else if(cn(o)!==cn(r.xt[id]))pv.xt.push([id,'chg']);});
     Object.keys(r.bal).forEach(mk=>{if(!SP.bal[mk]||cn(SP.bal[mk])!==cn(r.bal[mk]))pv.bal.push([mk,'chg']);});
-    Object.keys(r.set||{}).forEach(k=>{const v=k==='sickPre'?Object.assign({},P.sickPre,r.set[k]):r.set[k];if(JSON.stringify(v)!==JSON.stringify(P[k]))pv.set.push([k,'chg',v]);});
+    Object.keys(r.set||{}).forEach(k=>{const v=k==='sickPre'||k==='annPre'?Object.assign({},P[k],r.set[k]):r.set[k];if(JSON.stringify(v)!==JSON.stringify(P[k]))pv.set.push([k,'chg',v]);});
     pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length+pv.set.length;pv.r=r;return pv;
   }
   async function applyCode(pv){

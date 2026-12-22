@@ -16,7 +16,7 @@
       cGoExp:'أضف مصروف',cFromPlan:'(من الجدول، لسه متأكدش)',cDeep:'فيه ليل متأخر',
       /* leaves */
       lT:'الإجازات',lSub:'بتتحسب لوحدها من التقويم. الأسبوعية: {o} أيام كل شهر، يومها {w}. السنوية: {a} يوم مدفوعين كل سنتين. المرضية: {n} أيام في السنة. عشان تغيّر يوم دوس عليه.',
-      lSickY:'المرضية في {y}',lSickLeft:'باقي {n} من {q}',lSickOver:'عديت الرصيد بـ {n} يوم',lMonY:'الأسبوعية في {y}',lYrY:'الإجازة السنوية',lYrC:'سنوية',lOpen:'📅 افتح التقويم',lQuotaY:'رصيد السنوية كل سنتين',lCyc:'بداية السنتين',lCycS:'الفترة {a} → {b}',lPre:'مرضية من غير تاريخ في {y}',lPreN:'منهم {n} من غير تاريخ',lOffT:'الأسبوعية في {m}',lOffN:'الجاي: {d}',lDoneQ:'خلصت الرصيد',
+      lSickY:'المرضية في {y}',lSickLeft:'باقي {n} من {q}',lSickOver:'عديت الرصيد بـ {n} يوم',lMonY:'الأسبوعية في {y}',lYrY:'الإجازة السنوية',lYrC:'سنوية',lOpen:'📅 افتح التقويم',lQuotaY:'رصيد السنوية كل سنتين',lCyc:'بداية السنتين',lCycS:'تتجدد {b}',lPreA:'سنوية من غير تاريخ في الفترة دي',lPre:'مرضية من غير تاريخ في {y}',lPreN:'منهم {n} من غير تاريخ',lOffT:'الأسبوعية في {m}',lOffN:'الجاي: {d}',lDoneQ:'خلصت الرصيد',
       lSick:'🤒 إجازة مرضية',lNote:'ملاحظة (اختياري)',lBad:'التواريخ مش مظبوطة (أقصى مدة 62 يوم)',
       lWarnSick:'⚠ كده هتعدّي رصيد المرضية ({q} في السنة). اضغط حفظ تاني لو متأكد.',
       lTbl:'الأيام اللي خدتها كل شهر',lMonth:'الشهر',lMonC:'أسبوعية',lSickC:'مرضية',lOthC:'أخرى',lDays:'الأيام',lTot:'الإجمالي',lNone:'مفيش إجازات متسجلة في السنة دي',lQuota:'رصيد المرضية في السنة',lDel:'امسح',
@@ -72,7 +72,7 @@
       cGoXt:'Add extra time',eT:'✎ Edit the day',eWk:'🕘 Work',eOff:'🌴 Weekly leave',eAbs:'✕ Absent',eYlv:'✈️ Annual leave',ePer:'Period',eFrom:'From',eToT:'To',eAdd:'+ Period',eDel:'Delete',eTot:'Total: {h}',eTo:'Until (if more than one day)',eSave:'Save the day',eUndo:'↩ Undo my edit',eBadT:'Fill in the start and end of every period',eOvl:'The periods overlap or are out of order, check the times',eFut:'This day has not come yet',eLose:'The logged hours ({h}) will be removed from this day',eMan:'Edited by you',eOk:'Saved ✓',
       cGoExp:'Add expense',cFromPlan:'(from the roster, not confirmed)',cDeep:'has deep night',
       lT:'Leave',lSub:'Counted from the calendar by itself. Weekly: {o} days a month, on {w}. Annual: {a} paid days every two years. Sick: {n} days a year. Tap a day to change it.',
-      lSickY:'Sick leave in {y}',lSickLeft:'{n} of {q} left',lSickOver:'{n} days over the allowance',lMonY:'Weekly leave in {y}',lYrY:'Annual leave',lYrC:'Annual',lOpen:'📅 Open the calendar',lQuotaY:'Annual leave days per two years',lCyc:'Two years start on',lCycS:'Period {a} → {b}',lPre:'Sick days without a date in {y}',lPreN:'{n} of them without a date',lOffT:'Weekly leave in {m}',lOffN:'Next: {d}',lDoneQ:'All used',
+      lSickY:'Sick leave in {y}',lSickLeft:'{n} of {q} left',lSickOver:'{n} days over the allowance',lMonY:'Weekly leave in {y}',lYrY:'Annual leave',lYrC:'Annual',lOpen:'📅 Open the calendar',lQuotaY:'Annual leave days per two years',lCyc:'Two years start on',lCycS:'Renews {b}',lPreA:'Annual days without a date in this period',lPre:'Sick days without a date in {y}',lPreN:'{n} of them without a date',lOffT:'Weekly leave in {m}',lOffN:'Next: {d}',lDoneQ:'All used',
       lSick:'🤒 Sick leave',lNote:'Note (optional)',lBad:'Check the dates (62 days at most)',
       lWarnSick:'⚠ This goes over your sick allowance ({q} a year). Press save again if you are sure.',
       lTbl:'Days taken each month',lMonth:'Month',lMonC:'Weekly',lSickC:'Sick',lOthC:'Other',lDays:'Days',lTot:'Total',lNone:'No leave logged in this year',lQuota:'Sick days a year',lDel:'Delete',
@@ -300,8 +300,8 @@
     const add=(d,n)=>(+d.slice(0,4)+n)+d.slice(4);
     let a=/^\d{4}-\d{2}-\d{2}$/.test(P.annFrom||'')?P.annFrom:'2026-01-01';const td=today();
     while(add(a,2)<=td)a=add(a,2);while(a>td)a=add(a,-2);
-    const b=addD(add(a,2),-1);
-    return {a:a,b:b,used:Object.keys(leaves).filter(d=>leaves[d].type==='yearly'&&d>=a&&d<=b).length};
+    const nx=add(a,2),b=addD(nx,-1),pre=+((P.annPre||{})[a])||0; // pre = days taken in this period with no date in the calendar
+    return {a:a,b:b,next:nx,pre:pre,used:pre+Object.keys(leaves).filter(d=>leaves[d].type==='yearly'&&d>=a&&d<=b).length};
   }
   const sickQ=()=>P.sickYr==null?5:(+P.sickYr||0);
   // sick days taken before the app, with no date in the calendar (per year)
@@ -338,13 +338,13 @@
     const CM=lvCount(+mk.slice(0,4)).mon[mk]||{week:0,days:[]},next=CM.days.find(d=>d>td&&lvType(d)==='week'),ol=oq-CM.week;
     const leftTxt=(n,a)=>n<0?s('lSickOver',{n:-n}):(n===0?s('lDoneQ'):s('lSickLeft',{n:n,q:a}));
     const dm=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
-    const qIn=(k,val,max)=>h('input',{type:'number',min:0,max:max,step:1,value:val,style:'width:70px',onchange:e=>{const v=parseInt(e.target.value,10);if(v>=0&&v<=max){if(k==='sickPre'){P.sickPre=Object.assign({},P.sickPre);P.sickPre[y]=v;}else P[k]=v;saveSettings();renderAll();}}});
+    const qIn=(k,val,max)=>h('input',{type:'number',min:0,max:max,step:1,value:val,style:'width:70px',onchange:e=>{const v=parseInt(e.target.value,10);if(v>=0&&v<=max){if(k==='sickPre'||k==='annPre'){P[k]=Object.assign({},P[k]);P[k][k==='annPre'?cy.a:y]=v;}else P[k]=v;saveSettings();renderAll();}}});
     const months=Array.from({length:12},(_,i)=>y+'-'+pad(i+1)).filter(m=>C.mon[m]);
     const chip=d=>{const ty=lvType(d),k={sick:'sick',week:'off',yearly:'ylv'}[ty];return h('button',{type:'button',class:'lfChip k-'+(k||'oth')+(d>td?' fut':''),title:(leaves[d]&&leaves[d].note)||'',textContent:+d.slice(8)+(k?'':' ('+s('lOth_'+ty)+')'),onclick:()=>openDay(d)});};
     c.replaceChildren(...head('🌴 '+s('lT'),s('lSub',{n:q,o:oq,a:aq,w:new Date(2026,11,6+(+P.offDay||0)).toLocaleDateString(t('loc2'),{weekday:'long'})})),
       h('div',{class:'lfStats'},
         stat(s('lOffT',{m:mShort(mk)}),CM.week+' / '+oq,ol<0?'bad':'c3',leftTxt(ol,oq)+(next?' • '+s('lOffN',{d:dShort(next)}):'')),
-        stat(s('lYrY'),cy.used+' / '+aq,al<0?'bad':'c1',leftTxt(al,aq)+' • '+s('lCycS',{a:dm(cy.a),b:dm(cy.b)})),
+        stat(s('lYrY'),cy.used+' / '+aq,al<0?'bad':'c1',leftTxt(al,aq)+' • '+s('lCycS',{b:dm(cy.next)})),
         stat(s('lSickY',{y:y}),su+' / '+q,left<0?'bad':(left<=1?'wrn':'okc'),leftTxt(left,q)+(pre?' • '+s('lPreN',{n:pre}):''))),
       h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'pri',type:'button',textContent:s('lOpen'),onclick:()=>go('cal2')})),
       h('div',{class:'row sp',style:'margin:16px 0 8px'},h('h3',{style:'margin:0',textContent:s('lTbl')}),yrPick(y,v=>{lvY=v;renderLv();})),
@@ -353,7 +353,7 @@
         h('thead',{},h('tr',{},h('th',{textContent:s('lMonth')}),h('th',{textContent:s('lMonC')}),h('th',{textContent:s('lYrC')}),h('th',{textContent:s('lSickC')}),C.oth?h('th',{textContent:s('lOthC')}):'',h('th',{textContent:s('lDays')}))),
         h('tbody',{},months.map(m=>{const r=C.mon[m];return h('tr',{},h('td',{textContent:mShort(m)}),h('td',{class:'n'+(r.week>oq?' bad':''),textContent:r.week+' / '+oq}),h('td',{class:'n',textContent:String(r.yearly)}),h('td',{class:'n'+(r.sick?' bad':''),textContent:String(r.sick)}),C.oth?h('td',{class:'n',textContent:String(r.oth)}):'',h('td',{},h('div',{class:'lfChips'},r.days.map(chip))));})),
         h('tfoot',{},h('tr',{},h('td',{textContent:s('lTot')}),h('td',{class:'n',textContent:String(C.week)}),h('td',{class:'n',textContent:String(C.yearly)}),h('td',{class:'n',textContent:su+' / '+q}),C.oth?h('td',{class:'n',textContent:String(C.oth)}):'',h('td',{}))))):h('div',{class:'mut',textContent:s('lNone')}),
-      h('div',{class:'row',style:'margin-top:12px;gap:8px 18px'},h('label',{},s('lQuota')+' ',qIn('sickYr',q,60)),h('label',{},s('lPre',{y:y})+' ',qIn('sickPre',pre,60)),h('label',{},s('lQuotaY')+' ',qIn('annQuota',aq,120)),
+      h('div',{class:'row',style:'margin-top:12px;gap:8px 18px'},h('label',{},s('lQuota')+' ',qIn('sickYr',q,60)),h('label',{},s('lPre',{y:y})+' ',qIn('sickPre',pre,60)),h('label',{},s('lQuotaY')+' ',qIn('annQuota',aq,120)),h('label',{},s('lPreA')+' ',qIn('annPre',cy.pre,120)),
         h('label',{},s('lCyc')+' ',h('input',{type:'date',value:cy.a,onchange:e=>{if(e.target.value){P.annFrom=e.target.value;saveSettings();renderAll();}}}))));
   }
   function lvReport(){
