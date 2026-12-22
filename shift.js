@@ -433,6 +433,9 @@
       const o={d:v.d,k:['req','air','meet','hand','back'].indexOf(v.k)>=0?v.k:'req',m:toMin(v.m),st:['ok','wait','no','todo'].indexOf(v.st)>=0?v.st:'wait',to:v.to==='ot'?'ot':'bal',n:String(v.n||'').slice(0,400),src:'sp'};if(o.to!=='ot'&&+v.dn>0)o.dn=Math.min(o.m,Math.round(+v.dn));
       if(v.t){try{const q=parsePieces([v.t])[0];o.i=q.i;o.o=q.o;}catch(e){}}if(!o.m&&o.i!=null)o.m=o.o-o.i;r.xt[id]=o;});
     Object.keys(j.bal||{}).forEach(mk=>{if(!/^\d{4}-\d{2}$/.test(mk))return;const v=j.bal[mk],o={};['cov','req','air','hand','back','ot','deep','left'].forEach(k=>{if(v[k]!=null)o[k]=toMin(v[k]);});if(v.at)o.at=String(v.at).slice(0,10);r.bal[mk]=o;});
+    // leave settings (private link only): sick days without a date per year, annual allowance and its start
+    if(j.set&&typeof j.set==='object'){const q=j.set,o={};if(q.sickPre&&typeof q.sickPre==='object'){o.sickPre={};Object.keys(q.sickPre).forEach(y=>{const n=Math.round(+q.sickPre[y]);if(/^\d{4}$/.test(y)&&n>=0&&n<=60)o.sickPre[y]=n;});}
+      if(D.test(q.annFrom||''))o.annFrom=q.annFrom;r.set=o;}
     return r;
   }
   function preview(r){
@@ -444,16 +447,18 @@
       const old=Object.keys(SP.xt).find(i=>!taken.has(i)&&SP.xt[i].src==='sp'&&SP.xt[i].d===x.d&&SP.xt[i].k===x.k&&SP.xt[i].m===x.m)
         ||Object.keys(SP.xt).find(i=>!taken.has(i)&&!r.xt[i]&&SP.xt[i].src==='sp'&&SP.xt[i].d===x.d&&SP.xt[i].m===x.m&&SP.xt[i].k!=='back'&&x.k!=='back'&&!Object.keys(r.xt).some(j=>j!==id&&r.xt[j].d===x.d&&r.xt[j].m===x.m));
       if(old){taken.add(old);const o=SP.xt[old];if(!x.n&&o.n)x.n=o.n;if(x.i==null&&o.i!=null){x.i=o.i;x.o=o.o;}delete r.xt[id];r.xt[old]=x;}});
-    const R=RSx().plan,sg=p=>p?(p.off?'off':plSig(p)+'|'+kindOf(p)):'',pv={plan:[],att:[],xt:[],bal:[]};
+    const R=RSx().plan,sg=p=>p?(p.off?'off':plSig(p)+'|'+kindOf(p)):'',pv={plan:[],att:[],xt:[],bal:[],set:[]};
     Object.keys(r.plan).sort().forEach(d=>{const o=R[d];if(!o)pv.plan.push([d,'new']);else if(sg(o)!==sg(r.plan[d]))pv.plan.push([d,'chg',o]);});
     const cn=o=>JSON.stringify(Object.keys(o).filter(k=>k!=='at'&&k!=='sg').sort().map(k=>[k,o[k]]));
     Object.keys(r.att).sort().forEach(d=>{const o=SP.att[d];if(!o)pv.att.push([d,'new']);else if(cn(o)!==cn(r.att[d]))pv.att.push([d,'chg']);});
     Object.keys(r.xt).forEach(id=>{const o=SP.xt[id];if(!o)pv.xt.push([id,'new']);else if(cn(o)!==cn(r.xt[id]))pv.xt.push([id,'chg']);});
     Object.keys(r.bal).forEach(mk=>{if(!SP.bal[mk]||cn(SP.bal[mk])!==cn(r.bal[mk]))pv.bal.push([mk,'chg']);});
-    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length;pv.r=r;return pv;
+    Object.keys(r.set||{}).forEach(k=>{const v=k==='sickPre'?Object.assign({},P.sickPre,r.set[k]):r.set[k];if(JSON.stringify(v)!==JSON.stringify(P[k]))pv.set.push([k,'chg',v]);});
+    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length+pv.set.length;pv.r=r;return pv;
   }
   async function applyCode(pv){
     const r=pv.r,RS=RSx();
+    if(pv.set.length){pv.set.forEach(x=>{P[x[0]]=x[2];});await saveSettings();}
     const pl=Object.keys(r.plan).map(d=>({date:d,off:r.plan[d].off,p:r.plan[d].p}));
     if(pl.length&&window.WHRS){WHRS.apply(pl);Object.keys(r.plan).forEach(d=>{if(RS.plan[d]){if(r.plan[d].off)delete RS.plan[d].k;else if(r.plan[d].k&&r.plan[d].k!=='core')RS.plan[d].k=r.plan[d].k;else delete RS.plan[d].k;}});await WHRS.save();WHRS.redraw();}
     Object.keys(r.att).forEach(d=>{const o=r.att[d];if(!o.p&&!o.ab){const p=RS.plan[d];o.sg=plSig(p);}o.at=Date.now();SP.att[d]=o;});
@@ -787,11 +792,14 @@
     if(typeof col==='undefined'||!col)return;
     try{await spLoad();}catch(e){}
     try{
-      const txt=await b64deflate(raw),pv=preview(readCode(txt)),n=pv.n;
+      const code=readCode(await b64deflate(raw));
+      // settings are changed only once the account's own settings are here, never over the defaults
+      if(code.set){let has=false;for(let i=0;i<60&&!has;i++){has=(await col.doc('settings').get()).exists&&syncAt>0;if(!has)await new Promise(r=>setTimeout(r,1000));}if(!has)return;}
+      const pv=preview(code),n=pv.n;
       if(n)await applyCode(pv);
       localStorage.removeItem('whimp');
       imMsg=n?s('lnkDone',{n:n}):s('gNoChg');
-      go('sps');renderSp();
+      if(n&&n===pv.set.length)go('lvb');else{go('sps');renderSp();}
     }catch(e){imMsg=s('imBad')+' ('+((e&&e.message)||e)+')';try{localStorage.removeItem('whimp');}catch(_){}renderSp();}
   }
   setTimeout(linkImport,1500);

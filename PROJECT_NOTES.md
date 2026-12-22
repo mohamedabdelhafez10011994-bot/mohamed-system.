@@ -100,6 +100,12 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - The "edit a day / manual entry" card (#editor, renderEditor, shift templates UI) is removed at his request. `go('dayed')` with selDate now opens the calendar on that day (`WHDay(d, kind)` in life.js).
 - Calendar day box edits in place: work (periods; a period earlier than the previous one is after midnight), rest, monthly leave (`annual`), annual leave (`yearly`, new type), sick, absent; leave can span to a date. `window.WHDayAtt` (shift.js) writes the times: `sp.att[d]={src:'man',p,pv,pn}` (pv/pn = attendance and note before the edit, used by undo).
 - Hand edits win: preview() drops incoming attendance for days with src 'man' or a leave; readShots never fills a leave day "as rostered"; a day marked rest by hand is not asked about.
-- Leave page has no form: counted from the calendar (leave docs + att.ab). P.annYr = optional annual allowance (0 = no limit), P.sickYr as before.
+- Leave page has no form: counted from the calendar (leave docs + att.ab).
 - "Extra overtime (past dates)" card (#extra) moved from Attendance to the Extra time page; `go('extra')` opens spx.
 - Photos: one list per month (galBox), titled "حفظ صور شهر ديسمبر 2026". sp.img items carry `m` (month most of the photo's days belong to, else upload month) and `rw` (week of a roster photo). Older items use their upload month. Roster photos added from the Work schedule page are listed read-only.
+
+## v20 (2026-12-22) his three leave kinds
+- Weekly: 5 a month (P.offQuota) on Tuesday (P.offDay). Counted by isWeekly(): roster off (or P.offDay with no roster) and not worked, or marked by hand. Type `off`; old `annual` docs mean the same and count as weekly. "Taken" counts up to today, later ones show as dashed chips. Only months since P.startDate or with data are filled automatically.
+- Annual (`yearly`): P.annQuota (30) paid days per two years; period starts at P.annFrom (default 2026-01-01, rolls every 2 years). Replaces P.annYr.
+- Sick: P.sickYr (5) a year; P.sickPre[year] = days taken with no date in the calendar.
+- The private link code accepts `"set":{"sickPre":{"YYYY":n},"annFrom":"YYYY-MM-DD"}`; waits for the account's settings doc before writing.

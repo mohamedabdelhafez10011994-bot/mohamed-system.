@@ -1627,7 +1627,7 @@ const SHEET_DEF='1C53-rElNLeLxbeuSUmU_PC0kAvbzPkU7gqdemPw8FXQ';
 let shId=SHEET_DEF,shLast='',shBusy=false,shSt='',shAt=0,shAuto=false;
 try{const a=localStorage.getItem('whsheet');if(a)shId=a;shAuto=localStorage.getItem('whshok')==='1';}catch(e){}
 const SHT={days:'الأيام',ext:'أوفر تايم إضافي',lv:'الإجازات',adj:'مكافآت وخصومات',tk:'المهام',mon:'ملخص شهري'};
-const SHLV={off:'راحة أسبوعية',annual:'شهرية',yearly:'سنوية',sick:'مرضية',holiday:'رسمية',absent:'غياب',other:'أخرى'},SHAK={bonus:'مكافأة',ded:'خصم',adv:'سلفة'};
+const SHLV={off:'إجازة أسبوعية',annual:'إجازة أسبوعية',yearly:'سنوية',sick:'مرضية',holiday:'رسمية',absent:'غياب',other:'أخرى'},SHAK={bonus:'مكافأة',ded:'خصم',adv:'سلفة'};
 function shData(){
   const f2=v=>+(v/60).toFixed(2),o={};
   const d1=[['التاريخ','اليوم','الفترات','إجمالي الساعات','أوفر تايم (ساعات)','يوم راحة؟','ملاحظة']];
