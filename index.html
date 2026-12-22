@@ -130,7 +130,6 @@ textarea{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(
   <div class="card" id="today"></div>
   <div class="card" id="forgot"></div>
   <div class="card" id="dash"></div>
-  <div class="card" id="editor"></div>
   <div class="card" id="extra"></div>
   <div class="card" id="monthCard">
     <div class="row sp"><h2 id="mT" style="margin:0"></h2><input type="month" id="month"></div>
@@ -186,8 +185,8 @@ sat:'Saturday',sun:'Sunday',mon:'Monday',h:'h',m:'m',csvH:'Date,Periods,Total (h
 
 Object.assign(T.ar,{offl:'⚠ مفيش اتصال بالإنترنت، استنى لحد ما يرجع قبل ما تسجل',payN2:'الإجمالي = الراتب الشهري + (ساعات الأوفر تايم × سعر الساعة) ± المكافآت والخصومات. أي شغل في يوم الراحة (اليوم المتفق عليه أو أي يوم OFF) بيتحسب كله أوفر تايم، سواء بالحضور والانصراف أو بالإدخال اليدوي.'});
 Object.assign(T.en,{offl:'⚠ No internet connection, wait until it is back before logging',payN2:'Total = monthly salary + (overtime hours × hourly rate) ± bonuses and deductions. Any work on a rest day (the agreed day or any OFF day) counts entirely as overtime, whether by clock in/out or manual entry.'});
-Object.assign(T.ar,{nCal:"التقويم",calH:"تقويم الشهر",lgWork:"يوم عمل",lgOt:"أوفر تايم",lgOff:"راحة",lgLv:"إجازة",roundL:"تقريب وقت اليوم لأقرب (دقيقة، 0 = بدون)",offNear:"⚠ فاضل لك يوم راحة واحد بس في الشهر ده",offFull:"⚠ خلصت أيام الراحة المسموحة للشهر ده",tplH:"قوالب الدوام",tplName:"اسم القالب",tplSave:"حفظ اليوم كقالب",tplApply:"إضافة للتاريخ ده",tplNone:"لسه مفيش قوالب. سجّل فترات يوم واحفظه كقالب.",tplBad:"اكتب اسم القالب وتأكد إن اليوم فيه فترات مقفولة",tplCopy:"نسخ اليوم اللي قبله",tplNoPrev:"مفيش فترات مقفولة في اليوم اللي قبله",slipH:"مرتب الشهر الفعلي",slipExp:"المتوقع من السيستم",slipRec:"المبلغ اللي استلمته",slipDiff:"الفرق",slipNote:"ملاحظة",slipUpl:"صورة أو ملف كشف المرتب",slipNoA:"رفع الصور متاح لصاحب الصفحة بس وهو مسجّل دخول",slipType:"نوع الملف مش مدعوم، استخدم صورة (JPG أو PNG أو WebP) أو PDF",slipUp:"جاري الرفع…",slipErr:"تعذّر رفع الملف، حاول تاني",slipDel:"حذف الصورة",slipSure:"تأكيد الحذف؟",slipOpen:"فتح الملف",slipNone:"مفيش صورة لهذا الشهر",slipMiss:"الصورة مش متاحة",bkBarT:"نزّل نسخة احتياطية من بياناتك للشهر ده",bkBarB:"تنزيل الآن",bkBarL:"بعدين"});
-Object.assign(T.en,{nCal:"Calendar",calH:"Month calendar",lgWork:"Work day",lgOt:"Overtime",lgOff:"Rest",lgLv:"Leave",roundL:"Round the day total to nearest (minutes, 0 = off)",offNear:"⚠ Only one rest day left this month",offFull:"⚠ You used all allowed rest days this month",tplH:"Shift templates",tplName:"Template name",tplSave:"Save this day as template",tplApply:"Add to this date",tplNone:"No templates yet. Log a day and save it as a template.",tplBad:"Enter a template name and make sure the day has closed periods",tplCopy:"Copy the previous day",tplNoPrev:"The previous day has no closed periods",slipH:"Actual monthly pay",slipExp:"Expected by the system",slipRec:"Amount you received",slipDiff:"Difference",slipNote:"Note",slipUpl:"Salary slip image or file",slipNoA:"Uploading is only available to the page owner when signed in",slipType:"Unsupported file type, use an image (JPG, PNG or WebP) or a PDF",slipUp:"Uploading…",slipErr:"Could not upload the file, try again",slipDel:"Delete image",slipSure:"Confirm delete?",slipOpen:"Open file",slipNone:"No image for this month",slipMiss:"Image not available",bkBarT:"Download a backup of your data for this month",bkBarB:"Download now",bkBarL:"Later"});
+Object.assign(T.ar,{lYrl:"إجازة سنوية",nCal:"التقويم",calH:"تقويم الشهر",lgWork:"يوم عمل",lgOt:"أوفر تايم",lgOff:"راحة",lgLv:"إجازة",roundL:"تقريب وقت اليوم لأقرب (دقيقة، 0 = بدون)",offNear:"⚠ فاضل لك يوم راحة واحد بس في الشهر ده",offFull:"⚠ خلصت أيام الراحة المسموحة للشهر ده",tplH:"قوالب الدوام",tplName:"اسم القالب",tplSave:"حفظ اليوم كقالب",tplApply:"إضافة للتاريخ ده",tplNone:"لسه مفيش قوالب. سجّل فترات يوم واحفظه كقالب.",tplBad:"اكتب اسم القالب وتأكد إن اليوم فيه فترات مقفولة",tplCopy:"نسخ اليوم اللي قبله",tplNoPrev:"مفيش فترات مقفولة في اليوم اللي قبله",slipH:"مرتب الشهر الفعلي",slipExp:"المتوقع من السيستم",slipRec:"المبلغ اللي استلمته",slipDiff:"الفرق",slipNote:"ملاحظة",slipUpl:"صورة أو ملف كشف المرتب",slipNoA:"رفع الصور متاح لصاحب الصفحة بس وهو مسجّل دخول",slipType:"نوع الملف مش مدعوم، استخدم صورة (JPG أو PNG أو WebP) أو PDF",slipUp:"جاري الرفع…",slipErr:"تعذّر رفع الملف، حاول تاني",slipDel:"حذف الصورة",slipSure:"تأكيد الحذف؟",slipOpen:"فتح الملف",slipNone:"مفيش صورة لهذا الشهر",slipMiss:"الصورة مش متاحة",bkBarT:"نزّل نسخة احتياطية من بياناتك للشهر ده",bkBarB:"تنزيل الآن",bkBarL:"بعدين"});
+Object.assign(T.en,{lYrl:"Annual leave",nCal:"Calendar",calH:"Month calendar",lgWork:"Work day",lgOt:"Overtime",lgOff:"Rest",lgLv:"Leave",roundL:"Round the day total to nearest (minutes, 0 = off)",offNear:"⚠ Only one rest day left this month",offFull:"⚠ You used all allowed rest days this month",tplH:"Shift templates",tplName:"Template name",tplSave:"Save this day as template",tplApply:"Add to this date",tplNone:"No templates yet. Log a day and save it as a template.",tplBad:"Enter a template name and make sure the day has closed periods",tplCopy:"Copy the previous day",tplNoPrev:"The previous day has no closed periods",slipH:"Actual monthly pay",slipExp:"Expected by the system",slipRec:"Amount you received",slipDiff:"Difference",slipNote:"Note",slipUpl:"Salary slip image or file",slipNoA:"Uploading is only available to the page owner when signed in",slipType:"Unsupported file type, use an image (JPG, PNG or WebP) or a PDF",slipUp:"Uploading…",slipErr:"Could not upload the file, try again",slipDel:"Delete image",slipSure:"Confirm delete?",slipOpen:"Open file",slipNone:"No image for this month",slipMiss:"Image not available",bkBarT:"Download a backup of your data for this month",bkBarB:"Download now",bkBarL:"Later"});
 Object.assign(T.ar,{rstT:"بداية جديدة من النهارده",rstN:"بيمسح كل البيانات قبل النهارده (الأيام والأوفر تايم والإجازات والمكافآت والأرشيف وبيانات المرتبات السابقة) ويسجّل النهارده راحة أسبوعية، عشان كل الحسابات تبدأ من النهارده. مفيش رجوع.",rstBtn:"امسح اللي قبل النهارده",rstSure:"تأكيد المسح نهائيًا؟",rstDone:"تم المسح، والحسابات بتبدأ من النهارده",rstBarT:"في بيانات قديمة قبل النهارده على الجهاز ده",rstLater:"بعدين"});
 Object.assign(T.en,{rstT:"Fresh start from today",rstN:"Deletes all data before today (days, overtime, leaves, bonuses, archive and past salary records) and marks today as a weekly rest day, so every calculation starts from today. This cannot be undone.",rstBtn:"Delete everything before today",rstSure:"Confirm permanent delete?",rstDone:"Cleared, calculations now start from today",rstBarT:"This device holds old data from before today",rstLater:"Later"});
 let syncAt=0,tpl=[],pays={};
@@ -575,7 +574,7 @@ function renderDash(){
   const mx=Math.max(std*60*1.2,60,...tots),H=110;
   const cols=ds.map((d,k)=>{
     const v=tots[k],base=Math.min(v,std*60),over=Math.max(0,v-std*60);
-    return h('div',{class:'col',onclick:()=>{selDate=d;renderEditor();go('dayed');}},
+    return h('div',{class:'col',onclick:()=>{selDate=d;go('dayed');}},
       h('div',{class:'val',textContent:v?(v/60).toFixed(1):''}),
       h('div',{class:'barbox',style:'height:'+H+'px'},
         h('div',{class:'line',style:'bottom:'+(std*60/mx*H)+'px'}),
@@ -596,36 +595,14 @@ function renderDash(){
     h('div',{class:'leg'},h('i',{style:'background:var(--pri)'}),t('legB')+' ('+std+' '+t('h')+')',h('i',{style:'background:var(--ot)'}),t('legO')),cmpBox());
 }
 
-function renderEditor(){
-  const p=(days[selDate]||[]).map(x=>x.s?{i:x.i,o:x.o,s:x.s}:{i:x.i,o:x.o});
-  const di=h('input',{type:'date',value:selDate,onchange:e=>{if(e.target.value){selDate=e.target.value;renderEditor();}}});
-  const kids=[h('div',{class:'row sp'},h('h2',{style:'margin:0',textContent:t('edT')}),di)];
-  p.forEach((x,k)=>{
-    const ti=tp(x.i,false,m=>{if(m==null)return;p[k].i=m;delete p[k].s;if(p[k].o!=null&&p[k].o<p[k].i)p[k].o+=1440;save(selDate,p);});
-    const to=tp(x.o,true,m=>{if(m==null)p[k].o=null;else{if(m<p[k].i)m+=1440;p[k].o=m;}save(selDate,p);});
-    kids.push(h('div',{class:'pun'},h('span',{textContent:t('per')+' '+(k+1)}),h('span',{textContent:t('ci')}),ti,h('span',{textContent:t('co')}),to,
-      x.o!=null&&x.o>=1440?h('span',{textContent:t('nd')}):'',
-      h('button',{textContent:t('del'),onclick:()=>{p.splice(k,1);save(selDate,p);}})));
-  });
-  const so=p.slice().sort((a,b)=>a.i-b.i);let ovl=false;
-  for(let k=1;k<so.length;k++){const pe=so[k-1].o==null?so[k-1].i:so[k-1].o;if(so[k].i<pe)ovl=true;}
-  if(ovl)kids.push(h('div',{class:'warn',textContent:t('ovl')}));
-  if(p.some(x=>x.o==null)&&selDate!==today())kids.push(h('div',{class:'warn',textContent:t('openw')}));
-  const r=total(selDate);
-  kids.push(h('div',{class:'row',style:'margin-top:6px'},
-    h('button',{textContent:t('add'),onclick:()=>{const last=p.length?p[p.length-1].o:null;p.push({i:(last!=null?last:540)%1440,o:null});save(selDate,p);}}),
-    h('span',{class:'mut',textContent:t('dayTot')+': '+dur(r.t)+' • '+t('ot')+': '+dur(otOf(r.t,selDate))})));
-  if(p.length)kids.push(h('div',{style:'margin-top:12px'},h('label',{class:'sub',textContent:t('dNote')}),h('textarea',{value:notes[selDate]||'',placeholder:t('dNotePh'),onchange:e=>saveNote(selDate,e.target.value.trim())})));
-  kids.push(tplBox(p));
-  $('#editor').replaceChildren(...kids);
-}
+
 
 function renderMonth(){
   const keys=Object.keys(days).filter(k=>k.startsWith(month)).sort();
   let tt=0,to=0;
   const rows=keys.map(k=>{
     const r=total(k),o=otOf(r.t,k);tt+=r.t;to+=o;
-    return h('tr',{class:'d',onclick:()=>{selDate=k;renderEditor();go('dayed');}},
+    return h('tr',{class:'d',onclick:()=>{selDate=k;go('dayed');}},
       h('td',{textContent:k.slice(8)+' '+dn(k)+(notes[k]?' 📝':'')}),h('td',{textContent:String(days[k].length)}),
       h('td',{textContent:dur(r.t)+(r.open&&k!==today()?' ⚠':'')}),h('td',{class:o?'ot':'mut',textContent:dur(o)}));
   });
@@ -888,7 +865,7 @@ function renderExtra(){
       h('span',{class:'mut',textContent:op?'▲':'▼'}))];
     if(op)kids.push(h('div',{class:'xd'},h('p',{textContent:x.note||t('noNote')}),
       h('div',{class:'row'},
-        h('button',{textContent:t('xEdit'),onclick:()=>{editX=id;xf={date:x.date,h:Math.floor(x.mins/60),m:x.mins%60,note:x.note};renderExtra();window.scrollTo({top:0,behavior:'smooth'});}}),
+        h('button',{textContent:t('xEdit'),onclick:()=>{editX=id;xf={date:x.date,h:Math.floor(x.mins/60),m:x.mins%60,note:x.note};renderExtra();$('#extra').scrollIntoView({behavior:'smooth',block:'start'});}}),
         h('button',{textContent:t('del'),onclick:()=>delX(id)}))));
     return h('div',{class:'xi'},kids);
   });
@@ -1280,7 +1257,7 @@ function cmpBox(){
     h('div',{class:'chart'},dat.map(x=>h('div',{class:'col'},h('div',{class:'val',textContent:x.t?Math.round(x.t/60)+' / '+Math.round(x.o/60):''}),h('div',{class:'bx2'},h('i',{style:'background:var(--pri);height:'+(x.t/mx*100)+'px'}),h('i',{style:'background:var(--ot);height:'+(x.o/mx*100)+'px'})),h('div',{class:'lb',textContent:x.m.slice(2)})))),
     h('div',{class:'leg'},h('i',{style:'background:var(--pri)'}),t('cmpTot'),h('i',{style:'background:var(--ot)'}),t('cmpOt')));
 }
-const LT=['off','annual','sick','holiday','absent','other'],LK={off:'lOff',annual:'lAnn',sick:'lSick',holiday:'lHol',absent:'lAbs',other:'lOth'};
+const LT=['off','annual','yearly','sick','holiday','absent','other'],LK={off:'lOff',annual:'lAnn',yearly:'lYrl',sick:'lSick',holiday:'lHol',absent:'lAbs',other:'lOth'};
 let lf={from:today(),to:today(),type:'annual',note:''};
 async function addLeave(){
   const a=new Date(lf.from+'T12:00:00'),b=new Date(lf.to+'T12:00:00'),n=Math.round((b-a)/864e5)+1;
@@ -1479,7 +1456,7 @@ function renderCal(){
     const pl=window.WHPlan?WHPlan(ds):null;
     if(pl&&!pl.off&&pl.p&&pl.p.length&&!worked&&!lv)kids.push(h('span',{class:'pln',textContent:hm(pl.p[0].i%1440)}),h('span',{class:'pln',textContent:'→'+hm(pl.p[pl.p.length-1].o%1440)}));
     if(pl&&pl.chg)kids.push(h('span',{class:'plc',textContent:'⚡'}));
-    cells.push(h('div',{class:cls+(pl&&pl.chg?' rchg':''),title:pl&&window.WHPlanTxt?WHPlanTxt(pl):'',onclick:()=>{selDate=ds;renderEditor();go('dayed');}},kids));
+    cells.push(h('div',{class:cls+(pl&&pl.chg?' rchg':''),title:pl&&window.WHPlanTxt?WHPlanTxt(pl):'',onclick:()=>{selDate=ds;go('dayed');}},kids));
   }
   $('#calCard').replaceChildren(
     h('div',{class:'row sp'},h('h2',{style:'margin:0',textContent:t('calH')}),h('input',{type:'month',value:mk,onchange:e=>{if(e.target.value){month=e.target.value;$('#month').value=month;renderAll();}}})),
@@ -1487,28 +1464,6 @@ function renderCal(){
     h('div',{class:'leg'},h('span',{class:'sw wd'}),t('lgWork'),h('span',{class:'sw otd'}),t('lgOt'),h('span',{class:'sw offd'}),t('lgOff'),h('span',{class:'sw lv'}),t('lgLv')),
     h('div',{class:'sub',style:'margin-top:8px',textContent:wd+' '+t('daysW')+' • '+od+' '+t('lgOt')+' • '+t('offTaken')+' '+offStats(mk).taken+' / '+P.offQuota}));
 }
-function tplBox(p){
-  const sel=h('select',{},tpl.map((x,i)=>h('option',{value:String(i),textContent:x.n+' ('+x.p.map(q=>hm(q.i)+'–'+hm(q.o)).join(SEPc())+')'})));
-  const nm=h('input',{type:'text',placeholder:t('tplName'),style:'width:150px',maxLength:30});
-  return h('div',{style:'margin-top:14px;border-top:1px solid var(--bd);padding-top:10px'},h('b',{textContent:t('tplH')}),
-    tpl.length?h('div',{class:'row',style:'margin-top:8px'},sel,h('button',{class:'pri',textContent:t('tplApply'),onclick:()=>applyTpl(+sel.value)}),h('button',{textContent:t('del'),onclick:()=>delTpl(+sel.value)})):h('div',{class:'sub',style:'margin-top:6px',textContent:t('tplNone')}),
-    h('div',{class:'row',style:'margin-top:8px'},nm,h('button',{textContent:t('tplSave'),onclick:()=>saveTpl(nm.value.trim(),p)}),h('button',{textContent:t('tplCopy'),onclick:copyPrev})));
-}
-const curPunches=()=>(days[selDate]||[]).map(q=>q.s?{i:q.i,o:q.o,s:q.s}:{i:q.i,o:q.o});
-function applyTpl(i){const x=tpl[i];if(!x)return;const l=curPunches();x.p.forEach(q=>l.push({i:q.i,o:q.o}));save(selDate,l);}
-function copyPrev(){
-  const d=new Date(selDate+'T12:00:00');d.setDate(d.getDate()-1);
-  const src=(days[ymd(d)]||[]).filter(q=>q.o!=null);
-  if(!src.length){setStatus('tplNoPrev','bad');return;}
-  const l=curPunches();src.forEach(q=>l.push({i:q.i,o:q.o}));save(selDate,l);
-}
-function saveTpl(name,p){
-  const closed=p.filter(q=>q.o!=null).map(q=>({i:q.i,o:q.o}));
-  if(!name||!closed.length){setStatus('tplBad','bad');return;}
-  tpl.push({n:name.slice(0,30),p:closed});if(tpl.length>12)tpl.shift();
-  saveSettings();renderEditor();
-}
-function delTpl(i){tpl.splice(i,1);saveSettings();renderEditor();}
 let slipDel='';
 async function savePay(mk,patch){
   const x=Object.assign({m:mk,rec:null,aid:'',ct:'',note:''},pays[mk]||{},patch);
@@ -1593,7 +1548,7 @@ function renderRst(){
   $('#rstBox').replaceChildren(h('h2',{textContent:t('rstT')}),h('div',{class:'sub',textContent:t('rstN')}),h('div',{class:'row',style:'margin-top:8px'},rstButtons()));
   const rb=$('#rstBar');if(rb){rb.hidden=true;rb.replaceChildren();}
 }
-function renderAll(){renderToday();try{renderForgot();renderFgBar();}catch(e){}try{renderMon();renderAcc();renderDbt();renderGl();renderMnBar();}catch(e){}renderDash();renderEditor();renderExtra();renderMonth();renderReport();renderLeaves();renderSal();renderTasks();try{renderExp();renderCus();renderYr();checkExpDue();}catch(e){}renderNav();renderSetExtra();renderThemeBox();renderSec();renderBk();renderCal();renderSlip();renderRst();checkLock();checkTasks();checkBkBar();$('#std').value=std;$('#ws').value=String(ws);}
+function renderAll(){renderToday();try{renderForgot();renderFgBar();}catch(e){}try{renderMon();renderAcc();renderDbt();renderGl();renderMnBar();}catch(e){}renderDash();renderExtra();renderMonth();renderReport();renderLeaves();renderSal();renderTasks();try{renderExp();renderCus();renderYr();checkExpDue();}catch(e){}renderNav();renderSetExtra();renderThemeBox();renderSec();renderBk();renderCal();renderSlip();renderRst();checkLock();checkTasks();checkBkBar();$('#std').value=std;$('#ws').value=String(ws);}
 
 function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -1672,7 +1627,7 @@ const SHEET_DEF='1C53-rElNLeLxbeuSUmU_PC0kAvbzPkU7gqdemPw8FXQ';
 let shId=SHEET_DEF,shLast='',shBusy=false,shSt='',shAt=0,shAuto=false;
 try{const a=localStorage.getItem('whsheet');if(a)shId=a;shAuto=localStorage.getItem('whshok')==='1';}catch(e){}
 const SHT={days:'الأيام',ext:'أوفر تايم إضافي',lv:'الإجازات',adj:'مكافآت وخصومات',tk:'المهام',mon:'ملخص شهري'};
-const SHLV={off:'راحة أسبوعية',annual:'سنوية',sick:'مرضية',holiday:'رسمية',absent:'غياب',other:'أخرى'},SHAK={bonus:'مكافأة',ded:'خصم',adv:'سلفة'};
+const SHLV={off:'راحة أسبوعية',annual:'شهرية',yearly:'سنوية',sick:'مرضية',holiday:'رسمية',absent:'غياب',other:'أخرى'},SHAK={bonus:'مكافأة',ded:'خصم',adv:'سلفة'};
 function shData(){
   const f2=v=>+(v/60).toFixed(2),o={};
   const d1=[['التاريخ','اليوم','الفترات','إجمالي الساعات','أوفر تايم (ساعات)','يوم راحة؟','ملاحظة']];

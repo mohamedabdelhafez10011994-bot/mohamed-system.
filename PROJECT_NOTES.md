@@ -95,3 +95,11 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Font per device: localStorage whff (plex|cairo|tajawal|kufi), whfz (body zoom), whtn (tabular nums); applied in the head boot script. Font files in fonts/ (Cairo/Kufi variable).
 - PIN: 4+ digits or 6+ char password.
 - Local test note: local mode still has a db (claude.use('db')), so seed leaves via col.doc('v-'+d), not leaves[d] alone.
+
+## v19 (2026-12-22) day editing in the calendar, automatic leave count, monthly photo lists
+- The "edit a day / manual entry" card (#editor, renderEditor, shift templates UI) is removed at his request. `go('dayed')` with selDate now opens the calendar on that day (`WHDay(d, kind)` in life.js).
+- Calendar day box edits in place: work (periods; a period earlier than the previous one is after midnight), rest, monthly leave (`annual`), annual leave (`yearly`, new type), sick, absent; leave can span to a date. `window.WHDayAtt` (shift.js) writes the times: `sp.att[d]={src:'man',p,pv,pn}` (pv/pn = attendance and note before the edit, used by undo).
+- Hand edits win: preview() drops incoming attendance for days with src 'man' or a leave; readShots never fills a leave day "as rostered"; a day marked rest by hand is not asked about.
+- Leave page has no form: counted from the calendar (leave docs + att.ab). P.annYr = optional annual allowance (0 = no limit), P.sickYr as before.
+- "Extra overtime (past dates)" card (#extra) moved from Attendance to the Extra time page; `go('extra')` opens spx.
+- Photos: one list per month (galBox), titled "حفظ صور شهر ديسمبر 2026". sp.img items carry `m` (month most of the photo's days belong to, else upload month) and `rw` (week of a roster photo). Older items use their upload month. Roster photos added from the Work schedule page are listed read-only.

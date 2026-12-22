@@ -15,8 +15,8 @@
   const L={ar:{
     nSp:'الأوفر تايم والرصيد',gHome:'الرئيسية',gRep:'التقارير',gMeS:'الحسابات',nReps:'كل التقارير',nMonS:'ملخص الشهر',hiM:'صباح الخير',hiE:'مساء الخير',hToday:'دوامك النهارده',hOff:'النهارده راحة',hNoPlan:'مفيش دوام متسجل للنهارده',hWork:'الدوام',hWorkS:'ساعات الشهر من {r} في الجدول',hOt:'الأوفر المتوقع',hOtS:'ساعات أوفر الشهر ده',hSal:'المرتب',hSalS:'المتوقع للشهر',hExp:'المصاريف',hExpS:'اللي خرج الشهر ده',hDbt:'الديون',hDbtS:'عليك {a} • ليك {b}',hRep:'التقارير',hRepS:'تقارير جاهزة للطباعة',hNoPay:'ضيف مرتبك',qT:'إضافة سريعة',qAtt:'سجّل حضور النهارده',qShot:'ارفع صور السيستم',qExp:'ضيف مصروف',qXt:'ضيف وقت إضافي',kAll:'الكل',nSpA:'الحضور',nSpX:'الوقت الإضافي',nSpS:'المطابقة مع السيستم',pgA:'كل يوم من الشهر: الدوام المجدول قدام اللي اشتغلته فعلًا. اليوم اللي مش متأكد يتسألك عنه فوق.',pgX:'الطلبات اللي بتسجلها على السيستم (وقت زيادة، مطار، اجتماع) وحالتها: معتمد، مستني موافقة، مرفوض.',pgB:'حسبة الشهر زي السيستم بالظبط: الأوفر الليلي + الرصيد اللي ما اترجعش = اللي هيتدفعلك أوفر تايم.',pgS:'هنا بس ترفع صور سيستم الشغل (الجدول، الوقت الإضافي، الحضور، الرصيد). الأبلكيشن بيقراها ويضيفها لوحده، وبيقولك إيه اللي اتغير وإيه المختلف عن حسابه.',stp1:'١. ارفع الصور',stp2:'٢. الأبلكيشن بيقراها ويضيفها',stp3:'٣. شوف الفروقات',lastRes:'آخر تحديث',diffT:'الفروقات بين الأبلكيشن والسيستم',appV:'الأبلكيشن {v}',diffNone:'كل أرقام الرصيد مطابقة للسيستم ✓',diffNoSys:'لسه مرفعتش صورة الرصيد للشهر ده.',advT:'متقدم: كود تحديث',gSaveB:'⬇ تنزيل',appliedN:'✓ اتضاف للأبلكيشن: {x}',chgNew:'{n} جديد',chgUpd:'{n} اتعدل',nReps:'التقارير',gMe:'الحسابات الشخصية',kTx:'المعاملات',kDbt:'الديون',kGl:'الأهداف',kAcc:'الحسابات',kSlip:'كشف الشركة',kYr:'السنة',kSal:'المرتب',
     askBtn:'✓ أكّد الحضور والانصراف',askPick:'أكّد يوم تاني',askEditT:'تعديل التأكيد',
-    gT:'صور السيستم',gSub:'كل الصور اللي رفعتها، متقسمة بالأسبوع. تقدر تنزّل أي صورة أو تمسحها.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور الرصيد أو الوقت الإضافي أو الحضور أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت البيانات، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',lnkDone:'✓ اتضافت البيانات اللي بعتهالك Claude ({n} تحديث). الأرقام دلوقتي زي السيستم.',gReadB:'📷 اقرا صور السيستم',
-    gWk:'الأسبوع',gStart:'أول الأسبوع',gEnd:'آخر الأسبوع',gUp:'📷 ارفع صور',gBusy:'بنحفظ الصور…',gNone:'لسه مفيش صور للأسبوع ده',gDel:'حذف',gShare:'ابعت',gDone:'اتحفظت {n} صورة ✓',
+    gT:'صور السيستم',gSub:'أي صورة ترفعها بتتقري وتتضاف، وبعدها بتتحفظ لوحدها في قايمة الشهر بتاعها. تقدر تنزّل أي صورة أو تمسحها.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور الرصيد أو الوقت الإضافي أو الحضور أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت البيانات، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',lnkDone:'✓ اتضافت البيانات اللي بعتهالك Claude ({n} تحديث). الأرقام دلوقتي زي السيستم.',gReadB:'📷 اقرا صور السيستم',
+    gMon:'حفظ صور شهر {m}',gRos2:'من جدول الدوام',cMan:'تعديل يدوي',gUp:'📷 ارفع صور',gBusy:'بنحفظ الصور…',gNone:'لسه مفيش صور للشهر ده',gDel:'حذف',gShare:'ابعت',gDone:'اتحفظت {n} صورة ✓',
     cR:'الجدول',gFail:'مقدرتش أحفظ الصور',kBal:'رصيدي',cX:'الوقت الإضافي',cA:'الحضور',cB:'الرصيد',cO:'أخرى',gMiss:'ناقص: {c}',tdShift:'دوامك النهارده',tdNone:'مفيش جدول للنهارده',tdBefore:'باقي {m} على بداية الدوام',tdNow:'في الدوام دلوقتي، باقي {m}',tdAfter:'الدوام خلص، هسألك جيت ومشيت في المعاد ولا لأ',
     spT:'الدوام والأوفر تايم (زي السيستم)',spSub:'مفيش بصمة: بعد كل دوام التطبيق بيسألك جيت ومشيت في المعاد ولا لأ، وبيحسب الساعات والأوفر تايم والرصيد بنفس طريقة السيستم.',
     askT:'تأكيد الدوام',askSub:'جاوب على السؤالين وبس. لو الدوام مقسوم، التأخير بيتحسب على أول فترة والزيادة على آخر فترة.',
@@ -49,8 +49,8 @@
   },en:{
     nSp:'Overtime & balance',gHome:'Home',gRep:'Reports',gMeS:'Accounts',nReps:'All reports',nMonS:'Month summary',hiM:'Good morning',hiE:'Good evening',hToday:'Your shift today',hOff:'Day off today',hNoPlan:'No shift saved for today',hWork:'Work',hWorkS:'Hours this month of {r} rostered',hOt:'Expected overtime',hOtS:'Overtime hours this month',hSal:'Salary',hSalS:'Expected this month',hExp:'Expenses',hExpS:'Money out this month',hDbt:'Debts',hDbtS:'You owe {a} • owed to you {b}',hRep:'Reports',hRepS:'Ready-to-print reports',hNoPay:'Add your salary',qT:'Quick add',qAtt:"Log today's attendance",qShot:'Upload system screenshots',qExp:'Add an expense',qXt:'Add extra time',kAll:'All',nSpA:'Attendance',nSpX:'Extra time',nSpS:'Match with the system',pgA:'Every day of the month: the rostered shift next to what you actually worked. A day the app is unsure of is asked at the top.',pgX:'The requests you file in the work system (time beyond the shift, airport, meetings) and their status: approved, awaiting, rejected.',pgB:'The month worked out exactly like the work system: deep-night overtime + balance not given back = the overtime you get paid.',pgS:'Upload the work system screenshots here only (roster, extra time, attendance, balance). The app reads and adds them by itself, and tells you what changed and what differs from its own numbers.',stp1:'1. Upload the screenshots',stp2:'2. The app reads and adds them',stp3:'3. See the differences',lastRes:'Last update',diffT:'Differences between the app and the system',appV:'app {v}',diffNone:'All balance figures match the system ✓',diffNoSys:'No balance screenshot uploaded for this month yet.',advT:'Advanced: update code',gSaveB:'⬇ Download',appliedN:'✓ Added to the app: {x}',chgNew:'{n} new',chgUpd:'{n} updated',nReps:'Reports',gMe:'Personal accounts',kTx:'Transactions',kDbt:'Debts',kGl:'Goals',kAcc:'Accounts',kSlip:'Company payslip',kYr:'Year',kSal:'Salary',
     askBtn:'✓ Confirm arrival and leaving',askPick:'Confirm another day',askEditT:'Edit confirmation',
-    gT:'Work system photos',gSub:'All the screenshots you uploaded, by week. You can download or delete any of them.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Data read, everything in it already matches the app ✓',lnkDone:'✓ The data Claude sent you was added ({n} updates). The numbers now match the system.',gReadB:'📷 Read work system screenshots',
-    gWk:'Week',gStart:'Start of week',gEnd:'End of week',gUp:'📷 Upload photos',gBusy:'Saving the photos…',gNone:'No photos for this week yet',gDel:'Delete',gShare:'Send',gDone:'Saved {n} photo(s) ✓',
+    gT:'Work system photos',gSub:'Every photo you upload is read, added, then saved by itself in the list of its month. You can download or delete any of them.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Data read, everything in it already matches the app ✓',lnkDone:'✓ The data Claude sent you was added ({n} updates). The numbers now match the system.',gReadB:'📷 Read work system screenshots',
+    gMon:'Saved photos — {m}',gRos2:'from Work schedule',cMan:'Edited by hand',gUp:'📷 Upload photos',gBusy:'Saving the photos…',gNone:'No photos for this month yet',gDel:'Delete',gShare:'Send',gDone:'Saved {n} photo(s) ✓',
     cR:'Roster',gFail:'Could not save the photos',kBal:'My balance',cX:'Extra time',cA:'Attendance',cB:'Balance',cO:'Other',gMiss:'Missing: {c}',tdShift:'Your shift today',tdNone:'No schedule for today',tdBefore:'{m} until your shift starts',tdNow:'On shift now, {m} left',tdAfter:'Shift over, I will ask whether you arrived and left on time',
     spT:'Shifts & overtime (like the work system)',spSub:'No punching: after each shift the app asks whether you arrived and left on time, and counts hours, overtime and the balance the way the work system does.',
     askT:'Confirm your shift',askSub:'Answer the two questions. For a split shift, late arrival counts on the first period and staying late on the last one.',
@@ -140,6 +140,16 @@
       if(a.sg!==plSig(pl)){a.sg=plSig(pl);ch=true;await applyAtt(d);}}
     if(ch)await spSave();
   }
+  /* day edits made in the calendar: src 'man', pv = what was there before (to undo the edit) */
+  window.WHDayAtt={
+    get:d=>SP.att[d]||null,plan:d=>planOf(d),real:realDay,
+    work:async(d,ps,note)=>{const o=SP.att[d],n={src:'man',p:ps,at:Date.now()},was=notes[d]||'',pn=o&&o.src==='man'?o.pn:was;if(pn)n.pn=pn;
+      if(o&&o.src==='man'){if(o.pv)n.pv=o.pv;}else if(o)n.pv=clone(o);else if(realDay(d))n.pv={src:'me',p:days[d].filter(q=>q.o!=null).map(q=>({i:q.i,o:q.o}))};
+      if(o&&o.why)n.why=o.why;if(o&&o.sent)n.sent=1;
+      SP.att[d]=n;await spSave();await applyAtt(d);if((notes[d]||'')!==note)await saveNote(d,note);},
+    clear:async d=>{if(SP.att[d]){delete SP.att[d];await spSave();}if(realDay(d))await save(d,[]);},
+    undo:async d=>{const o=SP.att[d];if(!o||o.src!=='man')return;if(o.pv)SP.att[d]=o.pv;else delete SP.att[d];await spSave();if(!o.pv||!piecesFor(d)){if(realDay(d))await save(d,[]);}else await applyAtt(d);if(days[d]&&(notes[d]||'')!==(o.pn||''))await saveNote(d,o.pn||'');},
+    extra:d=>{spM=d.slice(0,7);xe={d:d,k:'req',i:null,o:null,m:60,st:'todo',to:'bal',n:''};go('spx');renderSp();}};
   function diffOf(d){
     // arrival and leaving compared with the roster (minutes, + = after the planned time)
     const pl=planOf(d),a=SP.att[d];
@@ -212,7 +222,7 @@
     const td=today(),nm=nowMin(),out=[];
     for(let k=21;k>=0;k--){const d=addD(td,-k);if(P.startDate&&d<P.startDate)continue;
       const p=planOf(d);if(!p||p.off||!p.p||!p.p.length)continue;
-      if(SP.att[d]||realDay(d)||(leaves[d]&&leaves[d].type!=='off'))continue;
+      if(SP.att[d]||realDay(d)||leaves[d])continue;
       const end=p.p[p.p.length-1].o,dd=diffD(d,td);
       if(dd*1440+nm<end)continue; // not finished yet
       out.push(d);}
@@ -333,6 +343,7 @@
         if(Math.max(Math.abs(df.a||0),Math.abs(df.l||0))>=grace()||df.miss)chips.push(a.sent?[s('cSent'),'ok']:[s('cWhy'),'no']);
       }
       if(a.src==='sp'&&a.p&&a.p.length)chips.push([s('cImp'),'k']);
+      if(a.src==='man')chips.push([s('cMan'),'k']);
       const act=realDay(d)?days[d].slice().sort((x,y)=>x.i-y.i):null;
       return {d:d,pl:pl,act:act,w:act?total(d).t:0,chips:chips,a:a,df:df};
     }).filter(Boolean);
@@ -425,6 +436,8 @@
     return r;
   }
   function preview(r){
+    // a day MOHAMED edited in the calendar (times or leave) stays as he set it
+    Object.keys(r.att).forEach(d=>{const lv=leaves[d],o=SP.att[d];if((o&&o.src==='man')||(lv&&lv.type!=='holiday'&&(lv.type!=='off'||!r.att[d].p)))delete r.att[d];});
     // an item already in the app (same day, kind and minutes) keeps its id, so reading the same data twice never doubles it
     const taken=new Set(Object.keys(r.xt));
     Object.keys(r.xt).forEach(id=>{if(SP.xt[id])return;const x=r.xt[id];
@@ -455,7 +468,7 @@
     let fi=document.getElementById('spFile');if(!fi){fi=h('input',{id:'spFile',type:'file',accept:'.json,.txt,application/json,text/plain',style:'display:none',onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;imTxt=await f.text();doPrev();}});document.body.append(fi);}
     function doPrev(){try{imPv=preview(readCode(imTxt));imMsg=imPv.n?'':s('imNone');}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}renderSp();}
     const kids=[h('div',{class:'sub',style:'margin-bottom:6px',textContent:s('imSub')}),ta,
-      h('div',{class:'row',style:'margin-top:6px'},h('button',{class:'pri',textContent:s('gReadB'),onclick:()=>{gWs=wkOf(today());gSlot=null;gPick();}}),h('button',{textContent:s('imFile'),onclick:()=>fi.click()}),h('button',{class:'pri',textContent:s('imPrev'),onclick:doPrev}))];
+      h('div',{class:'row',style:'margin-top:6px'},h('button',{class:'pri',textContent:s('gReadB'),onclick:()=>{gPick();}}),h('button',{textContent:s('imFile'),onclick:()=>fi.click()}),h('button',{class:'pri',textContent:s('imPrev'),onclick:doPrev}))];
     if(imMsg)kids.push(h('div',{class:'sub',style:'margin-top:6px',textContent:imMsg}));
     if(imPv&&imPv.n){
       const ln=(lbl,a,fmt)=>a.length?h('div',{class:'sub',style:'margin-top:4px'},h('b',{textContent:lbl+' ('+a.length+'): '}),a.map(x=>fmt(x)).join(SEPc())):'';
@@ -478,31 +491,32 @@
   /* ---------- the company screenshots, kept on the account (twice a week) ---------- */
   const wkOf=d=>addD(d,-((new Date(d+'T12:00:00').getDay()-ws+7)%7));
   const CATS=()=>[['r',s('cR')],['x',s('cX')],['a',s('cA')],['b',s('cB')],['o',s('cO')]];
-  let gWs=wkOf(today()),gCat='r',gSlot=null,gMsg='',gBusy=false;
-  const slotNow=()=>diffD(wkOf(today()),today())<=2?'s':'e';
-  function gPick(cat){gCat=cat||gCat;let fi=document.getElementById('spGalFile');if(!fi){fi=h('input',{id:'spGalFile',type:'file',accept:'image/*',multiple:true,style:'display:none',onchange:e=>{const fl=Array.from(e.target.files||[]);e.target.value='';if(fl.length)gUpload(fl);}});document.body.append(fi);}fi.click();}
+  let gCat='o',gMsg='',gBusy=false,gOpen={};
+  function gPick(cat){gCat=cat||'o';let fi=document.getElementById('spGalFile');if(!fi){fi=h('input',{id:'spGalFile',type:'file',accept:'image/*',multiple:true,style:'display:none',onchange:e=>{const fl=Array.from(e.target.files||[]);e.target.value='';if(fl.length)gUpload(fl);}});document.body.append(fi);}fi.click();}
   async function gUpload(files){
     if(gBusy)return;gBusy=true;gMsg=s('gBusy');renderSp();let n=0;
     try{const A=await claude.use('assets');
       const st=[];
-      for(const f of files){let b=f;try{b=await WHRS.shrink(f);}catch(e){}const up=await A.upload(b);const e={id:up.id,ws:gWs,sl:gSlot||slotNow(),c:gCat,at:Date.now(),n:String(f.name||'').slice(0,60)};SP.img.push(e);st.push(e);n++;}
+      for(const f of files){let b=f;try{b=await WHRS.shrink(f);}catch(e){}const up=await A.upload(b);const e={id:up.id,ws:wkOf(today()),m:today().slice(0,7),c:gCat,at:Date.now(),n:String(f.name||'').slice(0,60)};SP.img.push(e);st.push(e);n++;}
       await spSave();gMsg=s('gDone',{n:n});
       await readShots(files,st);
     }catch(e){gMsg=s('gFail')+' ('+((e&&e.message)||e)+')';}
     gBusy=false;renderSp();
   }
+  // the month most of the photo's days belong to
+  function topMonth(ds){const n={};ds.forEach(d=>{const m=String(d||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(m))n[m]=(n[m]||0)+1;});return Object.keys(n).sort((a,b)=>n[b]-n[a]||(a<b?1:-1))[0]||'';}
   /* read company screenshots: balance, extra time and attendance go to the update preview; rosters go to the roster */
   async function readShots(files,stored){
-    const res=[],cats={};let ros=0;
+    const res=[],cats={},mons={},rws={};let ros=0;
     for(let k=0;k<files.length;k++){
       gMsg=s('gRead',{a:k+1,b:files.length});renderSp();
       let w=null;try{w=await WHRS.ocr(files[k]);}catch(e){continue;}
       const r=window.ShotParse?ShotParse.parse(w,{near:today()}):{kinds:[]},id=stored&&stored[k]?stored[k].id:null,im={};
-      if(r.kinds.length){res.push(r);if(id)cats[id]=r.kinds.indexOf('bal')>=0?'b':(r.kinds.indexOf('xt')>=0?'x':'a');continue;}
+      if(r.kinds.length){res.push(r);if(id){cats[id]=r.kinds.indexOf('bal')>=0?'b':(r.kinds.indexOf('xt')>=0?'x':'a');mons[id]=topMonth(Object.keys(r.bal).concat(r.xt.map(x=>x.d),r.cards.map(x=>x.d)));}continue;}
       const rp=window.RosterParse?RosterParse.parse(w,{near:today()}):null;
-      if(rp&&rp.ok&&rp.days.filter(d=>d.off||d.p.length).length>=4){ros++;if(id)cats[id]='r';try{await WHRS.run(files[k]);}catch(e){}}
+      if(rp&&rp.ok&&rp.days.filter(d=>d.off||d.p.length).length>=4){ros++;if(id){cats[id]='r';mons[id]=topMonth(rp.days.map(d=>d.date));rws[id]=rp.ws;}try{await WHRS.run(files[k]);}catch(e){}}
     }
-    if(Object.keys(cats).length){SP.img.forEach(x=>{if(cats[x.id])x.c=cats[x.id];});try{await spSave();}catch(e){}}
+    if(Object.keys(cats).length){SP.img.forEach(x=>{if(cats[x.id])x.c=cats[x.id];if(mons[x.id])x.m=mons[x.id];if(rws[x.id])x.rw=rws[x.id];});try{await spSave();}catch(e){}}
     const said=[];if(ros)said.push(s('gRos',{n:ros}));
     if(!res.length){gMsg=ros?s('appliedN',{x:s('gRos',{n:ros})}):s('gNoRead');lastRes={at:Date.now(),msg:gMsg};renderSp();return;}
     const j=ShotParse.merge(res),R=RSx().plan;
@@ -511,7 +525,7 @@
     let nPlan=0;
     if(res.some(r=>r.cards.length||r.attSeen)){
       const mks=new Set(Object.keys(j.att).map(d=>d.slice(0,7)));if(!mks.size)mks.add(today().slice(0,7));
-      Object.keys(R).sort().forEach(d=>{if(!mks.has(d.slice(0,7))||d>=today()||(P.startDate&&d<P.startDate))return;const p=R[d];if(!p||p.off||!(p.p||[]).length)return;if(j.att[d]||SP.att[d])return;j.att[d]='plan';nPlan++;});
+      Object.keys(R).sort().forEach(d=>{if(!mks.has(d.slice(0,7))||d>=today()||(P.startDate&&d<P.startDate))return;const p=R[d];if(!p||p.off||!(p.p||[]).length)return;if(j.att[d]||SP.att[d]||leaves[d])return;j.att[d]='plan';nPlan++;});
     }
     // keep the ids, notes and times already in the app for the same extra-time items
     const used=new Set(),fm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
@@ -530,23 +544,31 @@
       lastRes={at:Date.now(),msg:imMsg};}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}
     gMsg=imMsg;renderSp();
   }
+  const imgM=x=>x.m||(x.at?ymd(new Date(x.at)):String(x.ws||today())).slice(0,7);
+  const monTxt=mk=>new Date(+mk.slice(0,4),+mk.slice(5,7)-1,1).toLocaleDateString(t('loc2'),{month:'long',year:'numeric'});
   function gView(u){const v=h('div',{id:'rsView',onclick:()=>v.remove()},h('img',{src:u}),h('button',{class:'pri',textContent:'✕'}));document.body.append(v);}
-  async function gShare(x){try{const u=await WHRS.img(x.id);const b=await (await fetch(u)).blob();const f=new File([b],'shiftpilot-'+x.ws+'-'+x.c+'.jpg',{type:b.type||'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:(lang==='ar'?'صور السيستم ':'Work system ')+x.ws});else saveFile(f.name,b);}catch(e){}}
+  async function gShare(x){try{const u=await WHRS.img(x.id);const b=await (await fetch(u)).blob();const f=new File([b],'shiftpilot-'+imgM(x)+'-'+x.c+'-'+x.id.slice(0,4)+'.jpg',{type:b.type||'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:(lang==='ar'?'صور السيستم ':'Work system ')+imgM(x)});else saveFile(f.name,b);}catch(e){}}
+  /* one list per month: the photos uploaded here + roster photos added from the Work schedule page */
   function galBox(){
-    const list=SP.img.filter(x=>x.ws===gWs),cl=c=>(CATS().find(k=>k[0]===c)||['',c])[1];
-    const slotBox=sl=>{const its=list.filter(x=>x.sl===sl),miss=['r','x','a','b'].filter(c=>!its.some(x=>x.c===c)).map(cl);
-      return h('div',{class:'spgs'},h('div',{class:'row sp'},h('b',{textContent:sl==='s'?s('gStart'):s('gEnd')}),h('button',{disabled:gBusy,textContent:s('gUp'),onclick:()=>{gSlot=sl;gPick();}})),
-        its.length?h('div',{class:'spgi'},its.map(x=>{const im=h('img',{alt:''});WHRS.img(x.id).then(u=>{if(u)im.src=u;});im.onclick=()=>{if(im.src)gView(im.src);};
-          return h('div',{class:'spgt'},im,h('small',{textContent:cl(x.c)}),h('div',{class:'row'},h('button',{textContent:s('gSaveB'),onclick:()=>gShare(x)}),h('button',{textContent:'✕',title:s('gDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{try{const A=await claude.use('assets');await A.delete(x.id);}catch(e){}SP.img=SP.img.filter(y=>y!==x);await spSave();renderSp();})})));})):h('div',{class:'sub',textContent:s('gNone')}),
-        miss.length&&its.length?h('div',{class:'sub',style:'color:var(--ot)',textContent:s('gMiss',{c:miss.join(SEPc())})}):'');};
-    return h('details',{class:'spim',id:'spGal',open:false},h('summary',{textContent:'📸 '+s('gT')+(list.length?' ('+list.length+')':''),style:'cursor:pointer;font-weight:700'}),
-      h('div',{class:'sub',style:'margin:6px 0',textContent:s('gSub')}),
-      h('div',{class:'row'},h('button',{textContent:t('prev'),onclick:()=>{gWs=addD(gWs,-7);renderSp();}}),h('b',{textContent:s('gWk')+' '+gWs.slice(8)+'/'+gWs.slice(5,7)+' → '+addD(gWs,6).slice(8)+'/'+addD(gWs,6).slice(5,7)}),h('button',{textContent:t('next'),onclick:()=>{gWs=addD(gWs,7);renderSp();}})),
-      h('div',{class:'row',style:'margin:6px 0'},h('small',{textContent:s('xKind')}),sel(CATS(),gCat,v=>{gCat=v;})),
-      slotBox('s'),slotBox('e'));
+    const cl=c=>(CATS().find(k=>k[0]===c)||['',c])[1],by={};
+    const put=(m,x)=>{(by[m]=by[m]||[]).push(x);};
+    SP.img.forEach(x=>put(imgM(x),x));
+    ((RSx()&&RSx().weeks)||[]).forEach(w=>{if(!w.img||SP.img.some(x=>x.c==='r'&&(x.rw||x.ws)===w.ws))return;put(topMonth(Array.from({length:7},(_,i)=>addD(w.ws,i))),{id:w.img,c:'r',at:w.at,ro:1});});
+    const cur=today().slice(0,7);if(!by[cur])by[cur]=[];
+    const tile=x=>{const im=h('img',{alt:cl(x.c),loading:'lazy'});WHRS.img(x.id).then(u=>{if(u)im.src=u;}).catch(()=>{});im.onclick=()=>{if(im.src)gView(im.src);};
+      const at=x.at?ymd(new Date(x.at)):'';
+      return h('div',{class:'spgt'},im,h('small',{textContent:cl(x.c)+(at?' • '+at.slice(8)+'/'+at.slice(5,7):'')}),x.ro?h('small',{class:'sub',textContent:s('gRos2')}):'',
+        h('div',{class:'row'},h('button',{textContent:s('gSaveB'),onclick:()=>gShare(x)}),x.ro?'':h('button',{textContent:'✕',title:s('gDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{try{const A=await claude.use('assets');await A.delete(x.id);}catch(e){}SP.img=SP.img.filter(y=>y.id!==x.id);await spSave();renderSp();})})));};
+    const month=mk=>{const its=by[mk].slice().sort((a,b)=>(b.at||0)-(a.at||0)),miss=['r','x','a','b'].filter(c=>!its.some(x=>x.c===c)).map(cl),op=gOpen[mk]!=null?gOpen[mk]:mk===cur;
+      const det=h('details',{class:'spgs',ontoggle:e=>{gOpen[mk]=e.target.open;}},h('summary',{style:'cursor:pointer;font-weight:700',textContent:'📁 '+s('gMon',{m:monTxt(mk)})+' ('+its.length+')'}),
+        its.length?h('div',{class:'spgi'},its.map(tile)):h('div',{class:'sub',style:'margin-top:6px',textContent:s('gNone')}),
+        miss.length&&its.length?h('div',{class:'sub',style:'color:var(--ot);margin-top:6px',textContent:s('gMiss',{c:miss.join(SEPc())})}):'');
+      if(op)det.open=true;return det;};
+    return h('div',{id:'spGal',style:'margin-top:14px'},h('h3',{class:'dx-h',textContent:'📸 '+s('gT')}),h('div',{class:'sub',style:'margin:6px 0',textContent:s('gSub')}),
+      Object.keys(by).sort().reverse().map(month));
   }
-  const camBtn=cat=>h('button',{title:s('gUp'),textContent:'📷',onclick:()=>{gWs=wkOf(today());gSlot=null;if(sec!=='sps')go('sps');gPick(cat);}});
+  const camBtn=cat=>h('button',{title:s('gUp'),textContent:'📷',onclick:()=>{if(sec!=='sps')go('sps');gPick(cat);}});
   function jump(id){setTimeout(()=>{const e=document.getElementById(id);if(e){if(e.tagName==='DETAILS')e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'});}},120);}
   function askOther(d){if(!d)return;forceAsk.add(d);delete af[d];if(sec!=='spa')go('spa');renderSp();jump('spAsk');}
 
@@ -575,7 +597,7 @@
     const S=card('spSyncCard','🔄 '+s('nSpS'),s('pgS'));
     if(S){
       S.append(h('div',{class:'spsteps'},h('span',{textContent:s('stp1')}),h('span',{textContent:s('stp2')}),h('span',{textContent:s('stp3')})),
-        h('div',{class:'row',style:'margin:10px 0'},h('button',{class:'pri big',disabled:gBusy,textContent:gBusy?'⏳ '+gMsg:s('gReadB'),onclick:()=>{gWs=wkOf(today());gSlot=null;gPick();}})));
+        h('div',{class:'row',style:'margin:10px 0'},h('button',{class:'pri big',disabled:gBusy,textContent:gBusy?'⏳ '+gMsg:s('gReadB'),onclick:()=>{gPick();}})));
       if(!gBusy&&(lastRes||gMsg))S.append(h('div',{class:'spres'},h('b',{textContent:s('lastRes')+': '}),(lastRes&&lastRes.msg)||gMsg));
       // differences: system balance figures vs the app
       const sys=SP.bal[spM],dl=h('div',{class:'spdiff'},h('h3',{class:'dx-h',textContent:'🔍 '+s('diffT')+' — '+spM}));
@@ -727,6 +749,7 @@
     /* v17: four sections (home, work, accounts, reports) + settings; pages inside a section are tabs */
     if(!document.getElementById('homeCard')){const c=h('div',{class:'card hcard',id:'homeCard',hidden:true});const a=$('#rsBar')||$('#spHome')||$('#today');if(a)a.before(c);}
     if(D&&D.cards.indexOf('homeCard')<0)D.cards.unshift('homeCard');
+    const SX=SECTIONS.find(x=>x.id==='spx');SECTIONS.forEach(S=>{if(S!==SX)S.cards=S.cards.filter(c=>c!=='extra');});if(SX&&SX.cards.indexOf('extra')<0)SX.cards.push('extra');
     const DAY=SECTIONS.find(x=>x.id==='day'),SA=SECTIONS.find(x=>x.id==='spa');
     if(DAY&&SA)DAY.cards.forEach(c=>{if(SA.cards.indexOf(c)<0)SA.cards.push(c);});
     if(M){M.cards=M.cards.filter(c=>c!=='repHub');if(!SECTIONS.some(x=>x.id==='reps'))SECTIONS.splice(SECTIONS.indexOf(M),0,{id:'reps',icon:'📄',k:'nReps',cards:['repHub']});}
@@ -822,7 +845,7 @@
     const it=(ic,k,fn)=>h('button',{type:'button',role:'menuitem',onclick:()=>{close();fn();}},h('span',{textContent:ic}),h('span',{textContent:s(k)}));
     const fill=()=>menu.replaceChildren(h('b',{textContent:s('qT')}),
       it('✓','qAtt',()=>{askOther(today());}),
-      it('📷','qShot',()=>{go('sps');gWs=wkOf(today());gSlot=null;gPick();}),
+      it('📷','qShot',()=>{go('sps');gPick();}),
       it('🧾','qExp',()=>{go('mon');setTimeout(()=>{const i=document.querySelector('#monCard input[type=number]');if(i){i.scrollIntoView({behavior:'smooth',block:'center'});i.focus();}},250);}),
       ...(window.WHQuickX||[]).map(x=>h('button',{type:'button',role:'menuitem',onclick:()=>{close();x[2]();}},h('span',{textContent:x[0]}),h('span',{textContent:x[1]()}))),
       it('⏱','qXt',()=>{go('spx');xe={d:today(),k:'req',i:null,o:null,m:60,st:'todo',to:'bal',n:''};renderSp();jump('spXt');}));
