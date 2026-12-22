@@ -109,3 +109,10 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Annual (`yearly`): P.annQuota (30) paid days per two years; period starts at P.annFrom (default 2026-01-01, rolls every 2 years; set it to the contract start). P.annPre[period start] = days taken with no date in the calendar. Replaces P.annYr.
 - Sick: P.sickYr (5) a year; P.sickPre[year] = days taken with no date in the calendar.
 - The private link code accepts `"set":{"sickPre":{"YYYY":n},"annFrom":"YYYY-MM-DD","annPre":{"<period start>":n}}`; waits for the account's settings doc before writing.
+
+
+## v21 (2026-12-22) Adhkar section (zikr.js + adhkar-data.js)
+- New group `zk` before settings: zkm (morning/evening, auto by hour, 15:00 to 03:00 = evening), zkw (well-known but graded weak, reason shown), zkd (Quran / Sunnah supplications), zkr (ruqyah).
+- adhkar-data.js = window.WHADK {am,weak,q,s,rq}. Texts were taken verbatim from a hadith database and a Quran text file: do not retype or "fix" them by hand. Fields: k key, t title, n target (0 = no fixed number), x rows [isQuran,text] (or a/p for morning/evening), f note, m source, g grade, i chain, ix which book the chain is from, w am|pm|day|sihr.
+- Doc `zikr` {day,c:{key:n}} (field is `day`, not `date`), restarts daily, synced, in backups, left out of the undo log (idKind). Morning and evening keys are am.<k> / pm.<k>.
+- Reading fonts: ZkQ (Amiri Quran) for verses, ZkN (Noto Naskh) for the rest; text size per device in localStorage whzksz.

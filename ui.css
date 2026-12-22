@@ -603,3 +603,42 @@ button,input,select,textarea{font-family:inherit}
 .ltrx{direction:ltr;unicode-bidi:isolate}
 @media (max-width:600px){.lfCc{min-height:54px;border-radius:10px}.lfCc .ln{font-size:10px}.lfCal{gap:3px}.lfS b{font-size:18px}.lfStats{grid-template-columns:1fr 1fr}.lfT{font-size:12.5px}.lfT th,.lfT td{padding:6px}}
 @media print{.lfNb,.lfMp button{display:none}}
+
+/* ===== v21: adhkar (zikr.js) ===== */
+@font-face{font-family:"ZkQ";src:url(fonts/quran-arabic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"ZkN";src:url(fonts/naskh-arabic.woff2) format("woff2");font-display:swap}
+html[data-g=zk]{--acc:#2dd4bf;--zkc:color-mix(in srgb,#2dd4bf 45%,var(--tx))}
+html[data-g=zk] #qFab{display:none!important} /* it would sit on the counters */
+.zkHd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.zkSz{display:flex;flex:none;gap:6px}
+.zkSz button{min-width:44px;height:44px;padding:0;border:1px solid var(--bd);border-radius:12px;background:transparent;color:var(--tx);font-weight:700}
+.zkSz button:disabled{opacity:.4}
+.zkSeg{display:flex;width:100%;margin-bottom:12px}.zkSeg button{flex:1;min-height:46px}
+.zkSeg button.sel{background:var(--acc);color:#0b1220}
+.zkP{margin:0 0 6px}.zkPr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.zkPb{height:6px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--mut) 22%,transparent)}
+.zkPb i{display:block;height:100%;width:0;border-radius:9px;background:var(--acc);transition:width .25s}
+.zkR{border:0;background:transparent;color:var(--mut);font-weight:700;font-size:13px;min-height:40px;padding:4px 8px}.zkR:disabled{opacity:.4}
+.zkH{margin:20px 0 10px}.zkH h3{margin:0;color:var(--zkc)}
+.zkNote{margin:0 0 14px;padding:12px 14px;border-radius:12px;line-height:1.8;background:color-mix(in srgb,var(--acc) 11%,transparent)}
+.zk{border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;transition:border-color .2s}
+.zk.zkDone{border-color:var(--acc)}
+.zk header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.zk header h3{margin:0;font-size:15px;color:var(--mut)}
+.zkG{flex:none;font-size:13px;font-weight:700;color:var(--zkc)}
+.zkT{font-family:"ZkN",var(--ff),serif;font-size:var(--zk,23px);line-height:2.1;margin:8px 0;max-width:46em;color:var(--tx);text-align:start;overflow-wrap:break-word}
+.zkT.q{font-family:"ZkQ","ZkN",serif;font-size:calc(var(--zk,23px)*1.1);line-height:2.35}
+.zkF{margin:8px 0;font-size:14.5px;line-height:1.9;color:var(--mut)}
+.zkW{margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14.5px;line-height:1.9;background:color-mix(in srgb,#fbbf24 15%,transparent)}
+.zkC{display:flex;gap:8px;margin-top:12px}
+.zkTap{position:relative;overflow:hidden;flex:1;min-height:62px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--acc);border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--tx);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.zkTap:active{transform:scale(.98)}
+.zkTap>b,.zkTap>span{position:relative}
+.zkN{font-size:24px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}.zkL{font-size:14px;font-weight:700;color:var(--mut)}
+.zkB{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:color-mix(in srgb,var(--acc) 26%,transparent);transition:width .2s}
+.zk.zkDone .zkL{color:var(--tx)}
+.zkS{flex:none;width:48px;padding:0;border:1px solid var(--bd);border-radius:14px;background:transparent;color:var(--mut);font-weight:700;touch-action:manipulation}.zkS:disabled{opacity:.35}
+.zkSrc{margin-top:10px;min-height:44px;padding:6px 4px;border:0;background:transparent;color:var(--zkc);font-weight:700}
+.zkM{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--mut) 11%,transparent)}
+.zkM[hidden]{display:none}.zkM p{margin:0 0 8px;font-size:14.5px;line-height:1.9;direction:rtl;text-align:right}.zkM p:last-child{margin:0}
+.zkI span{font-family:"ZkN",var(--ff),serif;font-size:17px;line-height:2.1}

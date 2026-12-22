@@ -296,7 +296,7 @@
   const UK='whundo';let ulog=[];try{ulog=JSON.parse(localStorage.getItem(UK)||'[]');}catch(e){ulog=[];}
   const saveLog=()=>{try{localStorage.setItem(UK,JSON.stringify(ulog.slice(0,20)));}catch(e){}};
   const idKind=id=>{
-    if(!id||id==='settings'||id==='bkreg'||id==='roster'||id==='sp'||id==='coms'||id==='slips'||id==='oblig'||id.indexOf('a-')===0)return null;
+    if(!id||id==='settings'||id==='bkreg'||id==='roster'||id==='sp'||id==='coms'||id==='slips'||id==='oblig'||id==='zikr'||id.indexOf('a-')===0)return null;
     if(id.indexOf('v-')===0)return 'tLv';if(id.indexOf('x-')===0)return 'tX';if(id.indexOf('j-')===0)return 'tJ';if(id.indexOf('p-')===0)return 'tP';
     if(id.indexOf('ci-')===0||id.indexOf('cf-')===0)return 'tC';if(id.indexOf('e-')===0)return 'tE';if(id.indexOf('m-')===0)return 'tM';if(id.indexOf('t-')===0)return 'tT';
     return 'tDay';
