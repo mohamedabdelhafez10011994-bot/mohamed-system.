@@ -437,6 +437,7 @@
     if(j.set&&typeof j.set==='object'){const q=j.set,o={};if(q.sickPre&&typeof q.sickPre==='object'){o.sickPre={};Object.keys(q.sickPre).forEach(y=>{const n=Math.round(+q.sickPre[y]);if(/^\d{4}$/.test(y)&&n>=0&&n<=60)o.sickPre[y]=n;});}
       if(D.test(q.annFrom||''))o.annFrom=q.annFrom;
       if(q.annPre&&typeof q.annPre==='object'){o.annPre={};Object.keys(q.annPre).forEach(d=>{const n=Math.round(+q.annPre[d]);if(D.test(d)&&n>=0&&n<=120)o.annPre[d]=n;});}r.set=o;}
+    if(j.fin&&window.WHPlanD)r.fin=WHPlanD.readFin(j.fin);
     return r;
   }
   function preview(r){
@@ -455,7 +456,7 @@
     Object.keys(r.xt).forEach(id=>{const o=SP.xt[id];if(!o)pv.xt.push([id,'new']);else if(cn(o)!==cn(r.xt[id]))pv.xt.push([id,'chg']);});
     Object.keys(r.bal).forEach(mk=>{if(!SP.bal[mk]||cn(SP.bal[mk])!==cn(r.bal[mk]))pv.bal.push([mk,'chg']);});
     Object.keys(r.set||{}).forEach(k=>{const v=k==='sickPre'||k==='annPre'?Object.assign({},P[k],r.set[k]):r.set[k];if(JSON.stringify(v)!==JSON.stringify(P[k]))pv.set.push([k,'chg',v]);});
-    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length+pv.set.length;pv.r=r;return pv;
+    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length+pv.set.length+(r.fin?1:0);pv.r=r;return pv;
   }
   async function applyCode(pv){
     const r=pv.r,RS=RSx();
@@ -467,6 +468,7 @@
     Object.keys(r.bal).forEach(mk=>{SP.bal[mk]=r.bal[mk];});
     await spSave();
     for(const d of Object.keys(r.att))await applyAtt(d);
+    if(r.fin)await WHPlanD.applyFin(r.fin);
     try{renderAll();}catch(e){}
   }
   function importBox(){
@@ -795,12 +797,12 @@
     try{
       const code=readCode(await b64deflate(raw));
       // settings are changed only once the account's own settings are here, never over the defaults
-      if(code.set){let has=false;for(let i=0;i<60&&!has;i++){has=(await col.doc('settings').get()).exists&&syncAt>0;if(!has)await new Promise(r=>setTimeout(r,1000));}if(!has)return;}
+      if(code.set||code.fin){let has=false;for(let i=0;i<60&&!has;i++){has=(await col.doc('settings').get()).exists&&syncAt>0;if(!has)await new Promise(r=>setTimeout(r,1000));}if(!has)return;}
       const pv=preview(code),n=pv.n;
       if(n)await applyCode(pv);
       localStorage.removeItem('whimp');
       imMsg=n?s('lnkDone',{n:n}):s('gNoChg');
-      if(n&&n===pv.set.length)go('lvb');else{go('sps');renderSp();}
+      if(code.fin)go('plan');else if(n&&n===pv.set.length)go('lvb');else{go('sps');renderSp();}
     }catch(e){imMsg=s('imBad')+' ('+((e&&e.message)||e)+')';try{localStorage.removeItem('whimp');}catch(_){}renderSp();}
   }
   setTimeout(linkImport,1500);

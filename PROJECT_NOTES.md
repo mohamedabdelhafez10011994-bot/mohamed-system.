@@ -116,3 +116,11 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - adhkar-data.js = window.WHADK {am,weak,q,s,rq}. Texts were taken verbatim from a hadith database and a Quran text file: do not retype or "fix" them by hand. Fields: k key, t title, n target (0 = no fixed number), x rows [isQuran,text] (or a/p for morning/evening), f note, m source, g grade, i chain, ix which book the chain is from, w am|pm|day|sihr.
 - Doc `zikr` {day,c:{key:n}} (field is `day`, not `date`), restarts daily, synced, in backups, left out of the undo log (idKind). Morning and evening keys are am.<k> / pm.<k>.
 - Reading fonts: ZkQ (Amiri Quran) for verses, ZkN (Noto Naskh) for the rest; text size per device in localStorage whzksz.
+
+## v22 (2026-12-22) My plan (plan.js)
+- New page `plan` (خطتي) in the accounts group: what to do this month, a deposit box that splits money in order, ordered steps, month-by-month projection, monthly obligations by country, plan numbers. Report `plan2`.
+- Nothing is stored twice: obligations = fixed expenses `e-*` with extra fields `loc` (om|eg), `fam` (sent to family), `eco` (amount while saving mode is on, plan only); steps = savings goals `gl` and debts I owe `db`; money put aside = `gd` / `dp`.
+- Doc `plan` (no date field, in backups, not in the undo log): {ord, inc, ext, from, eco, ecoTo, m:{<id>:{mx per month, by, n, kp (keep, not a purchase), done, exp}}}.
+- `fam` obligation: a transfer logged on the family page in that month marks it paid; mvMonth drops the obligation so the money counts once.
+- calc(): income (inc+ext, or what was really logged this month if higher) minus obligations goes down the list; a shortfall carries over. `need` = extra per month for every dated step to hold.
+- Private link: update code accepts `"fin":{inc,ext,from,ecoTo,exp:[],it:[]}` with fixed keys, so opening it twice adds nothing; a matching debt/expense already logged by hand is reused.
