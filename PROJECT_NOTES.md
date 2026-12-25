@@ -124,3 +124,8 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - `fam` obligation: a transfer logged on the family page in that month marks it paid; mvMonth drops the obligation so the money counts once.
 - calc(): income (inc+ext, or what was really logged this month if higher) minus obligations goes down the list; a shortfall carries over. `need` = extra per month for every dated step to hold.
 - Private link: update code accepts `"fin":{inc,ext,from,ecoTo,exp:[],it:[]}` with fixed keys, so opening it twice adds nothing; a matching debt/expense already logged by hand is reused.
+
+## v23 (2026-12-25) Options inside a plan step
+- plan doc m[<goal>].op = up to 6 alternatives {t name, a price, n note, u https link}, .o = index of the chosen one. pick() writes the chosen price into the goal's target, so the plan counts one price only. Typing another price by hand clears the choice.
+- Link code: an `it` entry takes `o:[...]` (options; the one whose price equals `a` is chosen) and `up:1` (change a step that already exists: name, price, options; place, date and savings stay). A later link no longer reorders the list.
+- Fixed (was in v22): right after opening, before the account's data arrived, load() counted the plan as loaded and empty, so an early edit or an import could overwrite the saved plan. src()/isR() now block every write until the account has answered.

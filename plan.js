@@ -11,7 +11,7 @@
       need:'عشان تلحق كل المواعيد محتاج {a} زيادة كل شهر (عمولة أو أوفر تايم زيادة).',needT:'أول ميعاد هيتأخر: {t}. عشان تلحقه لوحده محتاج {a} زيادة كل شهر.',okAll:'ماشي على المواعيد كلها ✓',
       dT:'حوّشت كام دلوقتي؟',dS:'اكتب المبلغ، والأبلكيشن يوزعه على الحاجة اللي عليها الدور.',dB:'وزّع',dOk:'سجّل كده',dNo:'إلغاء',dPay:'سداد {t}',dSave:'تحويش {t}',dLeft:'{a} زيادة، مفيش حاجة تروح لها',dBad:'اكتب مبلغ صحيح',dDone:'اتسجل ✓',
       iT:'الترتيب',iS:'الحاجة اللي فوق بتاخد الفلوس الأول. غيّر الترتيب بالأسهم.',iNone:'مفيش حاجة في الخطة لسه.',iOf:'{a} من {b}',iFin:'متوقع {m}',iBy:'ميعادها {m}',iLate:'هتتأخر عن ميعادها ({m})',iReady:'المبلغ جاهز',iNo:'مش هتكمل بالدخل ده',iDebt:'دين',
-      iUp:'قدّم',iDn:'أخّر',iEd:'تعديل',iAmt:'المبلغ',iByL:'الميعاد',iMx:'أقصى مبلغ في الشهر',iNt:'ملاحظة',iBuy:'اشتريتها',iKeep:'خلصت',iDel:'حذف',iBuyN:'"اشتريتها" بتسجّل السعر مصروف في الشهر ده.',iDoneL:'خلصت',iBack:'رجّعها',iDebtN:'السداد والحذف من الحسابات ← الديون.',
+      iUp:'قدّم',iDn:'أخّر',iEd:'تعديل',iAmt:'المبلغ',iByL:'الميعاد',iMx:'أقصى مبلغ في الشهر',iNt:'ملاحظة',iBuy:'اشتريتها',iKeep:'خلصت',oT2:'الاختيارات',oS2:'الخطة محسوبة على اللي متعلّم عليه بس.',oLk:'صفحة المحل',oAdd:'أضف اختيار',oLkL:'لينك المحل (اختياري)',iDel:'حذف',iBuyN:'"اشتريتها" بتسجّل السعر مصروف في الشهر ده.',iDoneL:'خلصت',iBack:'رجّعها',iDebtN:'السداد والحذف من الحسابات ← الديون.',
       aT:'أضف حاجة للخطة',aN:'اسم الحاجة',aB:'إضافة',aBad:'اكتب الاسم والمبلغ',
       mT:'شهر بشهر',mM:'الشهر',mI:'الدخل',mO:'الالتزامات',mL:'للتحويش',mG:'بيروح لـ',mAll:'كل الشهور ({n})',mLess:'أول 6 شهور',mShort:'عجز {a}',
       oT:'الالتزامات الشهرية',oS:'علّم على اللي اتدفع. اللي مكتوب هنا هو نفسه المصروفات الثابتة في الحسابات.',om:'في عمان',eg:'في مصر',oNone:'مفيش التزامات',oTot:'الإجمالي',oEco:'وقت التوفير',oDay:'يوم {d}',oOnce:'مرة واحدة',oTo:'لحد {m}',oFam:'سجّل التحويل',oFamN:'بيتعلّم مدفوع لوحده لما تسجّل تحويل في صفحة تحويلات الأهل.',
@@ -27,7 +27,7 @@
       need:'To meet every date you need {a} more each month (commission or extra overtime).',needT:'First date that slips: {t}. To meet that one alone you need {a} more each month.',okAll:'On track for every date ✓',
       dT:'How much did you put aside?',dS:'Type the amount and the app gives it to the next thing in line.',dB:'Split it',dOk:'Log this',dNo:'Cancel',dPay:'Pay {t}',dSave:'Save for {t}',dLeft:'{a} left over with nowhere to go',dBad:'Enter a valid amount',dDone:'Logged ✓',
       iT:'Order',iS:'The top item gets the money first. Use the arrows to reorder.',iNone:'Nothing in the plan yet.',iOf:'{a} of {b}',iFin:'Expected {m}',iBy:'Wanted by {m}',iLate:'Will miss its date ({m})',iReady:'Money ready',iNo:'Not reachable on this income',iDebt:'Debt',
-      iUp:'Move up',iDn:'Move down',iEd:'Edit',iAmt:'Amount',iByL:'Wanted by',iMx:'Most per month',iNt:'Note',iBuy:'Bought it',iKeep:'Done',iDel:'Delete',iBuyN:'"Bought it" logs the price as an expense this month.',iDoneL:'Done',iBack:'Bring back',iDebtN:'Pay or delete it from Accounts → Debts.',
+      iUp:'Move up',iDn:'Move down',iEd:'Edit',iAmt:'Amount',iByL:'Wanted by',iMx:'Most per month',iNt:'Note',iBuy:'Bought it',iKeep:'Done',oT2:'Options',oS2:'The plan counts only the ticked one.',oLk:'Shop page',oAdd:'Add an option',oLkL:'Shop link (optional)',iDel:'Delete',iBuyN:'"Bought it" logs the price as an expense this month.',iDoneL:'Done',iBack:'Bring back',iDebtN:'Pay or delete it from Accounts → Debts.',
       aT:'Add to the plan',aN:'Name',aB:'Add',aBad:'Enter a name and an amount',
       mT:'Month by month',mM:'Month',mI:'Income',mO:'Obligations',mL:'To save',mG:'Goes to',mAll:'All months ({n})',mLess:'First 6 months',mShort:'Short by {a}',
       oT:'Monthly obligations',oS:'Tick what you have paid. These are the same fixed expenses shown in Accounts.',om:'In Oman',eg:'In Egypt',oNone:'No obligations',oTot:'Total',oEco:'When saving',oDay:'Day {d}',oOnce:'Once',oTo:'until {m}',oFam:'Log transfer',oFamN:'Ticked by itself once you log a transfer on the Family transfers page.',
@@ -46,21 +46,28 @@
   const num=(v,cb,w)=>typeof priv!=='undefined'&&priv&&v!==''&&v!=null?h('b',{class:'plHid',textContent:'•••'}):h('input',{type:'number',min:0,step:0.5,inputmode:'decimal',value:v===''||v==null?'':v,style:w?'width:'+w+'px':'',onchange:e=>{const n=parseFloat(e.target.value);cb(n>=0?n3(n):null);}});
   const sepc=()=>lang==='ar'?'، ':', ';
 
+  // alternatives for one step (e.g. two laptops): the chosen one sets the goal's price, so only one is ever counted
+  const opts=a=>(Array.isArray(a)?a:[]).filter(x=>x&&x.t&&x.a>0).slice(0,6).map(x=>{const o={t:String(x.t).slice(0,60),a:n3(x.a)};if(x.n)o.n=String(x.n).slice(0,200);if(/^https:\/\/[^\s"<>]{4,300}$/.test(x.u||''))o.u=x.u;return o;});
+
   /* ---------- the "plan" doc ---------- */
-  let PL={ord:[],m:{}},ready=false,note='';
+  let PL={ord:[],m:{}},ready='',note='';
+  // where the plan is kept right now: 'c' the account, 'l' this device only, '' the account has not answered yet.
+  // Until it has, nothing may be written: an empty plan would replace the saved one.
+  const src=()=>typeof col!=='undefined'&&col?(syncAt>0?'c':''):(window.claude&&!whWhy?'':'l');
+  const isR=()=>!!ready&&ready===src();
   const norm=d=>{d=d&&typeof d==='object'?d:{};const o={ord:Array.isArray(d.ord)?d.ord.filter(x=>/^m-[0-9a-z]+$/.test(x)):[],m:{}};
     ['inc','ext'].forEach(k=>{if(typeof d[k]==='number'&&d[k]>=0)o[k]=d[k];});['from','ecoTo'].forEach(k=>{if(YM.test(d[k]||''))o[k]=d[k];});o.eco=d.eco?1:0;
-    Object.keys(d.m||{}).forEach(i=>{if(!/^m-[0-9a-z]+$/.test(i))return;const x=d.m[i]||{},r={};if(x.mx>0)r.mx=+x.mx;if(DT.test(x.by||''))r.by=x.by;if(x.n)r.n=String(x.n).slice(0,200);if(x.kp)r.kp=1;if(DT.test(x.done||''))r.done=x.done;if(/^m-[0-9a-z]+$/.test(x.exp||''))r.exp=x.exp;o.m[i]=r;});
+    Object.keys(d.m||{}).forEach(i=>{if(!/^m-[0-9a-z]+$/.test(i))return;const x=d.m[i]||{},r={};if(x.mx>0)r.mx=+x.mx;if(DT.test(x.by||''))r.by=x.by;if(x.n)r.n=String(x.n).slice(0,200);if(x.kp)r.kp=1;const op=opts(x.op);if(op.length){r.op=op;if(Number.isInteger(x.o)&&op[x.o])r.o=x.o;}if(DT.test(x.done||''))r.done=x.done;if(/^m-[0-9a-z]+$/.test(x.exp||''))r.exp=x.exp;o.m[i]=r;});
     return o;};
   async function load(){
-    try{let d=null;
-      if(typeof col!=='undefined'&&col){if(!(syncAt>0))return false;const g=await col.doc('plan').get();d=g.exists?g.data():null;}
+    try{let d=null;const w=src();if(!w)return false;
+      if(w==='c'){const g=await col.doc('plan').get();d=g.exists?g.data():null;}
       else d=JSON.parse(localStorage.getItem('whplan')||'null');
-      ready=true;if(!d)return false;const n=norm(d);if(JSON.stringify(n)===JSON.stringify(PL))return false;PL=n;return true;
+      ready=w;if(!d)return false;const n=norm(d);if(JSON.stringify(n)===JSON.stringify(PL))return false;PL=n;return true;
     }catch(e){return false;}
   }
   async function save(){
-    if(!ready)await load();
+    if(!isR()){await load();if(!isR())return;}
     PL=norm(PL);render();
     try{if(typeof col!=='undefined'&&col)await col.doc('plan').set(PL);else localStorage.setItem('whplan',JSON.stringify(PL));}catch(e){try{setStatus('saveerr','bad');}catch(_){}}
   }
@@ -120,15 +127,27 @@
   function move(id,by){const o=items().map(x=>x.id),i=o.indexOf(id),j=i+by;if(j<0||j>=o.length)return;o.splice(j,0,o.splice(i,1)[0]);PL.ord=o;save();}
   async function bought(x){
     const q=meta(x.id);q.done=today();
-    if(!q.kp){const id=mid();q.exp=id;await saveM(id,{k:'ou',date:today(),amt:n3(x.tot),acc:'',cat:'shopping',note:x.t.slice(0,120)});}
+    if(!q.kp){const id=mid();q.exp=id;await saveM(id,{k:'ou',date:today(),amt:n3(x.tot),acc:'',cat:'shopping',note:(x.t+(q.op&&q.op[q.o]?' — '+q.op[q.o].t:'')).slice(0,120)});}
     await save();try{if(window.WHok)WHok();}catch(e){}
   }
   async function unbuy(id){const q=meta(id),e=q.exp;delete q.done;delete q.exp;if(e&&mny[e])await delM([e]);await save();}
+  async function pick(id,i){const q=meta(id),o=(q.op||[])[i];if(!o)return;q.o=i;const g=clone(mny[id]);g.target=o.a;await saveM(id,g);await save();}
+  let no={t:'',a:'',u:''};
+  function optBox(x){
+    const op=x.q.op||[];if(x.k!=='gl'||(!op.length&&ed!==x.id))return '';
+    return h('div',{class:'plE plOp'},op.length?[h('b',{textContent:s('oT2')}),h('div',{class:'sub',textContent:s('oS2')})]:'',
+      op.map((o,i)=>h('div',{class:'plOr'+(x.q.o===i?' sel':'')},
+        h('label',{},h('input',{type:'radio',name:'plo-'+x.id,checked:x.q.o===i,onchange:()=>pick(x.id,i)}),h('span',{class:'plOn'},h('b',{textContent:o.t}),o.n?h('span',{class:'sub',textContent:o.n}):''),h('b',{textContent:money(o.a)})),
+        h('div',{class:'row'},o.u?h('a',{href:o.u,target:'_blank',rel:'noopener noreferrer',textContent:s('oLk')+' ↗'}):'',
+          ed===x.id?h('button',{type:'button',textContent:s('iDel'),onclick:ev=>cf2(ev.currentTarget,()=>{const q=meta(x.id);q.op.splice(i,1);if(q.o===i)delete q.o;else if(q.o>i)q.o--;save();})}):''))),
+      ed===x.id?h('div',{},h('div',{class:'grid2',style:'margin-top:8px'},fld(s('aN'),h('input',{type:'text',maxLength:60,value:no.t,oninput:e=>{no.t=e.target.value;}})),fld(s('iAmt'),h('input',{type:'number',min:0,step:0.5,inputmode:'decimal',value:no.a,oninput:e=>{no.a=e.target.value;}})),fld(s('oLkL'),h('input',{type:'url',value:no.u,oninput:e=>{no.u=e.target.value.trim();}}))),
+        h('button',{type:'button',style:'margin-top:8px',textContent:'+ '+s('oAdd'),onclick:()=>{if(!no.t.trim()||!(+no.a>0))return;const q=meta(x.id);q.op=(q.op||[]).concat({t:no.t.trim(),a:+no.a,u:no.u});no={t:'',a:'',u:''};save();}})):'');
+  }
   function itemRow(x,i,n,C){
     const f=C.fin[x.id],p=Math.min(100,x.tot>0?x.got/x.tot*100:0),rdy=x.rem<=0;
     const st=rdy?s('iReady'):(!f?s('iNo'):s('iFin',{m:mName(f)}));
     const ar=(tx,l,d,off)=>h('button',{type:'button',class:'plA',title:l,ariaLabel:l+': '+x.t,textContent:tx,disabled:off,onclick:()=>move(x.id,d)});
-    const box=h('div',{class:'plI'+(rdy?' rdy':'')},
+    const ob=optBox(x),box=h('div',{class:'plI'+(rdy?' rdy':'')},
       h('div',{class:'plN',textContent:String(i+1)}),
       h('div',{class:'plB'},
         h('div',{class:'row sp'},h('b',{textContent:x.t}),h('b',{textContent:money(x.tot)})),
@@ -136,14 +155,14 @@
         h('div',{class:'plM'},x.k==='db'?h('span',{class:'tag',textContent:s('iDebt')}):'',x.got>0?h('span',{textContent:s('iOf',{a:money(x.got),b:money(x.tot)})}):'',
           h('span',{class:rdy?'okc':(f?'':'bad'),textContent:st}),x.by&&!rdy?h('span',{class:x.late?'wrn':'',textContent:s(x.late?'iLate':'iBy',{m:mName(x.by.slice(0,7))})}):''),
         x.q.n?h('div',{class:'sub',textContent:x.q.n}):''),
-      h('div',{class:'plC'},ar('▲',s('iUp'),-1,i===0),ar('▼',s('iDn'),1,i===n-1),h('button',{type:'button',class:'plA',title:s('iEd'),ariaLabel:s('iEd')+': '+x.t,textContent:'✎',onclick:()=>{ed=ed===x.id?'':x.id;render();}})));
+      h('div',{class:'plC'},ar('▲',s('iUp'),-1,i===0),ar('▼',s('iDn'),1,i===n-1),h('button',{type:'button',class:'plA',title:s('iEd'),ariaLabel:s('iEd')+': '+x.t,textContent:'✎',onclick:()=>{ed=ed===x.id?'':x.id;no={t:'',a:'',u:''};render();}})),ob);
     if(ed!==x.id&&!(rdy&&x.k==='gl'))return box;
     const acts=x.k==='gl'?[h('button',{type:'button',class:rdy?'pri':'',textContent:s(x.q.kp?'iKeep':'iBuy'),onclick:ev=>cf2(ev.currentTarget,()=>bought(x))})]:[];
     if(ed!==x.id){box.append(h('div',{class:'plE'},h('div',{class:'row'},acts)));return box;}
     const g=x.k==='gl'?mny[x.id]:null;
     if(g)acts.push(h('button',{type:'button',textContent:s('iDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{delete PL.m[x.id];PL.ord=PL.ord.filter(y=>y!==x.id);ed='';await delM([x.id].concat(mlist('gd').filter(y=>mny[y].goal===x.id)));await save();})}));
     box.append(h('div',{class:'plE'},h('div',{class:'grid2'},
-      g?fld(s('iAmt'),num(g.target,v=>{if(v>0){const k=clone(g);k.target=v;saveM(x.id,k);}})):'',
+      g?fld(s('iAmt'),num(g.target,v=>{if(v>0){const k=clone(g),q=x.q;k.target=v;if(q.op&&q.op[q.o]&&q.op[q.o].a!==v){delete q.o;save();}saveM(x.id,k);}})):'',
       fld(s('iByL'),h('input',{type:'date',value:x.by,onchange:e=>{const v=e.target.value||'',k=clone(mny[x.id]);if(g)k.date=v;else k.due=v;saveM(x.id,k);}})),
       fld(s('iMx'),num(x.q.mx||'',v=>{const q=meta(x.id);if(v>0)q.mx=v;else delete q.mx;save();})),
       fld(s('iNt'),h('input',{type:'text',maxLength:200,value:x.q.n||'',onchange:e=>{meta(x.id).n=e.target.value.trim();save();}}))),
@@ -242,13 +261,14 @@
       if(DT.test(x.dt||'')){e.rec=false;e.date=x.dt;}else{e.rec=true;e.day=Math.min(31,Math.max(1,+x.d||1));e.sm=YM.test(x.sm||'')?x.sm:thisM();if(YM.test(x.em||''))e.em=x.em;}
       if(x.f)e.fam=1;if(typeof x.e==='number'&&x.e>=0)e.eco=n3(x.e);r.exp.push({id:'e-pl'+x.k,e:e});});
     (f.it||[]).forEach(x=>{if(!x||!key(x.k)||!x.t||!(x.a>0))return;const by=DT.test(x.by||'')?x.by:'',m={};if(x.mx>0)m.mx=n3(x.mx);if(x.n)m.n=S(x.n,200);if(x.kp)m.kp=1;if(by)m.by=by;
-      r.it.push({id:'m-pl'+x.k,m:m,v:x.r==='db'?{k:'db',who:S(x.t,60),dir:'they',amt:n3(x.a),date:today(),due:by,acc:'',note:''}:{k:'gl',title:S(x.t,60),target:n3(x.a),date:by}});});
+      const op=opts(x.o);if(op.length){m.op=op;m.o=Math.max(0,op.findIndex(o=>Math.abs(o.a-x.a)<0.0005));}
+      r.it.push({id:'m-pl'+x.k,m:m,up:x.up?1:0,v:x.r==='db'?{k:'db',who:S(x.t,60),dir:'they',amt:n3(x.a),date:today(),due:by,acc:'',note:''}:{k:'gl',title:S(x.t,60),target:n3(x.a),date:by}});});
     ['inc','ext'].forEach(k=>{if(f[k]>=0)r[k]=+f[k];});['from','ecoTo'].forEach(k=>{if(YM.test(f[k]||''))r[k]=f[k];});
     return r.exp.length||r.it.length?r:null;
   }
   async function applyFin(r){
-    for(let i=0;i<60&&!ready;i++){await load();if(!ready)await new Promise(z=>setTimeout(z,1000));}
-    if(!ready)throw new Error('sync');
+    for(let i=0;i<60;i++){await load();if(isR())break;await new Promise(z=>setTimeout(z,1000));}
+    if(!isR())throw new Error('sync');
     const had=[],ord=[];
     for(const x of r.exp){if(exps[x.id])continue;
       const old=x.e.rec&&Object.keys(exps).find(i=>exps[i].rec&&!exps[i].em&&Math.abs(exps[i].amt-x.e.amt)<0.0005&&share(exps[i].title,x.e.title));
@@ -256,10 +276,12 @@
     for(const x of r.it){let id=x.id;
       if(!mny[id]){
         const c=mlist(x.v.k).filter(i=>i.indexOf('m-pl')!==0&&ord.indexOf(i)<0);
-        const old=x.v.k==='db'?(c.filter(i=>mny[i].dir==='they'&&mny[i].amt-dpOf(i)>0.0005).find(i=>share(mny[i].who,x.v.who))||c.filter(i=>mny[i].dir==='they'&&mny[i].amt-dpOf(i)>0.0005).find(i=>Math.abs(mny[i].amt-x.v.amt)<0.0005)):c.find(i=>nz(mny[i].title)===nz(x.v.title));
-        if(old){id=old;had.push(x.v.k==='db'?mny[old].who:mny[old].title);}else await saveM(id,x.v);}
+        const old=x.v.k==='db'?(c.filter(i=>mny[i].dir==='they'&&mny[i].amt-dpOf(i)>0.0005).find(i=>share(mny[i].who,x.v.who))||c.filter(i=>mny[i].dir==='they'&&mny[i].amt-dpOf(i)>0.0005).find(i=>Math.abs(mny[i].amt-x.v.amt)<0.0005)):c.find(i=>nz(mny[i].title)===nz(x.v.title)||(x.up&&share(mny[i].title,x.v.title)));
+        if(old){id=old;if(!x.up)had.push(x.v.k==='db'?mny[old].who:mny[old].title);}else await saveM(id,x.v);}
+      // "up": the link changes a step that is already there (name, price, options); its place, date and savings stay
+      if(x.up&&mny[id]&&mny[id].k==='gl'){const g=clone(mny[id]);g.title=x.v.title;g.target=x.v.target;await saveM(id,g);const q=meta(id);['op','o','n'].forEach(k=>{if(x.m[k]!=null)q[k]=x.m[k];else delete q[k];});}
       ord.push(id);if(!PL.m[id]||!Object.keys(PL.m[id]).length)PL.m[id]=x.m;}
-    PL.ord=ord.concat(PL.ord.filter(i=>ord.indexOf(i)<0));
+    PL.ord=PL.ord.length?PL.ord.concat(ord.filter(i=>PL.ord.indexOf(i)<0)):ord;
     ['inc','ext','from','ecoTo'].forEach(k=>{if(r[k]!=null&&PL[k]==null)PL[k]=r[k];});if(r.ecoTo)PL.eco=1;
     note=s('impOk')+(had.length?' '+s('impHad',{x:had.join(sepc())}):'');obM='';
     await save();
@@ -277,7 +299,7 @@
   }
   const ra=renderAll;renderAll=function(){ra.apply(this,arguments);safe(renderBg)();safe(homeChip)();};
   let last='';const rn=renderNav;renderNav=function(){rn.apply(this,arguments);if(sec!==last){if(last==='plan')note='';last=sec;safe(render)();safe(homeChip)();}};
-  const al=applyLang;applyLang=function(){names();al.apply(this,arguments);safe(renderBg)();safe(homeChip)();};
+  const al=applyLang;applyLang=function(){names();al.apply(this,arguments);if(!isR())tick();safe(renderBg)();safe(homeChip)();};
   const bk0=bkData;bkData=function(){const o=JSON.parse(bk0.apply(this,arguments));o.docs=o.docs||{};o.docs.plan=PL;return JSON.stringify(o);};
   const dr0=window.WHDocsRestore;window.WHDocsRestore=async function(d){if(dr0)await dr0.apply(this,arguments);try{if(d&&d.plan&&typeof d.plan==='object'){PL=norm(d.plan);await save();renderAll();}}catch(e){}};
   safe(mount)();
