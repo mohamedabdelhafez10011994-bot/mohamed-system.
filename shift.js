@@ -13,7 +13,7 @@
   const RSx=()=>(window.WHRS?WHRS.get():{weeks:[],plan:{}});
   const planOf=d=>RSx().plan[d]||null;
   const L={ar:{
-    nSp:'الأوفر تايم والرصيد',gHome:'الرئيسية',gRep:'التقارير',gMeS:'الحسابات',nReps:'كل التقارير',nMonS:'ملخص الشهر',hiM:'صباح الخير',hiE:'مساء الخير',hToday:'دوامك النهارده',hOff:'النهارده راحة',hNoPlan:'مفيش دوام متسجل للنهارده',hWork:'الدوام',hWorkS:'ساعات الشهر من {r} في الجدول',hOt:'الأوفر المتوقع',hOtS:'ساعات أوفر الشهر ده',hSal:'المرتب',hSalS:'المتوقع للشهر',hExp:'المصاريف',hExpS:'اللي خرج الشهر ده',hDbt:'الديون',hDbtS:'عليك {a} • ليك {b}',hRep:'التقارير',hRepS:'تقارير جاهزة للطباعة',hNoPay:'ضيف مرتبك',qT:'إضافة سريعة',qAtt:'سجّل حضور النهارده',qShot:'ارفع صور السيستم',qExp:'ضيف مصروف',qXt:'ضيف وقت إضافي',kAll:'الكل',nSpA:'الحضور',nSpX:'الوقت الإضافي',nSpS:'المطابقة مع السيستم',pgA:'كل يوم من الشهر: الدوام المجدول قدام اللي اشتغلته فعلًا. اليوم اللي مش متأكد يتسألك عنه فوق.',pgX:'الطلبات اللي بتسجلها على السيستم (وقت زيادة، مطار، اجتماع) وحالتها: معتمد، مستني موافقة، مرفوض.',pgB:'حسبة الشهر زي السيستم بالظبط: الأوفر الليلي + الرصيد اللي ما اترجعش = اللي هيتدفعلك أوفر تايم.',pgS:'هنا بس ترفع صور سيستم الشغل (الجدول، الوقت الإضافي، الحضور، الرصيد). الأبلكيشن بيقراها ويضيفها لوحده، وبيقولك إيه اللي اتغير وإيه المختلف عن حسابه.',stp1:'١. ارفع الصور',stp2:'٢. الأبلكيشن بيقراها ويضيفها',stp3:'٣. شوف الفروقات',lastRes:'آخر تحديث',diffT:'الفروقات بين الأبلكيشن والسيستم',appV:'الأبلكيشن {v}',diffNone:'كل أرقام الرصيد مطابقة للسيستم ✓',diffNoSys:'لسه مرفعتش صورة الرصيد للشهر ده.',advT:'متقدم: كود تحديث',gSaveB:'⬇ تنزيل',appliedN:'✓ اتضاف للأبلكيشن: {x}',chgNew:'{n} جديد',chgUpd:'{n} اتعدل',nReps:'التقارير',gMe:'الحسابات الشخصية',kTx:'المعاملات',kDbt:'الديون',kGl:'الأهداف',kAcc:'الحسابات',kSlip:'كشف الشركة',kYr:'السنة',kSal:'المرتب',
+    nSp:'الأوفر تايم والرصيد',gHome:'الرئيسية',gRep:'التقارير',gMeS:'الحسابات',nReps:'كل التقارير',nMonS:'ملخص الشهر',hiM:'صباح الخير',hiE:'مساء الخير',hToday:'دوامك النهارده',hOff:'النهارده راحة',hNoPlan:'مفيش دوام متسجل للنهارده',hWork:'الدوام',hWorkS:'ساعات الشهر من {r} في الجدول',hOt:'الأوفر المتوقع',hOtS:'ساعات أوفر الشهر ده',hSal:'المرتب',hSalS:'المتوقع للشهر',hExp:'المصاريف',hExpS:'اللي خرج الشهر ده',hDbt:'الديون',hDbtS:'عليك {a} • ليك {b}',hRep:'التقارير',hRepS:'تقارير جاهزة للطباعة',hNoPay:'ضيف مرتبك',qT:'إضافة سريعة',qAtt:'سجّل حضور النهارده',qShot:'ارفع صور السيستم',qExp:'ضيف مصروف',qXt:'ضيف وقت إضافي',kAll:'الكل',nSpA:'الحضور',nSpX:'الوقت الإضافي والحضور',nSpS:'المطابقة مع السيستم',pgA:'كل يوم من الشهر: الدوام المجدول قدام اللي اشتغلته فعلًا. اليوم اللي مش متأكد يتسألك عنه فوق.',pgX:'نفس صفحة My extra time and attendance في السيستم بالظبط: الحضور، الوقت الإضافي، الرصيد. ارفع صورها مرة أو اتنين في الأسبوع، والجديد بيتضاف والقديم بيتحدث لوحده من غير تكرار.',pgB:'حسبة الشهر زي السيستم بالظبط: الأوفر الليلي + الرصيد اللي ما اترجعش = اللي هيتدفعلك أوفر تايم.',pgS:'هنا بس ترفع صور سيستم الشغل (الجدول، الوقت الإضافي، الحضور، الرصيد). الأبلكيشن بيقراها ويضيفها لوحده، وبيقولك إيه اللي اتغير وإيه المختلف عن حسابه.',stp1:'١. ارفع الصور',stp2:'٢. الأبلكيشن بيقراها ويضيفها',stp3:'٣. شوف الفروقات',lastRes:'آخر تحديث',diffT:'الفروقات بين الأبلكيشن والسيستم',appV:'الأبلكيشن {v}',diffNone:'كل أرقام الرصيد مطابقة للسيستم ✓',diffNoSys:'لسه مرفعتش صورة الرصيد للشهر ده.',advT:'متقدم: كود تحديث',gSaveB:'⬇ تنزيل',appliedN:'✓ اتضاف للأبلكيشن: {x}',chgNew:'{n} جديد',chgUpd:'{n} اتعدل',nReps:'التقارير',gMe:'الحسابات الشخصية',kTx:'المعاملات',kDbt:'الديون',kGl:'الأهداف',kAcc:'الحسابات',kSlip:'كشف الشركة',kYr:'السنة',kSal:'المرتب',
     askBtn:'✓ أكّد الحضور والانصراف',askPick:'أكّد يوم تاني',askEditT:'تعديل التأكيد',
     gT:'صور السيستم',gSub:'أي صورة ترفعها بتتقري وتتضاف، وبعدها بتتحفظ لوحدها في قايمة الشهر بتاعها. تقدر تنزّل أي صورة أو تمسحها.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور الرصيد أو الوقت الإضافي أو الحضور أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت البيانات، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',lnkDone:'✓ اتضافت البيانات اللي بعتهالك Claude ({n} تحديث). الأرقام دلوقتي زي السيستم.',gReadB:'📷 اقرا صور السيستم',
     gMon:'حفظ صور شهر {m}',gRos2:'من جدول الدوام',cMan:'تعديل يدوي',gUp:'📷 ارفع صور',gBusy:'بنحفظ الصور…',gNone:'لسه مفيش صور للشهر ده',gDel:'حذف',gShare:'ابعت',gDone:'اتحفظت {n} صورة ✓',
@@ -26,10 +26,10 @@
     askDone:'اتسجل ✓',askEdit:'تعديل',askClear:'إلغاء التأكيد',
     pDeep:'ليلي 1-5',pEarly:'باكر 5-8',pOffice:'مكتب 8-10م',pLate:'متأخر 10م-1',
     kCore:'أساسي',kCallin:'استدعاء (للرصيد)',kCallinOff:'استدعاء من ساعات المكتب',kOncall:'تحت الطلب',kOff:'راحة',
-    balT:'رصيدي — {m}',bLeft:'متبقي يترد',bCov:'تغطية في الجدول',bReq:'طلبات وتأخير',bAir:'رحلات مطار',bHand:'يدوي',bBack:'اترد',bOt:'أوفر تايم',bDeep:'أوفر تايم ليلي',bSys:'السيستم: {v}',bEst:'تقديري',bNoSys:'من السيستم',
+    balT:'رصيدي — {m}',bLeft:'متبقي يترد',bCov:'تغطية في الجدول',bReq:'تأخير وطلبات وحضور',bAir:'رحلات مطار',bHand:'يدوي',bBack:'اترد',bOt:'أوفر تايم',bDeep:'أوفر تايم ليلي',bSys:'السيستم: {v}',bEst:'تقديري',bNoSys:'من السيستم',
     balNote:'الرصيد = التغطية + الطلبات + رحلات المطار + اليدوي − اللي اترد. اللي ما يترجعش لحد آخر الشهر بيتدفع أوفر تايم.',
     sumT:'ملخص الشهر',sWorked:'ساعات العمل الفعلية',sWorkedSub:'الدوامات المتأكدة + الوقت الإضافي المعتمد',sUnconf:'مستني تأكيد (من الجدول)',sPend:'وقت إضافي معلق',sRost:'ساعات الجدول لحد النهارده',sPay:'الأوفر المتوقع آخر الشهر',sPaySub:'ليلي {d} + الرصيد {b}',sRate:'بسعر {r} للساعة',
-    xT:'سجل الوقت الإضافي',xAdd:'+ إضافة',xNone:'مفيش وقت إضافي الشهر ده',xDate:'اليوم',xKind:'النوع',xFrom:'من',xTo:'لحد',xMins:'المدة',xSt:'الحالة',xTo2:'بيروح فين',xNote:'ملاحظة',xSave:'حفظ',xCancel:'إلغاء',xDel:'حذف',xEdit:'تعديل',
+    xT:'وقتي الإضافي الشهر ده',rcT:'حضوري: إرسال السبب',rcS:'الأيام اللي البصمة مبيّنة فيها تأخير أو خروج بدري أو متأخر أو بصمة ناقصة. الوقت بيتحسب بعد ما الإدارة تقبل السبب.',rcNone:'مفيش بنود حضور متسجلة للشهر ده',rcSent:'اتبعت',rcRev:'اتراجع',rcMin:'{m} دقيقة',rcP:'المخطط',rcI:'دخول',rcO:'خروج',rcNR:'مش متسجل',rcAcc:'المقبول',rk_late_out:'خرج متأخر',rk_late_in:'متأخر',rk_early:'خرج بدري',rk_early_in:'جه بدري',rk_miss:'بصمة ناقصة',rk_out:'خارج الدوام',rk_other:'ملاحظة',imRc:'بنود الحضور',kFa:'من حضوري',xOut:'{m} خارج الجدول',xRq:'{m} مطلوبة',xBk:'{m} اترد',xOtC:'أوفر تايم',xDeepN:'ليلي: بيتدفع أوفر تايم',xBr:'للرصيد: الراحة هتقل {m} دقيقة بين {a} و{b}، وأقل راحة {s} دقيقة',xHw:'للرصيد: ساعات {d} اتشغلت خلاص ومبتتغيرش',xDn:'{n} دقيقة ليلي بتتدفع أوفر تايم',xCnt:'{n} بند',xUp:'📷 ارفع صور القايمة',xLost:'⚠ مقدرتش أقرا تاريخ: {x}. غالبًا زرار الجرس مغطي التاريخ، صوّر البند ده تاني بعد ما تحرّك الصفحة شوية.',xPh:'📁 الصور المحفوظة',xFiled:'✓ قدّمته على السيستم',xWd:'↩ سحب',xMon:'الشهر ده، لسه بيترد',xMonP:'الشهر ده خلص، واللي ما اترجعش بيتدفع أوفر تايم',xAt:'أرقام السيستم، آخر قراية {d}',xCalc:'من حساب الأبلكيشن، لسه مفيش صورة رصيد للشهر ده',xAdd:'+ إضافة',xNone:'مفيش وقت إضافي الشهر ده',xDate:'اليوم',xKind:'النوع',xFrom:'من',xTo:'لحد',xMins:'المدة',xSt:'الحالة',xTo2:'بيروح فين',xNote:'ملاحظة',xSave:'حفظ',xCancel:'إلغاء',xDel:'حذف',xEdit:'تعديل',
     kReq:'طلبي',kAir:'رحلة مطار',kMeet:'اجتماع',kHand:'يدوي',kBack:'اترد (أخدته من الرصيد)',
     stOk:'معتمد',stWait:'مستني الموافقة',stNo:'مرفوض',stTodo:'لسه ما اتقدمش',toBal:'للرصيد',toOt:'أوفر تايم ليلي',
     xTodoW:'{n} طلب لسه ما اتقدمش على السيستم (لازم خلال 24 ساعة من الدوام)',
@@ -47,7 +47,7 @@
     rBasisTxt:'اليوم بيتقسم لفترات: ليلي 1-5 ص، باكر 5-8 ص، مكتب 8 ص-10 م، متأخر 10 م-1 ص. أي ساعات في الجدول بين 1 و5 الفجر (في الدوام الأساسي) أوفر تايم ليلي بيتدفع، ومعاها الطلبات المعتمدة "ليلي". الرصيد = التغطية + الطلبات + رحلات المطار + اليدوي − اللي اترد، واللي ما يترجعش آخر الشهر بيتدفع أوفر تايم. القطع اللي بعد نص الليل بتتنسب ليوم بداية الدوام. ساعات العمل الفعلية = الدوامات المتأكدة (من البصمة أو التأكيد) + الوقت الإضافي المعتمد خارج الدوام.',
     rMoney:'المبلغ المتوقع',rH:'س',noData:'مفيش بيانات',total:'الإجمالي',inT:'الداخل',outT:'الخارج',netT:'الصافي',accT:'الحسابات',dbtT:'الديون',dMe:'ليا',dThey:'عليا',dPaid:'اتدفع',dLeft:'الباقي',due:'الاستحقاق'
   },en:{
-    nSp:'Overtime & balance',gHome:'Home',gRep:'Reports',gMeS:'Accounts',nReps:'All reports',nMonS:'Month summary',hiM:'Good morning',hiE:'Good evening',hToday:'Your shift today',hOff:'Day off today',hNoPlan:'No shift saved for today',hWork:'Work',hWorkS:'Hours this month of {r} rostered',hOt:'Expected overtime',hOtS:'Overtime hours this month',hSal:'Salary',hSalS:'Expected this month',hExp:'Expenses',hExpS:'Money out this month',hDbt:'Debts',hDbtS:'You owe {a} • owed to you {b}',hRep:'Reports',hRepS:'Ready-to-print reports',hNoPay:'Add your salary',qT:'Quick add',qAtt:"Log today's attendance",qShot:'Upload system screenshots',qExp:'Add an expense',qXt:'Add extra time',kAll:'All',nSpA:'Attendance',nSpX:'Extra time',nSpS:'Match with the system',pgA:'Every day of the month: the rostered shift next to what you actually worked. A day the app is unsure of is asked at the top.',pgX:'The requests you file in the work system (time beyond the shift, airport, meetings) and their status: approved, awaiting, rejected.',pgB:'The month worked out exactly like the work system: deep-night overtime + balance not given back = the overtime you get paid.',pgS:'Upload the work system screenshots here only (roster, extra time, attendance, balance). The app reads and adds them by itself, and tells you what changed and what differs from its own numbers.',stp1:'1. Upload the screenshots',stp2:'2. The app reads and adds them',stp3:'3. See the differences',lastRes:'Last update',diffT:'Differences between the app and the system',appV:'app {v}',diffNone:'All balance figures match the system ✓',diffNoSys:'No balance screenshot uploaded for this month yet.',advT:'Advanced: update code',gSaveB:'⬇ Download',appliedN:'✓ Added to the app: {x}',chgNew:'{n} new',chgUpd:'{n} updated',nReps:'Reports',gMe:'Personal accounts',kTx:'Transactions',kDbt:'Debts',kGl:'Goals',kAcc:'Accounts',kSlip:'Company payslip',kYr:'Year',kSal:'Salary',
+    nSp:'Overtime & balance',gHome:'Home',gRep:'Reports',gMeS:'Accounts',nReps:'All reports',nMonS:'Month summary',hiM:'Good morning',hiE:'Good evening',hToday:'Your shift today',hOff:'Day off today',hNoPlan:'No shift saved for today',hWork:'Work',hWorkS:'Hours this month of {r} rostered',hOt:'Expected overtime',hOtS:'Overtime hours this month',hSal:'Salary',hSalS:'Expected this month',hExp:'Expenses',hExpS:'Money out this month',hDbt:'Debts',hDbtS:'You owe {a} • owed to you {b}',hRep:'Reports',hRepS:'Ready-to-print reports',hNoPay:'Add your salary',qT:'Quick add',qAtt:"Log today's attendance",qShot:'Upload system screenshots',qExp:'Add an expense',qXt:'Add extra time',kAll:'All',nSpA:'Attendance',nSpX:'Extra time & attendance',nSpS:'Match with the system',pgA:'Every day of the month: the rostered shift next to what you actually worked. A day the app is unsure of is asked at the top.',pgX:'The same page as My extra time and attendance in the work system: attendance, extra time, balance. Upload its screenshots once or twice a week: new items are added and old ones updated, never doubled.',pgB:'The month worked out exactly like the work system: deep-night overtime + balance not given back = the overtime you get paid.',pgS:'Upload the work system screenshots here only (roster, extra time, attendance, balance). The app reads and adds them by itself, and tells you what changed and what differs from its own numbers.',stp1:'1. Upload the screenshots',stp2:'2. The app reads and adds them',stp3:'3. See the differences',lastRes:'Last update',diffT:'Differences between the app and the system',appV:'app {v}',diffNone:'All balance figures match the system ✓',diffNoSys:'No balance screenshot uploaded for this month yet.',advT:'Advanced: update code',gSaveB:'⬇ Download',appliedN:'✓ Added to the app: {x}',chgNew:'{n} new',chgUpd:'{n} updated',nReps:'Reports',gMe:'Personal accounts',kTx:'Transactions',kDbt:'Debts',kGl:'Goals',kAcc:'Accounts',kSlip:'Company payslip',kYr:'Year',kSal:'Salary',
     askBtn:'✓ Confirm arrival and leaving',askPick:'Confirm another day',askEditT:'Edit confirmation',
     gT:'Work system photos',gSub:'Every photo you upload is read, added, then saved by itself in the list of its month. You can download or delete any of them.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Data read, everything in it already matches the app ✓',lnkDone:'✓ The data Claude sent you was added ({n} updates). The numbers now match the system.',gReadB:'📷 Read work system screenshots',
     gMon:'Saved photos — {m}',gRos2:'from Work schedule',cMan:'Edited by hand',gUp:'📷 Upload photos',gBusy:'Saving the photos…',gNone:'No photos for this month yet',gDel:'Delete',gShare:'Send',gDone:'Saved {n} photo(s) ✓',
@@ -60,10 +60,10 @@
     askDone:'Saved ✓',askEdit:'Edit',askClear:'Undo confirmation',
     pDeep:'Deep night 1-5',pEarly:'Early 5-8',pOffice:'Office 8am-10pm',pLate:'Late 10pm-1',
     kCore:'Core',kCallin:'Call-in (to balance)',kCallinOff:'Call-in, taken off the office',kOncall:'On call',kOff:'Off',
-    balT:'My balance — {m}',bLeft:'Still to be given back',bCov:'Coverage in the roster',bReq:'Took longer and requests',bAir:'Airport trips',bHand:'By hand',bBack:'Given back',bOt:'Overtime',bDeep:'Deep night overtime',bSys:'System: {v}',bEst:'estimate',bNoSys:'from the work system',
+    balT:'My balance — {m}',bLeft:'Still to be given back',bCov:'Coverage in the roster',bReq:'Took longer, requests and attendance',bAir:'Airport trips',bHand:'By hand',bBack:'Given back',bOt:'Overtime',bDeep:'Deep night overtime',bSys:'System: {v}',bEst:'estimate',bNoSys:'from the work system',
     balNote:'Balance = coverage + requests + airport trips + by hand − given back. What is not given back by month end is paid as overtime.',
     sumT:'Month summary',sWorked:'Actual hours worked',sWorkedSub:'confirmed shifts + approved extra time',sUnconf:'Waiting for confirmation (roster)',sPend:'Extra time pending',sRost:'Roster hours up to today',sPay:'Expected overtime at month end',sPaySub:'deep night {d} + balance {b}',sRate:'at {r} per hour',
-    xT:'Extra time log',xAdd:'+ Add',xNone:'No extra time this month',xDate:'Day',xKind:'Type',xFrom:'From',xTo:'To',xMins:'Duration',xSt:'Status',xTo2:'Goes to',xNote:'Note',xSave:'Save',xCancel:'Cancel',xDel:'Delete',xEdit:'Edit',
+    xT:'My extra time this month',rcT:'My attendance: send the reason',rcS:'Days the fingerprint shows you late, out early, out late, in early or with a punch missing. Time worked is counted once the reason is accepted.',rcNone:'No attendance items saved for this month',rcSent:'Sent',rcRev:'Reviewed',rcMin:'{m} min',rcP:'Planned',rcI:'In',rcO:'Out',rcNR:'not recorded',rcAcc:'Accepted',rk_late_out:'Stayed late',rk_late_in:'Late',rk_early:'Left early',rk_early_in:'Came early',rk_miss:'Missing punch',rk_out:'Outside the shift',rk_other:'Remark',imRc:'Attendance items',kFa:'From my attendance',xOut:'{m} outside the roster',xRq:'{m} requested',xBk:'{m} given back',xOtC:'Overtime',xDeepN:'Deep night: paid as overtime',xBr:'Into the balance: breaks {m} min between {a} and {b}; the shortest break is {s}',xHw:'Into the balance: hours already worked on {d} are not changed',xDn:'{n} min of Deep night paid as overtime',xCnt:'{n} items',xUp:'📷 Upload the list photos',xLost:'⚠ Could not read the day of: {x}. The bell button probably covers it; scroll a little and take that part again.',xPh:'📁 Saved photos',xFiled:'✓ Filed in the system',xWd:'↩ Withdraw',xMon:'This month — still being given back',xMonP:'This month is over; what was not given back is paid as overtime',xAt:'System figures, last read {d}',xCalc:'Worked out by the app, no balance photo for this month yet',xAdd:'+ Add',xNone:'No extra time this month',xDate:'Day',xKind:'Type',xFrom:'From',xTo:'To',xMins:'Duration',xSt:'Status',xTo2:'Goes to',xNote:'Note',xSave:'Save',xCancel:'Cancel',xDel:'Delete',xEdit:'Edit',
     kReq:'My request',kAir:'Airport trip',kMeet:'Meeting',kHand:'By hand',kBack:'Given back (time off)',
     stOk:'Approved',stWait:'Awaiting approval',stNo:'Rejected',stTodo:'Not filed yet',toBal:'Into the balance',toOt:'Deep night overtime',
     xTodoW:'{n} request(s) not filed in the work system yet (must be within 24 hours of the shift)',
@@ -107,11 +107,11 @@
   const deepPaid=d=>{const p=planOf(d);if(!p||p.off||!p.p||kindOf(p)!=='core')return 0;return bandsOf(p.p).deep;};
 
   /* ---------- the company data on this account: doc "sp" (no date field) ---------- */
-  let SP={att:{},xt:{},bal:{},img:[]};
-  const norm=d=>({att:(d&&d.att)||{},xt:(d&&d.xt)||{},bal:(d&&d.bal)||{},img:(d&&Array.isArray(d.img))?d.img:[]});
+  let SP={att:{},xt:{},bal:{},rc:{},img:[]};
+  const norm=d=>({att:(d&&d.att)||{},xt:(d&&d.xt)||{},bal:(d&&d.bal)||{},rc:(d&&d.rc)||{},img:(d&&Array.isArray(d.img))?d.img:[]});
   async function spLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('sp').get();if(!g.exists)return false;const n=norm(g.data());if(JSON.stringify(n)===JSON.stringify(SP))return false;SP=clone(n);return true;}catch(e){return false;}}
   async function spSave(){try{if(col)await col.doc('sp').set(SP);}catch(e){}}
-  const xtList=mk=>Object.keys(SP.xt).map(id=>Object.assign({id:id},SP.xt[id])).filter(x=>!mk||String(x.d||'').slice(0,7)===mk).sort((a,b)=>(a.d+(a.i||0)).localeCompare(b.d+(b.i||0)));
+  const xtList=mk=>Object.keys(SP.xt).map(id=>Object.assign({id:id},SP.xt[id])).filter(x=>!mk||String(x.d||'').slice(0,7)===mk).sort((a,b)=>a.d<b.d?-1:(a.d>b.d?1:(a.q!=null&&b.q!=null?b.q-a.q:(a.i==null?-1:a.i)-(b.i==null?-1:b.i))));
   const xid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 
   /* ---------- attendance: turn the answer (or the company fingerprint) into the day's times ---------- */
@@ -184,7 +184,9 @@
     const back=backs.length?backApp:(offV('back')!=null?offV('back'):0);
     const otB=offV('ot')!=null?offV('ot'):0;
     const left=cov+req+air+hand-back;
-    const xWork=sum(ok.filter(x=>x.k!=='back'&&!x.lk));
+    // a "from my attendance" item is already inside the day's punches
+    const inP=x=>x.lk||(x.fa&&SP.att[x.d]&&SP.att[x.d].p&&realDay(x.d));
+    const xWork=sum(ok.filter(x=>x.k!=='back'&&!inP(x)));
     const pend=sum(xs.filter(x=>(x.st==='wait'||x.st==='todo')&&x.k!=='back'));
     const deep=deepR+deepX;
     return {mk:mk,deepR:deepR,deepX:deepX,deep:deep,req:req,air:air,hand:hand,back:back,cov:cov,covEst:covEst,left:left,ot:otB,off:off,offV:offV,
@@ -269,7 +271,7 @@
   }
 
   /* ---------- the "Shifts & overtime" page ---------- */
-  let spM=today().slice(0,7),xe=null,xOpen=true,atOpen=true,lastRes=null,imTxt='',imPv=null,imMsg='',wkOpen={};
+  let spM=today().slice(0,7),xe=null,atOpen=true,lastRes=null,imTxt='',imPv=null,imMsg='',wkOpen={};
   const chip=(txt,c)=>h('span',{class:'spc '+(c||''),textContent:txt});
   const KIND_OPTS=()=>[['req',s('kReq')],['air',s('kAir')],['meet',s('kMeet')],['hand',s('kHand')],['back',s('kBack')]];
   const ST_OPTS=()=>[['ok',s('stOk')],['wait',s('stWait')],['todo',s('stTodo')],['no',s('stNo')]];
@@ -308,25 +310,73 @@
         x.id?h('button',{textContent:s('xDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{delete SP.xt[x.id];xe=null;await spSave();renderSp();try{renderAll();}catch(e){}})}):''));
     return f;
   }
+  /* the list as the work system shows it: chips, amount, day on the far side, then the time with the reason, then what the system did with it */
+  const kName=x=>x.fa?s('kFa'):({req:s('kReq'),air:s('kAir'),meet:s('kMeet'),hand:s('kHand'),back:s('kBack')}[x.k]||x.k);
+  const t12=m=>{m=((m%1440)+1440)%1440;const H=Math.floor(m/60);return (H%12||12)+':'+pad(m%60)+' '+(lang==='ar'?(H<12?'ص':'م'):(H<12?'AM':'PM'));};
+  const dLbl=d=>{const D=new Date(d+'T12:00:00');return D.toLocaleDateString(t('loc2'),{weekday:lang==='ar'?'long':'short'})+' '+D.getDate()+' '+D.toLocaleDateString(t('loc2'),{month:lang==='ar'?'long':'short'});};
+  function sysLine(x){
+    if(x.st!=='ok'||x.k==='back')return '';
+    if(x.to==='ot')return s('xDeepN');
+    const sp=v=>{const q=String(v).split(' ');return dLbl(q[0])+' '+t12(toMin(q[1]));},o=[];
+    if(x.br)o.push(s('xBr',{m:x.br[0],a:sp(x.br[1]),b:sp(x.br[2]),s:x.br[3]}));else if(x.hw)o.push(s('xHw',{d:dLbl(x.hw)}));
+    if(x.dn)o.push(s('xDn',{n:x.dn}));
+    return o.join(' — ');
+  }
+  function xtCard(x){
+    const out=x.k==='air'||x.fa,amt=s(x.k==='back'?'xBk':(out?'xOut':'xRq'),{m:hmm(x.m)}),sl=sysLine(x);
+    const act=(txt,f,ask)=>h('button',{textContent:txt,onclick:ev=>{ev.stopPropagation();const go=async()=>{await f();await spSave();renderSp();try{renderAll();}catch(e){}};if(ask)cf2(ev.currentTarget,go);else go();}});
+    const nt=x.to==='ot'&&/^ليلي: بيتدفع/.test(x.n||'')?'':x.n;
+    return h('div',{class:'spx xc',onclick:()=>{xe=clone(x);renderSp();}},
+      h('div',{class:'xhd'},h('span',{class:'xls'},
+          x.k==='back'?chip(s('stOk'),'ok'):chip({ok:s('stOk'),wait:s('stWait'),no:s('stNo'),todo:s('stTodo')}[x.st]||x.st,stCls[x.st]),
+          chip(kName(x),x.fa?'fa':(x.k==='air'||x.k==='back'?'bal':'k')),h('b',{textContent:amt}),
+          x.st==='ok'&&x.k!=='back'?chip(x.to==='ot'?s('xOtC'):s('toBal'),x.to==='ot'?'deep':'bal'):''),
+        h('span',{class:'xdt',textContent:dLbl(x.d)})),
+      x.i!=null||nt?h('div',{class:'xn'},x.i!=null?h('bdi',{textContent:t12(x.i)+' - '+t12(x.o)}):'',x.i!=null&&nt?' — ':'',nt?h('bdi',{dir:'auto',textContent:nt}):''):'',
+      sl||x.rn?h('div',{class:'xn'},x.rn?h('bdi',{dir:'auto',textContent:x.rn}):'',x.rn&&sl?' — ':'',sl):'',
+      x.k!=='back'&&(x.st==='wait'||x.st==='todo')?h('div',{class:'row',style:'margin-top:6px'},
+        x.st==='todo'?act(s('xFiled'),async()=>{if(SP.xt[x.id])SP.xt[x.id].st='wait';}):'',act(s('xWd'),async()=>{delete SP.xt[x.id];},true)):'');
+  }
+  function xtTop(){
+    const b=h('div',{},h('div',{class:'row',style:'margin:8px 0'},
+      h('button',{class:'pri',disabled:gBusy,textContent:gBusy?'⏳ '+gMsg:s('xUp'),onclick:()=>gPick('x')}),
+      h('button',{textContent:s('xPh'),onclick:()=>{go('sps');jump('spGal');}})));
+    if(!gBusy&&lastRes)b.append(h('div',{class:'spres'},h('b',{textContent:s('lastRes')+': '}),lastRes.msg));
+    return b;
+  }
+  /* "My attendance: send the reason", kept as the system shows it: doc sp.rc */
+  const rcId=c=>[c.d,c.kind,c.pi,c.po].join('_').replace(/:/g,'');
+  function rcBox(mk){
+    const cs=Object.values(SP.rc).filter(c=>String(c.d).slice(0,7)===mk).sort((a,b)=>a.d<b.d?1:(a.d>b.d?-1:(a.q||0)-(b.q||0)));
+    const box=h('div',{class:'xsec',id:'spRc'},h('h3',{class:'dx-h',textContent:'🕘 '+s('rcT')}),h('div',{class:'sub',style:'margin:2px 0 6px',textContent:s('rcS')}));
+    if(!cs.length){box.append(h('div',{class:'sub',textContent:s('rcNone')}));return box;}
+    const tm=v=>v?t12(toMin(v)):s('rcNR'),kv=(k,v)=>h('span',{},s(k)+': ',h('bdi',{textContent:v}));
+    cs.forEach(c=>box.append(h('div',{class:'spx xc',style:'cursor:default'},
+      h('div',{class:'xhd'},h('span',{class:'xls'},chip(s(c.st==='rev'?'rcRev':'rcSent'),c.st==='rev'?'rev':'bal'),chip(s('rk_'+c.kind),c.kind==='miss'?'no':(c.kind==='late_in'||c.kind==='early'?'wait':'bal')),c.min!=null?h('b',{textContent:s('rcMin',{m:c.min})}):''),
+        h('span',{class:'xdt',textContent:dLbl(c.d)})),
+      h('div',{class:'xn xkv'},kv('rcP',tm(c.pi)+' - '+tm(c.po)),kv('rcI',tm(c.ai)),kv('rcO',tm(c.ao))),
+      c.n?h('div',{class:'xrs'},h('bdi',{dir:'auto',textContent:c.n})):'',
+      c.acc!=null?h('div',{class:'xn',textContent:s('rcAcc')+': '+hmm(c.acc)}):'')));
+    return box;
+  }
   function xtBox(c){
-    const xs=c.xs,todo=xs.filter(x=>x.st==='todo');
-    const box=h('div',{},h('div',{class:'row sp'},h('h3',{class:'dx-h',id:'spXt',textContent:'⏱ '+s('xT')}),h('span',{class:'row'},camBtn('x'),h('button',{class:'pri',textContent:s('xAdd'),onclick:()=>{xe={d:today(),k:'req',i:null,o:null,m:60,st:'todo',to:'bal',n:''};renderSp();}}))));
+    const xs=c.xs,todo=xs.filter(x=>x.st==='todo'&&x.k!=='back');
+    const box=h('div',{class:'xsec'},h('div',{class:'row sp'},h('h3',{class:'dx-h',id:'spXt',textContent:'⏱ '+s('xT')}),
+      h('button',{textContent:s('xAdd'),onclick:()=>{xe={d:today(),k:'req',i:null,o:null,m:60,st:'todo',to:'bal',n:''};renderSp();}})));
     if(todo.length)box.append(h('div',{class:'warn',textContent:s('xTodoW',{n:todo.length})}));
     if(xe&&!xe.id)box.append(xtForm());
     if(!xs.length){box.append(h('div',{class:'sub',textContent:s('xNone')}));return box;}
-    const cnt=st=>xs.filter(x=>x.st===st&&x.k!=='back').length;
-    const det=h('details',{class:'spwk',ontoggle:e=>{xOpen=e.target.open;}},h('summary',{},h('b',{textContent:xs.length+' '}),h('span',{class:'sub',textContent:'• '+s('stOk')+' '+cnt('ok')+' • '+s('stWait')+' '+cnt('wait')+' • '+s('stTodo')+' '+cnt('todo')+' • '+s('stNo')+' '+cnt('no')})));
-    if(xOpen||(xe&&xe.id))det.open=true;box.append(det);
-    xs.slice().reverse().forEach(x=>{
-      if(xe&&xe.id===x.id){det.append(xtForm());return;}
-      det.append(h('div',{class:'spx',onclick:()=>{xe=clone(x);renderSp();}},
-        h('div',{class:'row sp'},h('span',{},chip(x.k==='back'?s('kBack'):({ok:s('stOk'),wait:s('stWait'),no:s('stNo'),todo:s('stTodo')}[x.st]||x.st),x.k==='back'?'back':stCls[x.st]),' ',
-          chip(({req:s('kReq'),air:s('kAir'),meet:s('kMeet'),hand:s('kHand'),back:s('kBack')}[x.k]||x.k),'k'),' ',x.k!=='back'?chip(x.to==='ot'?s('toOt'):s('toBal'),x.to==='ot'?'deep':'bal'):''),
-          h('span',{class:'sub',textContent:dn(x.d,true)+' '+x.d.slice(8)+'/'+x.d.slice(5,7)})),
-        h('div',{class:'row'},h('b',{textContent:(x.k==='back'?'−':'')+hmm(x.m)}),x.i!=null?h('span',{class:'sub ltr',textContent:tt(x.i)+' → '+tt(x.o)}):''),
-        x.n?h('div',{class:'sub',textContent:x.n}):''));
-    });
+    const f=xs.filter(x=>x.k!=='back'),part=(st,k)=>{const a=f.filter(x=>x.st===st);return a.length?' • '+s(k)+' '+a.length+' ('+hmm(a.reduce((n,x)=>n+(+x.m||0),0))+')':'';};
+    box.append(h('div',{class:'sub',style:'margin:4px 0 8px',textContent:s('xCnt',{n:xs.length})+part('ok','stOk')+part('wait','stWait')+part('todo','stTodo')+part('no','stNo')}));
+    xs.slice().reverse().forEach(x=>box.append(xe&&xe.id===x.id?xtForm():xtCard(x)));
     return box;
+  }
+  /* "My balance" under the list: the system's own figures when its photo was read */
+  function sysBal(c){
+    const v=k=>c.offV(k)!=null?c.offV(k):c[k],it=(l,k,cls)=>h('div',{class:'spt '+(cls||'')},h('small',{textContent:s(l)}),h('b',{textContent:hmm(v(k))}));
+    return h('div',{id:'spXbal',class:'xsec'},h('h3',{class:'dx-h',textContent:'⚖️ '+s('balT',{m:monTxt(c.mk)})}),
+      h('div',{class:'spg'},it('bLeft','left','main'),it('bCov','cov'),it('bReq','req'),it('bAir','air'),it('bHand','hand'),it('bBack','back'),it('bOt','ot'),it('bDeep','deep','deep')),
+      h('div',{class:'sub',style:'margin-top:6px',textContent:s(c.mk<today().slice(0,7)?'xMonP':'xMon')+' • '+(c.off?s('xAt',{d:c.off.at?dLbl(c.off.at):'—'}):s('xCalc'))}));
   }
   function attRows(mk){
     const td=today(),R=RSx().plan;
@@ -423,7 +473,7 @@
   }
   function readObj(j){
     if(!j||typeof j!=='object'||!j.sp)throw new Error('sp');
-    const D=/^\d{4}-\d{2}-\d{2}$/,r={plan:{},att:{},xt:{},bal:{}};
+    const D=/^\d{4}-\d{2}-\d{2}$/,r={plan:{},att:{},xt:{},bal:{},rc:{}};
     Object.keys(j.plan||{}).forEach(d=>{if(!D.test(d))return;const v=j.plan[d];
       if(v==='off'||(v&&v.off))r.plan[d]={off:1,p:[]};else r.plan[d]={off:0,p:parsePieces(v.p||v),k:KINDS.indexOf(v.k)>=0?v.k:'core'};});
     Object.keys(j.att||{}).forEach(d=>{if(!D.test(d))return;const v=j.att[d];
@@ -431,7 +481,12 @@
       else{const o={src:'sp',p:parsePieces(v.p)};if(v.miss)o.miss=String(v.miss).slice(0,8);if(v.why)o.why=String(v.why).slice(0,400);if(v.sent)o.sent=1;r.att[d]=o;}});
     (j.xt||[]).forEach((v,n)=>{if(!v||!D.test(v.d||''))return;const id=String(v.id||('sp'+v.d.replace(/-/g,'')+n)).replace(/[^\w-]/g,'').slice(0,40);
       const o={d:v.d,k:['req','air','meet','hand','back'].indexOf(v.k)>=0?v.k:'req',m:toMin(v.m),st:['ok','wait','no','todo'].indexOf(v.st)>=0?v.st:'wait',to:v.to==='ot'?'ot':'bal',n:String(v.n||'').slice(0,400),src:'sp'};if(o.to!=='ot'&&+v.dn>0)o.dn=Math.min(o.m,Math.round(+v.dn));
+      if(v.fa)o.fa=1;if(v.rn)o.rn=String(v.rn).slice(0,300);if(v.q!=null&&isFinite(+v.q))o.q=Math.round(+v.q);if(D.test(v.hw||''))o.hw=v.hw;
+      const DT=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;if(Array.isArray(v.br)&&+v.br[0]>0&&DT.test(v.br[1])&&DT.test(v.br[2]))o.br=[Math.round(+v.br[0]),v.br[1],v.br[2],Math.round(+v.br[3])||180];
       if(v.t){try{const q=parsePieces([v.t])[0];o.i=q.i;o.o=q.o;}catch(e){}}if(!o.m&&o.i!=null)o.m=o.o-o.i;r.xt[id]=o;});
+    const HM=/^\d{2}:\d{2}$/;(Array.isArray(j.cards)?j.cards:[]).forEach((v,n)=>{if(!v||!D.test(v.d||'')||!HM.test(v.pi||'')||!HM.test(v.po||''))return;
+      const o={d:v.d,kind:L.en['rk_'+v.kind]?v.kind:'other',pi:v.pi,po:v.po,ai:HM.test(v.ai||'')?v.ai:null,ao:HM.test(v.ao||'')?v.ao:null,st:v.st==='rev'?'rev':'sent',q:n};
+      if(v.min!=null)o.min=Math.round(+v.min)||0;if(v.acc!=null)o.acc=toMin(v.acc);if(v.n)o.n=String(v.n).slice(0,500);r.rc[rcId(o)]=o;});
     Object.keys(j.bal||{}).forEach(mk=>{if(!/^\d{4}-\d{2}$/.test(mk))return;const v=j.bal[mk],o={};['cov','req','air','hand','back','ot','deep','left'].forEach(k=>{if(v[k]!=null)o[k]=toMin(v[k]);});if(v.at)o.at=String(v.at).slice(0,10);r.bal[mk]=o;});
     // leave settings (private link only): sick days without a date per year, annual allowance and its start
     if(j.set&&typeof j.set==='object'){const q=j.set,o={};if(q.sickPre&&typeof q.sickPre==='object'){o.sickPre={};Object.keys(q.sickPre).forEach(y=>{const n=Math.round(+q.sickPre[y]);if(/^\d{4}$/.test(y)&&n>=0&&n<=60)o.sickPre[y]=n;});}
@@ -444,19 +499,30 @@
     // a day MOHAMED edited in the calendar (times or leave) stays as he set it
     Object.keys(r.att).forEach(d=>{const lv=leaves[d],o=SP.att[d];if((o&&o.src==='man')||(lv&&lv.type!=='holiday'&&(lv.type!=='off'||!r.att[d].p)))delete r.att[d];});
     // an item already in the app (same day, kind and minutes) keeps its id, so reading the same data twice never doubles it
-    const taken=new Set(Object.keys(r.xt));
-    Object.keys(r.xt).forEach(id=>{if(SP.xt[id])return;const x=r.xt[id];
+    const taken=new Set(Object.keys(r.xt)),ids=Object.keys(r.xt);
+    // details a photo does not show (cut card, unreadable reason) stay as they were; a decided request never goes back to waiting
+    const keep=(x,o)=>{if(!x.n&&o.n)x.n=o.n;if(x.i==null&&o.i!=null){x.i=o.i;x.o=o.o;}['rn','br','hw','fa','q','lk'].forEach(k=>{if(x[k]==null&&o[k]!=null)x[k]=o[k];});
+      if(o.src==='sp'&&x.st==='wait'&&(o.st==='ok'||o.st==='no')){x.st=o.st;x.to=o.to;}if(x.dn==null&&o.dn&&x.to!=='ot'&&x.st===o.st)x.dn=o.dn;};
+    const free=f=>Object.keys(SP.xt).find(i=>!taken.has(i)&&SP.xt[i].k!=='back'&&f(SP.xt[i]));
+    ids.forEach(id=>{const x=r.xt[id];if(SP.xt[id]){keep(x,SP.xt[id]);return;}
       const old=Object.keys(SP.xt).find(i=>!taken.has(i)&&SP.xt[i].src==='sp'&&SP.xt[i].d===x.d&&SP.xt[i].k===x.k&&SP.xt[i].m===x.m)
-        ||Object.keys(SP.xt).find(i=>!taken.has(i)&&!r.xt[i]&&SP.xt[i].src==='sp'&&SP.xt[i].d===x.d&&SP.xt[i].m===x.m&&SP.xt[i].k!=='back'&&x.k!=='back'&&!Object.keys(r.xt).some(j=>j!==id&&r.xt[j].d===x.d&&r.xt[j].m===x.m));
-      if(old){taken.add(old);const o=SP.xt[old];if(!x.n&&o.n)x.n=o.n;if(x.i==null&&o.i!=null){x.i=o.i;x.o=o.o;}delete r.xt[id];r.xt[old]=x;}});
-    const R=RSx().plan,sg=p=>p?(p.off?'off':plSig(p)+'|'+kindOf(p)):'',pv={plan:[],att:[],xt:[],bal:[],set:[]};
+        ||(x.k==='back'?null:free(o=>o.src==='sp'&&o.d===x.d&&o.m===x.m&&!ids.some(j=>j!==id&&r.xt[j].d===x.d&&r.xt[j].m===x.m))
+        // the manager changed the minutes: same day, kind and times
+        ||free(o=>o.src==='sp'&&o.d===x.d&&o.k===x.k&&x.i!=null&&o.i===x.i&&o.o===x.o)
+        // a request logged here by hand before it was filed: the system's record takes its place
+        ||(x.k==='req'?free(o=>o.src!=='sp'&&(o.st==='todo'||o.st==='wait')&&(o.k==='req'||o.k==='meet')&&o.d===x.d&&Math.abs(o.m-x.m)<=2):null));
+      if(old){taken.add(old);keep(x,SP.xt[old]);delete r.xt[id];r.xt[old]=x;}});
+    // an older balance photo never replaces newer figures
+    Object.keys(r.bal).forEach(mk=>{const o=SP.bal[mk];if(o&&o.at&&r.bal[mk].at&&o.at>r.bal[mk].at)delete r.bal[mk];});
+    const R=RSx().plan,sg=p=>p?(p.off?'off':plSig(p)+'|'+kindOf(p)):'',pv={plan:[],att:[],xt:[],bal:[],set:[],rc:[]};
     Object.keys(r.plan).sort().forEach(d=>{const o=R[d];if(!o)pv.plan.push([d,'new']);else if(sg(o)!==sg(r.plan[d]))pv.plan.push([d,'chg',o]);});
-    const cn=o=>JSON.stringify(Object.keys(o).filter(k=>k!=='at'&&k!=='sg').sort().map(k=>[k,o[k]]));
+    const cn=o=>JSON.stringify(Object.keys(o).filter(k=>k!=='at'&&k!=='sg'&&k!=='q').sort().map(k=>[k,o[k]]));
     Object.keys(r.att).sort().forEach(d=>{const o=SP.att[d];if(!o)pv.att.push([d,'new']);else if(cn(o)!==cn(r.att[d]))pv.att.push([d,'chg']);});
     Object.keys(r.xt).forEach(id=>{const o=SP.xt[id];if(!o)pv.xt.push([id,'new']);else if(cn(o)!==cn(r.xt[id]))pv.xt.push([id,'chg']);});
+    Object.keys(r.rc||{}).forEach(id=>{const o=SP.rc[id],x=r.rc[id];if(o){if(!x.n&&o.n)x.n=o.n;if(x.acc==null&&o.acc!=null)x.acc=o.acc;if(o.st==='rev')x.st='rev';}if(!o)pv.rc.push([id,'new']);else if(cn(o)!==cn(x))pv.rc.push([id,'chg']);});
     Object.keys(r.bal).forEach(mk=>{if(!SP.bal[mk]||cn(SP.bal[mk])!==cn(r.bal[mk]))pv.bal.push([mk,'chg']);});
     Object.keys(r.set||{}).forEach(k=>{const v=k==='sickPre'||k==='annPre'?Object.assign({},P[k],r.set[k]):r.set[k];if(JSON.stringify(v)!==JSON.stringify(P[k]))pv.set.push([k,'chg',v]);});
-    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length+pv.set.length+(r.fin?1:0);pv.r=r;return pv;
+    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length+pv.rc.length+pv.set.length+(r.fin?1:0);pv.r=r;return pv;
   }
   async function applyCode(pv){
     const r=pv.r,RS=RSx();
@@ -466,6 +532,7 @@
     Object.keys(r.att).forEach(d=>{const o=r.att[d];if(!o.p&&!o.ab){const p=RS.plan[d];o.sg=plSig(p);}o.at=Date.now();SP.att[d]=o;});
     Object.keys(r.xt).forEach(id=>{SP.xt[id]=r.xt[id];});
     Object.keys(r.bal).forEach(mk=>{SP.bal[mk]=r.bal[mk];});
+    Object.keys(r.rc||{}).forEach(id=>{SP.rc[id]=r.rc[id];});
     await spSave();
     for(const d of Object.keys(r.att))await applyAtt(d);
     if(r.fin)await WHPlanD.applyFin(r.fin);
@@ -513,6 +580,23 @@
   }
   // the month most of the photo's days belong to
   function topMonth(ds){const n={};ds.forEach(d=>{const m=String(d||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(m))n[m]=(n[m]||0)+1;});return Object.keys(n).sort((a,b)=>n[b]-n[a]||(a<b?1:-1))[0]||'';}
+  /* the reasons are written in Arabic: read them again with the Arabic reader, only for items with no reason saved yet,
+     and keep a line only when the reader is sure of it (a small or blurred photo gives nonsense) */
+  const AR2=/[\u0600-\u06FF]{2}/;
+  async function readNotes(res){
+    if(!window.WHRS||!WHRS.ocrLines)return;
+    const has=x=>x.kind?AR2.test((SP.rc[rcId(x)]||{}).n||''):Object.values(SP.xt).some(o=>AR2.test(o.n||'')&&o.d===x.d&&o.k===x.k&&o.m===toMin(x.m));
+    const seen={};
+    for(const r of res){
+      const need=[];r.xt.forEach(x=>{if(x.nb&&!has(x)&&!seen[x.d+x.m+(x.t||'')])need.push([x,[x.nb]]);});r.cards.forEach(c=>{if(c.nb&&!has(c)&&!seen[rcId(c)])need.push([c,c.nb]);});
+      if(!need.length)continue;
+      try{const out=await WHRS.ocrLines(r._f,need.reduce((a,x)=>a.concat(x[1]),[]));let at=0;need.forEach(([x,bx])=>{const qs=out.slice(at,at+bx.length),cd=(x.cd||[]).join(' ');at+=bx.length;
+        // contract numbers come from the English reading, the Arabic reader spoils them
+        const good=qs.every(q=>q&&q.conf>=75)&&qs.some(q=>AR2.test(q.text)),all=qs.map(q=>q?q.text:'').join(' ');
+        const tx=good?(cd?all.split(' ').filter(w=>!/^[\dA-Za-z/-]*\d[\dA-Za-z/-]*-[\dA-Za-z/-]+$/.test(w)).join(' '):all):'';
+        const n=[tx,cd].filter(Boolean).join(' ');if(n)x.n=n;if(good)seen[x.kind?rcId(x):x.d+x.m+(x.t||'')]=1;});}catch(e){return;}
+    }
+  }
   /* read company screenshots: balance, extra time and attendance go to the update preview; rosters go to the roster */
   async function readShots(files,stored){
     const res=[],cats={},mons={},rws={};let ros=0;
@@ -520,13 +604,14 @@
       gMsg=s('gRead',{a:k+1,b:files.length});renderSp();
       let w=null;try{w=await WHRS.ocr(files[k]);}catch(e){continue;}
       const r=window.ShotParse?ShotParse.parse(w,{near:today()}):{kinds:[]},id=stored&&stored[k]?stored[k].id:null,im={};
-      if(r.kinds.length){res.push(r);if(id){cats[id]=r.kinds.indexOf('bal')>=0?'b':(r.kinds.indexOf('xt')>=0?'x':'a');mons[id]=topMonth(Object.keys(r.bal).concat(r.xt.map(x=>x.d),r.cards.map(x=>x.d)));}continue;}
+      if(r.kinds.length){r._f=files[k];res.push(r);if(id){cats[id]=r.kinds.indexOf('bal')>=0?'b':(r.kinds.indexOf('xt')>=0?'x':'a');mons[id]=topMonth(Object.keys(r.bal).concat(r.xt.map(x=>x.d),r.cards.map(x=>x.d)));}continue;}
       const rp=window.RosterParse?RosterParse.parse(w,{near:today()}):null;
       if(rp&&rp.ok&&rp.days.filter(d=>d.off||d.p.length).length>=4){ros++;if(id){cats[id]='r';mons[id]=topMonth(rp.days.map(d=>d.date));rws[id]=rp.ws;}try{await WHRS.run(files[k]);}catch(e){}}
     }
     if(Object.keys(cats).length){SP.img.forEach(x=>{if(cats[x.id])x.c=cats[x.id];if(mons[x.id])x.m=mons[x.id];if(rws[x.id])x.rw=rws[x.id];});try{await spSave();}catch(e){}}
     const said=[];if(ros)said.push(s('gRos',{n:ros}));
     if(!res.length){gMsg=ros?s('appliedN',{x:s('gRos',{n:ros})}):s('gNoRead');lastRes={at:Date.now(),msg:gMsg};renderSp();return;}
+    await readNotes(res);
     const j=ShotParse.merge(res),R=RSx().plan;
     const nAtt=Object.keys(j.att).length;
     // days with no attendance card on the company page = worked as rostered
@@ -535,20 +620,28 @@
       const mks=new Set(Object.keys(j.att).map(d=>d.slice(0,7)));if(!mks.size)mks.add(today().slice(0,7));
       Object.keys(R).sort().forEach(d=>{if(!mks.has(d.slice(0,7))||d>=today()||(P.startDate&&d<P.startDate))return;const p=R[d];if(!p||p.off||!(p.p||[]).length)return;if(j.att[d]||SP.att[d]||leaves[d])return;j.att[d]='plan';nPlan++;});
     }
+    // an item from the attendance carries the same reason as its card: use the card's when the item's own was not readable
+    j.xt.forEach(x=>{if(!x.fa||!x.t||AR2.test(x.n||''))return;const f=c=>c.d===x.d&&c.kind==='late_out'&&c.po===x.t.split('-')[0]&&AR2.test(c.n||''),c=j.cards.find(f)||Object.values(SP.rc).find(f);if(c)x.n=c.n;});
     // keep the ids, notes and times already in the app for the same extra-time items
-    const used=new Set(),fm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
+    const used=new Set();
     j.xt.forEach(x=>{const m=toMin(x.m);
       const id=Object.keys(SP.xt).find(i=>!used.has(i)&&SP.xt[i].src==='sp'&&SP.xt[i].d===x.d&&SP.xt[i].k===x.k&&SP.xt[i].m===m);
-      if(id){used.add(id);x.id=id;const o=SP.xt[id];if(!x.n&&o.n)x.n=o.n;if(!x.t&&o.i!=null)x.t=fm(o.i)+'-'+fm(o.o);}
+      if(id){used.add(id);x.id=id;}
       else x.id='ss'+x.d.replace(/-/g,'')+Math.random().toString(36).slice(2,6);});
-    Object.keys(j.att).forEach(d=>{const o=SP.att[d],v=j.att[d];if(o&&o.why&&v&&typeof v==='object'&&!v.why)v.why=o.why;});
+    Object.keys(j.att).forEach(d=>{const o=SP.att[d],v=j.att[d];if(o&&o.why&&v&&typeof v==='object'&&!v.why)v.why=o.why;
+      if(v&&typeof v==='object'&&!v.why){const c=j.cards.find(c=>c.d===d&&AR2.test(c.n||''));if(c)v.why=c.n;}
+      // a missing punch was already worked out (or corrected) before: keep those times
+      if(o&&o.src==='sp'&&o.p&&v.p&&o.miss&&o.miss===v.miss&&o.p.length===v.p.length)delete j.att[d];});
     if(Object.keys(j.bal).length)said.push(s('gBalW'));if(j.xt.length)said.push(s('gXtW',{n:j.xt.length}));if(nAtt)said.push(s('gAtW',{n:nAtt}));if(nPlan)said.push(s('gPlanW',{n:nPlan}));
     try{const pv=preview(readObj(j));imTxt='';imPv=null;
       if(pv.n){await applyCode(pv);try{WHok();}catch(e){}const parts=[];const cnt=(a,lbl)=>{if(!a.length)return;const nw=a.filter(x=>x[1]==='new').length,up=a.length-nw;parts.push(lbl+' ('+[nw?s('chgNew',{n:nw}):'',up?s('chgUpd',{n:up}):''].filter(Boolean).join(SEPc())+')');};
-        cnt(pv.plan,s('imPlan'));cnt(pv.att,s('imAtt'));cnt(pv.xt,s('imXt'));cnt(pv.bal,s('imBal'));
+        cnt(pv.plan,s('imPlan'));cnt(pv.att,s('imAtt'));cnt(pv.xt,s('imXt'));cnt(pv.rc,s('imRc'));cnt(pv.bal,s('imBal'));
         imMsg=s('appliedN',{x:parts.join(' • ')});}
       else imMsg=s('gNoChg');
       if(ros)imMsg+=' • '+s('gRos',{n:ros});
+      const all=j.xt.map(x=>({k:x.k,m:toMin(x.m)})).concat(Object.values(SP.xt)),lost=[];
+      res.forEach(r=>(r.lost||[]).forEach(z=>{if(!all.some(x=>x.k===z.k&&x.m===toMin(z.m)))lost.push(kName(z)+' '+z.m);}));
+      if(lost.length)imMsg+=' • '+s('xLost',{x:[...new Set(lost)].join(SEPc())});
       lastRes={at:Date.now(),msg:imMsg};}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}
     gMsg=imMsg;renderSp();
   }
@@ -594,7 +687,7 @@
         nav(),attBox(spM));}
     // 2. extra time
     const X=card('spXtCard','⏱ '+s('nSpX'),s('pgX'));
-    if(X)X.append(nav(),xtBox(cm));
+    if(X)X.append(nav(),xtTop(),rcBox(spM),xtBox(cm),sysBal(cm));
     // 3. overtime and balance
     const B=card('spCard','⚖️ '+s('nSp'),s('pgB'));
     if(B)B.append(nav(),
@@ -651,7 +744,7 @@
   const kk=(l,v,c)=>'<div class="k'+(c?' '+c:'')+'"><small>'+E(l)+'</small><b>'+E(v)+'</b></div>';
   function spReport(mk){
     const c=co(mk),R=RSx().plan,rows=attRows(mk),xs=c.xs;
-    const st={ok:s('stOk'),wait:s('stWait'),no:s('stNo'),todo:s('stTodo')},kd={req:s('kReq'),air:s('kAir'),meet:s('kMeet'),hand:s('kHand'),back:s('kBack')};
+    const st={ok:s('stOk'),wait:s('stWait'),no:s('stNo'),todo:s('stTodo')};
     const tw=ps=>(ps||[]).map(q=>B(tt(q.i)+'→'+(q.o==null?'…':tt(q.o)))).join('<br>');
     const bb=ps=>{const b=bandsOf(ps);return b.all?'<div class="bb">'+['early','office','late','deep'].filter(k=>b[k]).map(k=>'<i style="flex:'+b[k]+';background:'+BCOL[k]+'"></i>').join('')+'</div>':'';};
     const day=monthDates(mk).filter(d=>d<=today()&&(R[d]||realDay(d)||SP.att[d])).map((d,i)=>{
@@ -660,7 +753,7 @@
         +'<td class="n">'+(b?B(hmm(b.all)):'—')+'</td><td class="n o">'+(b&&kindOf(p)==='core'&&b.deep?B(hmm(b.deep)):'—')+'</td><td class="tm">'+(r&&r.act?tw(r.act):'—')+'</td><td class="n">'+(r&&r.w?B(hmm(r.w)):'—')+'</td><td class="cs">'+(r?r.chips.filter(x=>x[0]!==s('cImp')).map(x=>'<span class="ch '+x[1]+'">'+E(x[0])+'</span>').join(''):'')+'</td><td class="nw">'+(r&&r.a.why?E(r.a.why):'')+'</td></tr>';}).join('');
     let wk='';weeksOf(mk).forEach(w=>{let tot=0,ot=0,act=0;for(let i=0;i<7;i++){const d=addD(w,i),p=R[d];if(p&&!p.off&&p.p){const b=bandsOf(p.p);tot+=b.all;if(kindOf(p)==='core')ot+=b.deep;}if(realDay(d))act+=total(d).t;}
       wk+='<tr><td class="n">'+B(w+' → '+addD(w,6))+'</td><td class="n">'+B(hmm(tot))+'</td><td class="n o">'+B(hmm(ot))+'</td><td class="n">'+B(hmm(act))+'</td></tr>';});
-    const xr=xs.map(x=>'<tr><td class="n">'+B(x.d)+'</td><td>'+E(kd[x.k]||x.k)+'</td><td class="n">'+(x.i!=null?B(tt(x.i)+' → '+tt(x.o)):'—')+'</td><td class="n o">'+B((x.k==='back'?'−':'')+hmm(x.m))+'</td><td><span class="ch '+(x.k==='back'?'':x.st)+'">'+E(x.k==='back'?s('kBack'):st[x.st])+'</span></td><td>'+E(x.k==='back'?'':(x.to==='ot'?s('toOt'):s('toBal')))+'</td><td>'+E(x.n||'')+'</td></tr>').join('');
+    const xr=xs.map(x=>'<tr><td class="n">'+B(x.d)+'</td><td>'+E(kName(x))+'</td><td class="n">'+(x.i!=null?B(tt(x.i)+' → '+tt(x.o)):'—')+'</td><td class="n o">'+B((x.k==='back'?'−':'')+hmm(x.m))+'</td><td><span class="ch '+(x.k==='back'?'':x.st)+'">'+E(x.k==='back'?s('kBack'):st[x.st])+'</span></td><td>'+E(x.k==='back'?'':(x.to==='ot'?s('toOt'):s('toBal')))+'</td><td>'+E(x.n||'')+'</td></tr>').join('');
     const q=[];
     rows.forEach(r=>{const dd=r.d.slice(8)+'/'+r.d.slice(5,7);if(r.df.unc)q.push(s('rQun',{d:dd}));else if(r.chips.some(x=>x[0]===s('cWhy')))q.push(s('rQ15',{d:dd,m:Math.max(Math.abs(r.df.a||0),Math.abs(r.df.l||0))}));});
     xs.forEach(x=>{const dd=x.d.slice(8)+'/'+x.d.slice(5,7);if(x.st==='todo'&&x.k!=='back')q.push(s('rQtodo',{d:dd,m:hmm(x.m)}));if(x.st==='wait')q.push(s('rQwait',{d:dd,m:hmm(x.m)}));if(x.st==='no')q.push(s('rQno',{d:dd,m:hmm(x.m)}));});
@@ -802,7 +895,7 @@
       if(n)await applyCode(pv);
       localStorage.removeItem('whimp');
       imMsg=n?s('lnkDone',{n:n}):s('gNoChg');
-      if(code.fin)go('plan');else if(n&&n===pv.set.length)go('lvb');else{go('sps');renderSp();}
+      if(code.fin)go('plan');else if(n&&n===pv.set.length)go('lvb');else{lastRes={at:Date.now(),msg:imMsg};go(Object.keys(code.xt).length||Object.keys(code.rc).length?'spx':'sps');renderSp();}
     }catch(e){imMsg=s('imBad')+' ('+((e&&e.message)||e)+')';try{localStorage.removeItem('whimp');}catch(_){}renderSp();}
   }
   setTimeout(linkImport,1500);

@@ -13,7 +13,7 @@ No secrets are stored here. Supabase publishable key in config.js is public. NEV
 - settings.js: Settings tabs, Data center, `window.WHS`
 - features.js: quick punch, forecast, bulk edit, undo log, weekly snapshots, Drive backup (daily), idle cover/privacy, roster (OCR + change tracking), fingerprint (WebAuthn)
 - rosterparse.js: parses OCR words of the company roster screenshot (UMD `RosterParse.parse`)
-- sw.js: service worker; bump cache name (now wh-v15) and list every new file in FILES
+- sw.js: service worker; bump cache name (now wh-v37) and list every new file in FILES
 - .well-known/assetlinks.json: Android TWA verification (public fingerprint)
 - cloud.js / config.js: Supabase sync runtime
 
@@ -129,3 +129,12 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - plan doc m[<goal>].op = up to 6 alternatives {t name, a price, n note, u https link}, .o = index of the chosen one. pick() writes the chosen price into the goal's target, so the plan counts one price only. Typing another price by hand clears the choice.
 - Link code: an `it` entry takes `o:[...]` (options; the one whose price equals `a` is chosen) and `up:1` (change a step that already exists: name, price, options; place, date and savings stay). A later link no longer reorders the list.
 - Fixed (was in v22): right after opening, before the account's data arrived, load() counted the plan as loaded and empty, so an early edit or an import could overwrite the saved plan. src()/isR() now block every write until the account has answered.
+
+## v24 (2026-12-25) Extra time page = the work system's "My extra time and attendance"
+- Page `spx` shows the system page in its order: attendance cards (`rcBox`, "send the reason"), extra time cards (`xtCard`), balance tiles (`sysBal`, the system's own figures when read). Upload button on the page itself; it stays there while reading.
+- New in doc `sp`: `rc:{<d_kind_pi_po>:{d,kind,min,pi,po,ai,ao,st:'sent'|'rev',acc,n,q}}` (kind: late_out late_in early early_in miss out other). `xt` items also carry `fa` (from my attendance), `rn` (manager's reply), `br` [min, from, to, shortest] and `hw` (date) = why it went to the balance, `q` (place inside the day).
+- Update code accepts `cards:[...]` and the new xt fields.
+- shotparse: dates are checked against their weekday and settled from the cards around them (`settle`), "My balance - December 2026" heading, misread start of an attendance item worked back from its end, cards with an unreadable day reported (`lost`) instead of dropped.
+- Reasons are read by a second Arabic pass (`WHRS.ocrLines`, tesseract `ara`), only for items without a saved reason and only when confidence >= 75; contract numbers come from the English pass.
+- Matching (preview): same item never doubles; details missing from a photo are kept; approved/rejected never goes back to waiting; a hand-logged request is replaced by the system's record; an older balance never replaces a newer one.
+- "From my attendance" items are already inside the day's punches, so they no longer count twice in actual hours worked.

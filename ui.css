@@ -373,13 +373,22 @@ body.spask-m #today .go.pri,body.spask-m #today .go.out{display:none}
 .spt.deep{border-color:#7a5af8;background:color-mix(in srgb,#7a5af8 10%,var(--card))}
 .spt.warnc{border-color:var(--ot)}
 .spc{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--bd);white-space:nowrap}
-.spc.ok{background:color-mix(in srgb,#12b76a 16%,transparent);border-color:#12b76a;color:#0b8a4f}
-.spc.wait,.spc.todo{background:color-mix(in srgb,#f79009 16%,transparent);border-color:#f79009;color:#b54708}
-.spc.no{background:color-mix(in srgb,#f04438 14%,transparent);border-color:#f04438;color:#d92d20}
-.spc.deep,.spc.k{background:color-mix(in srgb,#7a5af8 12%,transparent);border-color:#7a5af8;color:#6941c6}
-.spc.bal,.spc.back{background:color-mix(in srgb,#2e90fa 12%,transparent);border-color:#2e90fa;color:#1570ef}
+.spc.ok{background:color-mix(in srgb,#12b76a 16%,transparent);border-color:#12b76a;color:color-mix(in srgb,#12b76a 55%,var(--tx))}
+.spc.wait,.spc.todo{background:color-mix(in srgb,#f79009 16%,transparent);border-color:#f79009;color:color-mix(in srgb,#f79009 55%,var(--tx))}
+.spc.no{background:color-mix(in srgb,#f04438 14%,transparent);border-color:#f04438;color:color-mix(in srgb,#f04438 55%,var(--tx))}
+.spc.deep,.spc.k{background:color-mix(in srgb,#7a5af8 12%,transparent);border-color:#7a5af8;color:color-mix(in srgb,#7a5af8 55%,var(--tx))}
+.spc.bal,.spc.back{background:color-mix(in srgb,#2e90fa 12%,transparent);border-color:#2e90fa;color:color-mix(in srgb,#2e90fa 55%,var(--tx))}
 .spx,.spa{border:1px solid var(--bd);border-radius:12px;padding:9px 12px;margin-top:6px;background:var(--card);cursor:pointer}
 .spa{cursor:default}
+.spc.fa{background:color-mix(in srgb,#12b76a 14%,transparent);border-color:#12b76a;color:color-mix(in srgb,#12b76a 55%,var(--tx))}
+.xc{padding:11px 13px;margin-top:8px}
+.xhd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.xls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}.xls b{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.xdt{color:var(--mut,#667085);font-size:12.5px;white-space:nowrap;padding-top:3px}
+.xn{color:var(--mut,#667085);font-size:12.5px;line-height:1.6;margin-top:4px;overflow-wrap:anywhere}
+.xkv{display:flex;flex-wrap:wrap;gap:2px 16px}.xrs{font-size:13px;line-height:1.7;margin-top:4px;overflow-wrap:anywhere}
+.xsec{margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)}
+.spc.rev{color:var(--mut);background:color-mix(in srgb,var(--mut) 12%,transparent)}
 .spxf{border:1px dashed var(--pri);border-radius:12px;padding:10px;margin-top:8px}
 .ltr{direction:ltr;unicode-bidi:isolate}
 .spwk{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-top:6px}

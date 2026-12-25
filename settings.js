@@ -2,7 +2,7 @@
    Loaded after the main script and ui.js. It replaces renderSetExtra, renderThemeBox, renderBk,
    renderRst, bkData and cleanBk. */
 (function(){
-  const VER='2026.12.25 (v23)';
+  const VER='2026.12.25 (v24)';
   const $$=q=>Array.from(document.querySelectorAll(q));
   const L={
     ar:{

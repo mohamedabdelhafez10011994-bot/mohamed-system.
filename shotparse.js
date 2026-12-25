@@ -18,17 +18,21 @@
   }
   /* words -> lines of text, top to bottom */
   function lines(words){
-    const ws=(words||[]).filter(w=>w&&String(w.text||'').trim()).map(w=>({t:String(w.text).trim(),x0:w.x0,x1:w.x1,y0:w.y0,y1:w.y1,c:(w.y0+w.y1)/2,h:Math.max(4,w.y1-w.y0)}));
+    const ws=(words||[]).filter(w=>w&&String(w.text||'').trim()&&!/^[|_\[\]]+$/.test(String(w.text).trim())).map(w=>({t:String(w.text).trim(),x0:w.x0,x1:w.x1,y0:w.y0,y1:w.y1,c:(w.y0+w.y1)/2,h:Math.max(4,w.y1-w.y0)}));
     ws.sort((a,b)=>a.c-b.c);
     const L=[];
-    ws.forEach(w=>{let l=null;for(let i=L.length-1;i>=0&&i>=L.length-4;i--){if(Math.abs(L[i].c-w.c)<Math.max(6,Math.min(L[i].h,w.h)*0.55)){l=L[i];break;}}
+    ws.forEach(w=>{let l=null,ld=1e9;for(let i=L.length-1;i>=0&&i>=L.length-4;i--){const q=Math.abs(L[i].c-w.c);if(q<ld&&q<Math.max(6,Math.min(L[i].h,w.h)*0.55,Math.min(9,Math.max(L[i].h,w.h)*0.5))){l=L[i];ld=q;}}
       if(!l){l={c:w.c,h:w.h,ws:[]};L.push(l);}l.ws.push(w);});
+    // a side-menu word a few pixels off can split one line in two: join the halves when none of their words overlap
+    L.sort((a,b)=>a.c-b.c);
+    for(let i=L.length-1;i>0;i--){const a=L[i-1],b=L[i];
+      if(b.c-a.c<Math.min(a.h,b.h)*0.75&&!a.ws.some(p=>b.ws.some(q=>p.x0<q.x1&&q.x0<p.x1))){a.ws=a.ws.concat(b.ws);L.splice(i,1);}}
     L.forEach(l=>{l.ws.sort((a,b)=>a.x0-b.x0);l.text=fixT(l.ws.map(w=>w.t).join(' '));l.x1=Math.max(...l.ws.map(w=>w.x1));});
     return L.sort((a,b)=>a.c-b.c);
   }
   /* "Wed 9 Dec" -> ISO date, picking the year that puts it closest to `near` */
   function dateOf(text,near){
-    const m=String(text).match(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\w*\.?\s+(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*/i);
+    const m=String(text).match(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\w*\.?\s+(\d{1,2})\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*/i);
     if(!m){
       // month cut off (e.g. by a notification badge): use the weekday to find the date near today
       const w=String(text).match(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\w*\.?\s+([0-9tlI|]{1,2})(?:\s+D\w{0,2})?\s*\W*$/i);if(!w)return null;
@@ -41,12 +45,39 @@
     [n.getFullYear()-1,n.getFullYear(),n.getFullYear()+1].forEach(y=>{const t=new Date(y,mo-1,d,12);const df=Math.abs(t-n);if(df<bd){bd=df;best=y+'-'+pad(mo)+'-'+pad(d);}});
     return best;
   }
+  /* the day written on a card, checked against its weekday. When a digit is lost ("Fri 1 Dec" for Fri 11 Dec) or the
+     bell button hides the day, the cards around it settle it: the lists go from the newest day to the oldest. */
+  const WD=['sun','mon','tue','wed','thu','fri','sat'];
+  const iso=t=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+  const wdOf=d=>new Date(d+'T12:00:00').getDay();
+  function cardDate(text,near){
+    const m=String(text).match(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\w*\.?(?=\s|$)(?!.*\b(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b)/i),wd=m?WD.indexOf(m[1].slice(0,3).toLowerCase()):null;
+    let d=dateOf(text,near);
+    if(!d){const q=String(text).match(/\b(\d{1,2})\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w{0,6}\W*$/i);
+      if(q&&wd==null)['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].some(w=>{const x=dateOf(w+' '+q[1]+' '+q[2],near);if(x)d=x;return !!x;});}
+    if(d&&wd!=null&&wdOf(d)!==wd)d=null;
+    return {d:d,wd:wd};
+  }
+  function settle(list,lost){
+    const add=(d,n)=>iso(new Date(new Date(d+'T12:00:00').getTime()+n*864e5));
+    list.forEach((x,i)=>{
+      if(x.d)return;
+      let up=null,dn=null;for(let j=i-1;j>=0&&!up;j--)up=list[j].d;for(let j=i+1;j<list.length&&!dn;j++)dn=list[j].d;
+      const c=[];
+      if(up&&dn){if(up>=dn)for(let d=dn;d<=up;d=add(d,1))if(x.wd==null||wdOf(d)===x.wd)c.push(d);}
+      else if(x.wd!=null&&(up||dn))for(let n=0;n<7;n++){const d=up?add(up,-n):add(dn,n);if(wdOf(d)===x.wd)c.push(d);}
+      if(c.length===1)x.d=c[0];
+    });
+    const ok=[];list.forEach(x=>{delete x.wd;if(x.d)ok.push(x);else if(lost)lost.push({k:x.k,m:x.m,fa:x.fa});});
+    return ok;
+  }
   const BAL=[['left',/still\s*to\s*be\s*given/i],['cov',/coverage\s*in/i],['req',/took\s*longer/i],['air',/airport\s*trips?/i],['hand',/by\s*hand/i],['back',/given\s*back$|^given\s*back|given\s*back(?!\s*$)/i],['ot',/^overtime$/i],['deep',/deep\s*night\s*overtime/i]];
   function balance(L,near,out){
     const mi=L.findIndex(l=>/my\s*balance/i.test(l.text));
     if(mi<0)return;
     const mk=(L[mi].text.match(/(\d{4})\s*[-–]\s*(\d{1,2})/)||[]);
-    const key=mk[1]?mk[1]+'-'+pad(mk[2]):String(near||'').slice(0,7);
+    const mn=L[mi].text.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\W+(\d{4})\b/i);
+    const key=mk[1]?mk[1]+'-'+pad(mk[2]):(mn?mn[2]+'-'+pad(MON[mn[1].slice(0,3).toLowerCase()]):String(near||'').slice(0,7));
     const o={};
     for(let i=mi+1;i<L.length;i++){
       const l=L[i];
@@ -69,42 +100,73 @@
   }
   const ST=/\b(Approved|Awaiting\s*approval|Pending|Rejected|Declined)\b/i;
   function kindOf(t){if(/\b(airport|aiport|airpot|arport|airprt|alrport|airporl)\b|port\s+tr[il1]p/i.test(t))return 'air';if(/given\s*back|time\s*back/i.test(t))return 'back';if(/by\s*hand/i.test(t))return 'hand';if(/meeting/i.test(t))return 'meet';return 'req';}
+  const TR=/(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)\s*[-–—]*\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/;
+  /* where the reason is written on its line (after "6:10 AM - 6:25 AM —"), so it can be read again in Arabic */
+  function noteBox(l){
+    let n=0,k=-1;for(let i=0;i<l.ws.length;i++){if(/[AaPp]\.?[Mm]\.?$/.test(l.ws[i].t)){n++;if(n===2){k=i;break;}}}
+    if(k<0)return null;
+    const tm=l.ws.slice(0,k+1);let r=l.ws.slice(k+1);if(r.length&&/^[-—–]+$/.test(r[0].t))r=r.slice(1);
+    if(!r.length)return null;
+    return {x0:r[0].x0,x1:Math.max(...r.map(w=>w.x1)),y0:Math.min(...tm.map(w=>w.y0)),y1:Math.max(...tm.map(w=>w.y1))};
+  }
   function extra(L,near,out){
+    const pos={},all=[];
     for(let i=0;i<L.length;i++){
       const l=L[i],sm=l.text.match(ST);if(!sm)continue;
       const am=l.text.match(/(\d{1,2}:\d{2})\s*(requested|outside|took|given|by|extra)/i)||l.text.match(/\b(\d{1,2}:\d{2})\b/);
-      const d=dateOf(l.text,near);if(!am||!d)continue;
+      if(!am||(!am[2]&&!dateOf(l.text,near))||/into\s*the\s*balance\s*:/i.test(l.text))continue;
+      const cd0=cardDate(l.text,near);
       const st=/approved/i.test(sm[1])?'ok':(/reject|declin/i.test(sm[1])?'no':'wait');
-      const x={d:d,k:kindOf(l.text),m:am[1],st:st,to:/\bovertime\b/i.test(l.text.replace(/deep\s*night\s*overtime/i,''))?'ot':'bal'};
+      const x={d:cd0.d,wd:cd0.wd,k:kindOf(l.text),m:am[1],st:st,to:/\bovertime\b/i.test(l.text.replace(/deep\s*night\s*overtime/i,''))?'ot':'bal'};
+      if(/from\s*my\s*att/i.test(l.text))x.fa=1;
       for(let j=i+1;j<L.length&&j<=i+7;j++){
-        const n=L[j].text;if((ST.test(n)&&dateOf(n,near))||/\b(sent|reviewed)\b.*\bmin\b/i.test(n))break;
-        const tr=n.match(/(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)\s*[-–—]+\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/);
-        if(tr&&!x.t)x.t=t24(tr[1])+'-'+t24(tr[2]);
-        const pd=n.match(/(\d{1,3})\s*min\s*of\s*deep\s*night\s*paid\s*as\s*overtime/i);
+        const n=L[j].text;if((ST.test(n)&&/\b(requested|outside)\b/i.test(n))||/\b(sent|reviewed)\b.*\bmin\b/i.test(n)||/my\s*balance/i.test(n))break;
+        const tr=n.match(TR);
+        if(tr&&!x.t){x.t=t24(tr[1])+'-'+t24(tr[2]);const b=noteBox(L[j]);if(b)x.nb=b;const cd=n.match(/\bR(?:NT|ES)-?\d{3,5}\b/g);if(cd)x.cd=cd;}
+        // why it went to the balance: the break it would leave, or hours that are already worked
+        const br=n.match(/breaks?\s+(\d{1,4})\b.*?between\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}):?(\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}):?(\d{2})/i);
+        if(br){const sh=n.slice(br.index+br[0].length).match(/break\s*(?:is)?\s*(\d{2,4})\b/i);x.br=[+br[1],br[2]+' '+br[3]+':'+br[4],br[5]+' '+br[6]+':'+br[7],sh?+sh[1]:180];}
+        const hw=n.match(/on\s+(\d{4}-\d{2}-\d{2})\s*:?\s*hours\s*already/i);if(hw)x.hw=hw[1];
+        const pd=n.match(/(\d{1,3})\s*(?:min\s*)?of\s*deep\b/i);
         if(pd){if(x.to!=='ot')x.dn=+pd[1];}
         else if(/deep\s*night\s*:?\s*paid\s*as\s*overtime/i.test(n)){x.to='ot';}
       }
-      out.xt.push(x);
+      // an item from the fingerprint lasts exactly from its start to its end: a misread start is worked back from the end
+      if(x.fa&&x.t){const q=x.t.split('-'),e=mins(q[1]),m=mins(x.m),b=((e-m)%1440+1440)%1440;x.t=pad(Math.floor(b/60))+':'+pad(b%60)+'-'+q[1];}
+      all.push(x);
     }
+    out.xt=settle(all,out.lost);
+    out.xt.forEach(x=>{x.q=pos[x.d]=(pos[x.d]==null?0:pos[x.d]+1);});
   }
   function attendance(L,near,out){
+    const all=[],hd=t=>/\b(sent|reviewed)\b/i.test(t)&&/\bmin\b|missing|punch|\blate\b|early|outside/i.test(t);
     for(let i=0;i<L.length;i++){
-      const l=L[i];if(!/\b(sent|reviewed)\b/i.test(l.text)||!/\bmin\b|missing|punch/i.test(l.text))continue;
-      const d=dateOf(l.text,near);if(!d)continue;
-      const kind=/missing\s*punch/i.test(l.text)?'miss':(/stayed\s*late/i.test(l.text)?'late_out':(/late/i.test(l.text)?'late_in':(/early/i.test(l.text)?'early':'other')));
-      const mm=l.text.match(/(\d{1,4})\s*min/i);
-      const c={d:d,kind:kind,min:mm?+mm[1]:null};
-      for(let j=i+1;j<L.length&&j<=i+3;j++){
-        const n=L[j].text;if(/\b(sent|reviewed)\b/i.test(n)&&dateOf(n,near))break;
-        const pl=n.match(/planned\s*:?\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)\s*[-–—]+\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i);
+      const l=L[i];if(!hd(l.text)||ST.test(l.text))continue;
+      const T=l.text,kind=/punch|missing/i.test(T)?'miss':(/stayed\s*late/i.test(T)?'late_out':(/came\s*early/i.test(T)?'early_in':(/left\s*early/i.test(T)?'early':(/outside/i.test(T)?'out':(/late/i.test(T)?'late_in':(/early/i.test(T)?'early':'other'))))));
+      const mm=T.match(/(\d{1,4})\s*min/i),cd=cardDate(T,near);
+      const c={d:cd.d,wd:cd.wd,kind:kind,min:mm?+mm[1]:null,st:/reviewed/i.test(T)?'rev':'sent'};
+      let px=null;
+      for(let j=i+1;j<L.length&&j<=i+8;j++){
+        const n=L[j].text;if(hd(n)||ST.test(n)||/my\s*(extra\s*time\s*this|balance)/i.test(n))break;
+        const pl=!c.pi&&n.match(/planned\s*:?\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)\s*[-–—]+\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i);
         if(pl){c.pi=t24(pl[1]);c.po=t24(pl[2]);
           const rest=n.slice(n.indexOf(pl[0])+pl[0].length);
           const im=rest.match(/\b[Il1|][nm]?\s*:?\s*(not\s*recorded|\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i),om=rest.match(/\bout\s*:?\s*(not\s*recorded|\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/i);
           c.ai=im&&!/not/i.test(im[1])?t24(im[1]):null;c.ao=om&&!/not/i.test(om[1])?t24(om[1]):null;
-          c.noIn=!!(im&&/not/i.test(im[1]));c.noOut=!!(om&&/not/i.test(om[1]));break;}
+          c.noIn=!!(im&&/not/i.test(im[1]));c.noOut=!!(om&&/not/i.test(om[1]));
+          const w=L[j].ws.find(w=>/planned/i.test(w.t));px=w?w.x0:null;continue;}
+        if(!c.pi)continue;
+        const ac=n.match(/accepted\s*:?\s*(\d{1,2}:\d{2})/i);if(ac){c.acc=ac[1];break;}
+        if(/withdraw/i.test(n))break;
+        // what is left between the times and "Accepted"/"Withdraw" is the reason (one or two lines)
+        const r=px==null?[]:L[j].ws.filter(w=>w.x0>=px-6);
+        if(r.length>1&&(c.nb||[]).length<2){const h=r.map(w=>w.h).sort((a,b)=>a-b)[r.length>>1],cc=r.map(w=>w.c).sort((a,b)=>a-b)[r.length>>1];
+          (c.nb=c.nb||[]).push({x0:Math.min(...r.map(w=>w.x0)),x1:Math.max(...r.map(w=>w.x1)),y0:cc-Math.max(7,h/2),y1:cc+Math.max(7,h/2)});
+          const k=r.map(w=>w.t).join(' ').match(/\bR(?:NT|ES)-?\d{3,5}\b/g);if(k)c.cd=k;}
       }
-      if(c.pi)out.cards.push(c);
+      if(c.pi)all.push(c);
     }
+    out.cards=settle(all,null);
   }
   /* cards -> att per day: one piece per planned period, the actual punches where they exist */
   function attOf(cards){
@@ -131,25 +193,33 @@
   }
   function parse(wordsIn,opt){
     opt=opt||{};const near=opt.near||new Date().toISOString().slice(0,10);
-    const L=lines(wordsIn),out={bal:{},xt:[],cards:[]};
+    const L=lines(wordsIn),out={bal:{},xt:[],cards:[],lost:[]};
     balance(L,near,out);extra(L,near,out);attendance(L,near,out);
-    const kinds=[];if(Object.keys(out.bal).length)kinds.push('bal');if(out.xt.length)kinds.push('xt');if(out.cards.length)kinds.push('att');
-    return {kinds:kinds,bal:out.bal,xt:out.xt,cards:out.cards,attSeen:L.some(l=>/my\s*attendance/i.test(l.text)),xtSeen:L.some(l=>/my\s*extra\s*time/i.test(l.text)),lines:L.map(l=>l.text)};
+    const kinds=[];if(Object.keys(out.bal).length)kinds.push('bal');if(out.xt.length||out.lost.length)kinds.push('xt');if(out.cards.length)kinds.push('att');
+    return {kinds:kinds,bal:out.bal,xt:out.xt,cards:out.cards,lost:out.lost,attSeen:L.some(l=>/my\s*attendance/i.test(l.text)),xtSeen:L.some(l=>/my\s*extra\s*time/i.test(l.text)),lines:L.map(l=>l.text)};
   }
   /* several screenshots -> one update code (duplicates across overlapping screenshots removed) */
   function merge(results){
-    const code={sp:1,src:'screenshots',att:{},xt:[],bal:{}},cards=[],seen={};
+    const code={sp:1,src:'screenshots',att:{},xt:[],bal:{},cards:[]},cards=[];
+    /* the same card can be in two overlapping screenshots, once whole and once cut at the edge: items with the same
+       day, kind and minutes are one item unless one screenshot shows them twice or their times differ */
     results.forEach(r=>{
       Object.assign(code.bal,r.bal);
-      r.xt.forEach(x=>{const k=[x.d,x.k,x.m,x.st,x.to,x.t||''].join('|');seen[k]=(seen[k]||0);(r._c=r._c||{})[k]=(r._c[k]||0)+1;});
+      const used=new Set();
+      r.xt.forEach(x=>{
+        const o=code.xt.find(y=>!used.has(y)&&y.d===x.d&&y.k===x.k&&y.m===x.m&&(!y.t||!x.t||y.t===x.t)&&(!y.br||!x.br||String(y.br)===String(x.br)));
+        if(!o){const c=Object.assign({},x);code.xt.push(c);used.add(c);return;}
+        used.add(o);
+        Object.keys(x).forEach(k=>{if(o[k]==null)o[k]=x[k];});
+        if(o.st==='wait'&&x.st!=='wait'){o.st=x.st;o.to=x.to;}else if(x.st===o.st&&x.to==='ot')o.to='ot';
+        o.q=Math.max(o.q||0,x.q||0);
+      });
       r.cards.forEach(c=>cards.push(c));
     });
-    // the same card can be in two overlapping screenshots: keep the highest count of each item seen in any one screenshot
-    const best={},sample={};
-    results.forEach(r=>{Object.keys(r._c||{}).forEach(k=>{best[k]=Math.max(best[k]||0,r._c[k]);});r.xt.forEach(x=>{sample[[x.d,x.k,x.m,x.st,x.to,x.t||''].join('|')]=x;});});
-    Object.keys(best).sort().forEach(k=>{for(let n=0;n<best[k];n++)code.xt.push(Object.assign({},sample[k]));});
-    const uc={};cards.forEach(c=>{uc[[c.d,c.kind,c.pi,c.po,c.ai,c.ao].join('|')]=c;});
-    code.att=attOf(Object.values(uc));
+    const uc={};cards.forEach(c=>{const k=[c.d,c.kind,c.pi,c.po].join('|'),o=uc[k];if(!o){uc[k]=Object.assign({},c);return;}
+      Object.keys(c).forEach(f=>{if(o[f]==null)o[f]=c[f];});if(c.st==='rev')o.st='rev';});
+    code.cards=Object.values(uc);
+    code.att=attOf(code.cards);
     code.xt.sort((a,b)=>a.d<b.d?-1:(a.d>b.d?1:0));
     return code;
   }

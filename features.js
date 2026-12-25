@@ -697,6 +697,25 @@
       return (ws||[]).map(x=>({text:x.text,x0:x.bbox.x0,y0:x.bbox.y0,x1:x.bbox.x1,y1:x.bbox.y1,conf:x.confidence}));
     }finally{try{await w.terminate();}catch(e){}}
   }
+  /* read some lines again in Arabic; boxes are in the same scale ocrWords returned */
+  async function ocrLines(file,boxes){
+    const T=await loadTess(),cv=await prepCanvas(file),w=await T.createWorker('ara'),out=[];
+    try{
+      await w.setParameters({tessedit_pageseg_mode:'7'});
+      for(const b of boxes){
+        const x0=Math.max(0,b.x0-4),y0=Math.max(0,b.y0-7),sw=Math.min(cv.width,b.x1+16)-x0,sh=Math.min(cv.height,b.y1+8)-y0,k=2.4;
+        const c=document.createElement('canvas');c.width=Math.round(sw*k)+40;c.height=Math.round(sh*k)+40;
+        const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(cv,x0,y0,sw,sh,20,20,sw*k,sh*k);
+        const id=g.getImageData(20,20,c.width-40,c.height-40),p=id.data;let lo=255,hi=0;
+        for(let i=0;i<p.length;i+=4){if(p[i]<lo)lo=p[i];if(p[i]>hi)hi=p[i];}
+        for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=(p[i]-lo)*255/Math.max(1,hi-lo);
+        g.putImageData(id,20,20);
+        const r=await w.recognize(c);
+        out.push({text:String(r.data.text||'').replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ').replace(/[\s.٠]+$/,'').trim(),conf:r.data.confidence});
+      }
+    }finally{try{await w.terminate();}catch(e){}}
+    return out;
+  }
   const sig=p=>p?(p.off?'off':(p.p||[]).map(q=>q.i+'-'+q.o).join(',')):'';
   const fmtT=m=>hm(m)+(m>=1440?'⁺¹':'');
   const fmtP=p=>!p?'—':(p.off?s('rsOff'):(p.p&&p.p.length?p.p.map(q=>fmtT(q.i)+' → '+fmtT(q.o)).join(SEPc()):'—'));
@@ -892,7 +911,7 @@
   const isOff0=isOff;
   isOff=function(d){const p=RS.plan[d];if(p)return !!p.off||isMarked(d)||!!(leaves[d]&&leaves[d].type==='holiday');return isOff0(d);};
   window.WHPlan=d=>RS.plan[d]||null;
-  window.WHRS={get:()=>RS,save:()=>rsSave(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),run:f=>rsRun(f),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
+  window.WHRS={get:()=>RS,save:()=>rsSave(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),ocrLines:(f,b)=>ocrLines(f,b),run:f=>rsRun(f),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
   window.WHPlanTxt=p=>fmtP(p);
   let rsSigAll='';
   function rsSpread(){const g=JSON.stringify(RS.plan);if(g===rsSigAll)return;rsSigAll=g;try{renderAll();}catch(e){}}
