@@ -17,7 +17,7 @@
     askBtn:'✓ أكّد الحضور والانصراف',askPick:'أكّد يوم تاني',askEditT:'تعديل التأكيد',
     gT:'صور السيستم',gSub:'أي صورة ترفعها بتتقري وتتضاف، وبعدها بتتحفظ لوحدها في قايمة الشهر بتاعها. تقدر تنزّل أي صورة أو تمسحها.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور الرصيد أو الوقت الإضافي أو الحضور أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت البيانات، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',lnkDone:'✓ اتضافت البيانات اللي بعتهالك Claude ({n} تحديث). الأرقام دلوقتي زي السيستم.',gReadB:'📷 اقرا صور السيستم',
     gMon:'حفظ صور شهر {m}',gRos2:'من جدول الدوام',cMan:'تعديل يدوي',gUp:'📷 ارفع صور',gBusy:'بنحفظ الصور…',gNone:'لسه مفيش صور للشهر ده',gDel:'حذف',gShare:'ابعت',gDone:'اتحفظت {n} صورة ✓',
-    cR:'الجدول',gFail:'مقدرتش أحفظ الصور',kBal:'رصيدي',cX:'الوقت الإضافي',cA:'الحضور',cB:'الرصيد',cO:'أخرى',gMiss:'ناقص: {c}',tdShift:'دوامك النهارده',tdNone:'مفيش جدول للنهارده',tdBefore:'باقي {m} على بداية الدوام',tdNow:'في الدوام دلوقتي، باقي {m}',tdAfter:'الدوام خلص، هسألك جيت ومشيت في المعاد ولا لأ',
+    cR:'الجدول',gFail:'مقدرتش أحفظ الصور',kBal:'رصيدي',cX:'الوقت الإضافي',cA:'الحضور',cB:'الرصيد',cF:'البصمة',imFp:'سطور البصمة',setMe:'اسمك زي ما هو مكتوب في السيستم',fpNoMe:'⚠ مش عارف أنهي سطور بتاعتك في جدول البصمة. اكتب اسمك في «طريقة الحساب» تحت، أو صوّر الشاشة كاملة بالقايمة الجانبية.',fpNone:'⚠ مفيش سطور باسم {n} في صورة البصمة',fpLost:'⚠ مقدرتش أقرا تاريخ دوام البصمة: {x}',cO:'أخرى',gMiss:'ناقص: {c}',tdShift:'دوامك النهارده',tdNone:'مفيش جدول للنهارده',tdBefore:'باقي {m} على بداية الدوام',tdNow:'في الدوام دلوقتي، باقي {m}',tdAfter:'الدوام خلص، هسألك جيت ومشيت في المعاد ولا لأ',
     spT:'الدوام والأوفر تايم (زي السيستم)',spSub:'مفيش بصمة: بعد كل دوام التطبيق بيسألك جيت ومشيت في المعاد ولا لأ، وبيحسب الساعات والأوفر تايم والرصيد بنفس طريقة السيستم.',
     askT:'تأكيد الدوام',askSub:'جاوب على السؤالين وبس. لو الدوام مقسوم، التأخير بيتحسب على أول فترة والزيادة على آخر فترة.',
     askIn:'جيت في المعاد؟',askOut:'مشيت في المعاد؟',onT:'في المعاد',late:'متأخر',early:'بدري',stay:'مشيت متأخر',leftE:'مشيت بدري',mins:'كام دقيقة؟',
@@ -51,7 +51,7 @@
     askBtn:'✓ Confirm arrival and leaving',askPick:'Confirm another day',askEditT:'Edit confirmation',
     gT:'Work system photos',gSub:'Every photo you upload is read, added, then saved by itself in the list of its month. You can download or delete any of them.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Data read, everything in it already matches the app ✓',lnkDone:'✓ The data Claude sent you was added ({n} updates). The numbers now match the system.',gReadB:'📷 Read work system screenshots',
     gMon:'Saved photos — {m}',gRos2:'from Work schedule',cMan:'Edited by hand',gUp:'📷 Upload photos',gBusy:'Saving the photos…',gNone:'No photos for this month yet',gDel:'Delete',gShare:'Send',gDone:'Saved {n} photo(s) ✓',
-    cR:'Roster',gFail:'Could not save the photos',kBal:'My balance',cX:'Extra time',cA:'Attendance',cB:'Balance',cO:'Other',gMiss:'Missing: {c}',tdShift:'Your shift today',tdNone:'No schedule for today',tdBefore:'{m} until your shift starts',tdNow:'On shift now, {m} left',tdAfter:'Shift over, I will ask whether you arrived and left on time',
+    cR:'Roster',gFail:'Could not save the photos',kBal:'My balance',cX:'Extra time',cA:'Attendance',cB:'Balance',cF:'Fingerprint',imFp:'Fingerprint rows',setMe:'Your name as written in the work system',fpNoMe:'⚠ I cannot tell which fingerprint rows are yours. Write your name in "How it counts" below, or capture the whole screen with the side menu.',fpNone:'⚠ No rows named {n} in the fingerprint photo',fpLost:'⚠ Could not read the day of this fingerprint shift: {x}',cO:'Other',gMiss:'Missing: {c}',tdShift:'Your shift today',tdNone:'No schedule for today',tdBefore:'{m} until your shift starts',tdNow:'On shift now, {m} left',tdAfter:'Shift over, I will ask whether you arrived and left on time',
     spT:'Shifts & overtime (like the work system)',spSub:'No punching: after each shift the app asks whether you arrived and left on time, and counts hours, overtime and the balance the way the work system does.',
     askT:'Confirm your shift',askSub:'Answer the two questions. For a split shift, late arrival counts on the first period and staying late on the last one.',
     askIn:'Did you arrive on time?',askOut:'Did you leave on time?',onT:'On time',late:'Late',early:'Early',stay:'Stayed late',leftE:'Left early',mins:'How many minutes?',
@@ -107,8 +107,8 @@
   const deepPaid=d=>{const p=planOf(d);if(!p||p.off||!p.p||kindOf(p)!=='core')return 0;return bandsOf(p.p).deep;};
 
   /* ---------- the company data on this account: doc "sp" (no date field) ---------- */
-  let SP={att:{},xt:{},bal:{},rc:{},img:[]};
-  const norm=d=>({att:(d&&d.att)||{},xt:(d&&d.xt)||{},bal:(d&&d.bal)||{},rc:(d&&d.rc)||{},img:(d&&Array.isArray(d.img))?d.img:[]});
+  let SP={att:{},xt:{},bal:{},rc:{},img:[],fp:{},po:{},ig:{},cl:{},me:''};
+  const norm=d=>({att:(d&&d.att)||{},xt:(d&&d.xt)||{},bal:(d&&d.bal)||{},rc:(d&&d.rc)||{},img:(d&&Array.isArray(d.img))?d.img:[],fp:(d&&d.fp)||{},po:(d&&d.po)||{},ig:(d&&d.ig)||{},cl:(d&&d.cl)||{},me:String((d&&d.me)||'')});
   async function spLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('sp').get();if(!g.exists)return false;const n=norm(g.data());if(JSON.stringify(n)===JSON.stringify(SP))return false;SP=clone(n);return true;}catch(e){return false;}}
   async function spSave(){try{if(col)await col.doc('sp').set(SP);}catch(e){}}
   const xtList=mk=>Object.keys(SP.xt).map(id=>Object.assign({id:id},SP.xt[id])).filter(x=>!mk||String(x.d||'').slice(0,7)===mk).sort((a,b)=>a.d<b.d?-1:(a.d>b.d?1:(a.q!=null&&b.q!=null?b.q-a.q:(a.i==null?-1:a.i)-(b.i==null?-1:b.i))));
@@ -125,6 +125,22 @@
     ps[0].i+=(+a.a||0);ps[ps.length-1].o+=(+a.l||0);
     if(ps[ps.length-1].o<=ps[ps.length-1].i)ps[ps.length-1].o=ps[ps.length-1].i+1;
     return ps;
+  }
+  /* fingerprint rows (sp.fp) of one day -> its pieces in real minutes: a piece starting before 06:00 after a day piece is past midnight */
+  const wrap=n=>((n+720)%1440+1440)%1440-720;
+  function fpRows(d,F){
+    const rs=Object.keys(F||SP.fp).map(id=>Object.assign({id:id},(F||SP.fp)[id])).filter(f=>f.d===d),day=rs.some(f=>toMin(f.pi)>=360);
+    rs.forEach(f=>{f.a=toMin(f.pi)+(day&&toMin(f.pi)<360?1440:0);f.b=f.a+((toMin(f.po)-toMin(f.pi)+1440)%1440||1440);
+      if(f.ai!=null)f.i=f.a+wrap(toMin(f.ai)-toMin(f.pi));if(f.ao!=null){f.o=f.b+wrap(toMin(f.ao)-toMin(f.po));if(f.i!=null&&f.o<=f.i)f.o+=1440;}});
+    return rs.sort((x,y)=>x.a-y.a);
+  }
+  // the day's attendance from the fingerprint; null while a piece of the day is missing from the photos or not finished
+  function fpAtt(d,F,pl){
+    const all=fpRows(d,F),rs=all.filter(f=>f.st!=='out'&&f.st!=='abs');if(!rs.length)return null;
+    if(rs.some(f=>f.st==='wait'||(f.o==null&&f.st!=='noout')||(f.i==null&&f.st!=='noin')))return null;
+    if(pl&&!pl.off&&(pl.p||[]).length>all.length)return null;
+    const o={src:'sp',fp:1,p:rs.map(f=>({i:f.i!=null?f.i:f.a,o:f.o!=null?f.o:f.b}))},ni=rs.some(f=>f.i==null),no=rs.some(f=>f.o==null);
+    if(ni||no)o.miss=ni&&no?'both':(ni?'in':'out');return o;
   }
   async function applyAtt(d){
     const a=SP.att[d];if(!a)return;
@@ -188,7 +204,10 @@
     const left=cov+req+air+hand-back;
     // a "from my attendance" item is already inside the day's punches
     const inP=x=>x.lk||(x.fa&&SP.att[x.d]&&SP.att[x.d].p&&realDay(x.d));
-    const xWork=sum(ok.filter(x=>x.k!=='back'&&!inP(x)));
+    // with the fingerprint saved, only the part of an item outside the punches is added to the hours worked
+    const outP=x=>{const a=SP.att[x.d],m=+x.m||0;if(!a||!a.fp||!a.p||!realDay(x.d))return inP(x)?0:m;if(x.i==null||x.o==null)return x.fa?0:m;
+      let inside=0;days[x.d].forEach(q=>{if(q.o!=null)[-1440,0,1440].forEach(k=>{inside+=Math.max(0,Math.min(q.o,x.o+k)-Math.max(q.i,x.i+k));});});return Math.max(0,m-inside);};
+    const xWork=ok.filter(x=>x.k!=='back').reduce((t,x)=>t+outP(x),0);
     const pend=sum(xs.filter(x=>(x.st==='wait'||x.st==='todo')&&x.k!=='back'));
     const deep=deepR+deepX;
     return {mk:mk,deepR:deepR,deepX:deepX,deep:deep,req:req,air:air,hand:hand,back:back,cov:cov,covEst:covEst,left:left,ot:otB,off:off,offV:offV,
@@ -475,7 +494,7 @@
   }
   function readObj(j){
     if(!j||typeof j!=='object'||!j.sp)throw new Error('sp');
-    const D=/^\d{4}-\d{2}-\d{2}$/,r={plan:{},att:{},xt:{},bal:{},rc:{}};
+    const D=/^\d{4}-\d{2}-\d{2}$/,r={plan:{},att:{},xt:{},bal:{},rc:{},fp:{},po:{}};
     const rdPlan=(src,to)=>Object.keys(src||{}).forEach(d=>{if(!D.test(d))return;const v=src[d];
       if(v==='off'||(v&&v.off))to[d]={off:1,p:[]};else to[d]={off:0,p:parsePieces(v.p||v),k:KINDS.indexOf(v.k)>=0?v.k:'core'};});
     rdPlan(j.plan,r.plan);
@@ -493,6 +512,10 @@
       const o={d:v.d,kind:L.en['rk_'+v.kind]?v.kind:'other',pi:v.pi,po:v.po,ai:HM.test(v.ai||'')?v.ai:null,ao:HM.test(v.ao||'')?v.ao:null,st:v.st==='rev'?'rev':'sent',q:n};
       if(v.min!=null)o.min=Math.round(+v.min)||0;if(v.acc!=null)o.acc=toMin(v.acc);if(v.n)o.n=String(v.n).slice(0,500);r.rc[rcId(o)]=o;});
     Object.keys(j.bal||{}).forEach(mk=>{if(!/^\d{4}-\d{2}$/.test(mk))return;const v=j.bal[mk],o={};['cov','req','air','hand','back','ot','deep','left'].forEach(k=>{if(v[k]!=null)o[k]=toMin(v[k]);});if(v.at)o.at=String(v.at).slice(0,10);r.bal[mk]=o;});
+    // own rows of Attendance "Shift by shift", and punches outside the roster
+    (Array.isArray(j.fp)?j.fp:[]).forEach(v=>{if(!v||!D.test(v.d||'')||!HM.test(v.pi||'')||!HM.test(v.po||''))return;
+      const o={d:v.d,pi:v.pi,po:v.po,ai:HM.test(v.ai||'')?v.ai:null,ao:HM.test(v.ao||'')?v.ao:null,st:String(v.st||'').replace(/[^a-z]/g,'').slice(0,10)};if(v.chk)o.chk=1;r.fp[[o.d,o.pi,o.po].join('_').replace(/:/g,'')]=o;});
+    (Array.isArray(j.po)?j.po:[]).forEach(v=>{if(v&&D.test(v.d||'')&&HM.test(v.t||''))r.po[v.d+'_'+v.t.replace(':','')]={d:v.d,t:v.t};});
     // leave settings (private link only): sick days without a date per year, annual allowance and its start
     if(j.set&&typeof j.set==='object'){const q=j.set,o={};if(q.sickPre&&typeof q.sickPre==='object'){o.sickPre={};Object.keys(q.sickPre).forEach(y=>{const n=Math.round(+q.sickPre[y]);if(/^\d{4}$/.test(y)&&n>=0&&n<=60)o.sickPre[y]=n;});}
       if(D.test(q.annFrom||''))o.annFrom=q.annFrom;
@@ -501,6 +524,17 @@
     return r;
   }
   function preview(r){
+    r.fp=r.fp||{};r.po=r.po||{};
+    // a finished row never goes back to an unfinished or doubtful one
+    Object.keys(r.fp).forEach(id=>{const o=SP.fp[id],x=r.fp[id];if(o&&((o.ai&&!x.ai)||(o.ao&&!x.ao)||(x.chk&&!o.chk&&o.ai&&o.ao)))delete r.fp[id];});
+    { const F=Object.assign({},SP.fp,r.fp),plan=Object.assign({},RSx().plan,r.plan),ds=new Set(Object.values(r.fp).map(f=>f.d));
+      // a shift whose times changed in the system: the old row of that day is replaced when the photo has the whole day
+      ds.forEach(d=>{const nw=Object.keys(r.fp).filter(i=>r.fp[i].d===d),old=Object.keys(SP.fp).filter(i=>SP.fp[i].d===d&&!r.fp[i]&&nw.some(n=>{const a=r.fp[n],b=SP.fp[i];return (a.ai&&a.ai===b.ai)||(a.ao&&a.ao===b.ao);}));
+        old.forEach(i=>{delete F[i];(r.fpDel=r.fpDel||[]).push(i);});});
+      ds.forEach(d=>{const a=fpAtt(d,F,plan[d]);if(!a)return;const y=(r.att[d]&&r.att[d].why)||(SP.att[d]||{}).why;if(y)a.why=y;if(Object.values(r.rc).concat(Object.values(SP.rc)).some(c=>c.d===d)||(SP.att[d]||{}).sent)a.sent=1;r.att[d]=a;});
+      // the attendance cards show only the pieces that need a reason: they never replace the day the fingerprint gave
+      Object.keys(r.att).forEach(d=>{const o=SP.att[d],x=r.att[d];if(o&&o.fp&&!x.fp){if(x.why&&x.why!==o.why)r.att[d]=Object.assign(clone(o),{why:x.why});else delete r.att[d];}});
+    }
     // a day MOHAMED edited in the calendar (times or leave) stays as he set it
     Object.keys(r.att).forEach(d=>{const lv=leaves[d],o=SP.att[d];if((o&&o.src==='man')||(lv&&lv.type!=='holiday'&&(lv.type!=='off'||!r.att[d].p)))delete r.att[d];});
     // an item already in the app (same day, kind and minutes) keeps its id, so reading the same data twice never doubles it
@@ -519,15 +553,17 @@
       if(old){taken.add(old);keep(x,SP.xt[old]);delete r.xt[id];r.xt[old]=x;}});
     // an older balance photo never replaces newer figures
     Object.keys(r.bal).forEach(mk=>{const o=SP.bal[mk];if(o&&o.at&&r.bal[mk].at&&o.at>r.bal[mk].at)delete r.bal[mk];});
-    const R=RSx().plan,sg=p=>p?(p.off?'off':plSig(p)+'|'+kindOf(p)):'',pv={plan:[],att:[],xt:[],bal:[],set:[],rc:[]};
+    const R=RSx().plan,sg=p=>p?(p.off?'off':plSig(p)+'|'+kindOf(p)):'',pv={plan:[],att:[],xt:[],bal:[],set:[],rc:[],fp:[]};
     Object.keys(r.plan).sort().forEach(d=>{const o=R[d];if(!o)pv.plan.push([d,'new']);else if(sg(o)!==sg(r.plan[d]))pv.plan.push([d,'chg',o]);});
     const cn=o=>JSON.stringify(Object.keys(o).filter(k=>k!=='at'&&k!=='sg'&&k!=='q').sort().map(k=>[k,o[k]]));
     Object.keys(r.att).sort().forEach(d=>{const o=SP.att[d];if(!o)pv.att.push([d,'new']);else if(cn(o)!==cn(r.att[d]))pv.att.push([d,'chg']);});
     Object.keys(r.xt).forEach(id=>{const o=SP.xt[id];if(!o)pv.xt.push([id,'new']);else if(cn(o)!==cn(r.xt[id]))pv.xt.push([id,'chg']);});
     Object.keys(r.rc||{}).forEach(id=>{const o=SP.rc[id],x=r.rc[id];if(o){if(!x.n&&o.n)x.n=o.n;if(x.acc==null&&o.acc!=null)x.acc=o.acc;if(o.st==='rev')x.st='rev';}if(!o)pv.rc.push([id,'new']);else if(cn(o)!==cn(x))pv.rc.push([id,'chg']);});
+    Object.keys(r.fp).forEach(id=>{const o=SP.fp[id];if(!o)pv.fp.push([id,'new']);else if(cn(o)!==cn(r.fp[id]))pv.fp.push([id,'chg']);});
+    Object.keys(r.po).forEach(id=>{if(!SP.po[id])pv.fp.push([id,'new']);});
     Object.keys(r.bal).forEach(mk=>{if(!SP.bal[mk]||cn(SP.bal[mk])!==cn(r.bal[mk]))pv.bal.push([mk,'chg']);});
     Object.keys(r.set||{}).forEach(k=>{const v=k==='sickPre'||k==='annPre'?Object.assign({},P[k],r.set[k]):r.set[k];if(JSON.stringify(v)!==JSON.stringify(P[k]))pv.set.push([k,'chg',v]);});
-    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length+pv.rc.length+pv.set.length+(r.fin?1:0);pv.r=r;return pv;
+    pv.n=pv.plan.length+pv.att.length+pv.xt.length+pv.bal.length+pv.rc.length+pv.fp.length+pv.set.length+(r.fin?1:0);pv.r=r;return pv;
   }
   async function applyCode(pv){
     const r=pv.r,RS=RSx();
@@ -538,6 +574,7 @@
     Object.keys(r.xt).forEach(id=>{SP.xt[id]=r.xt[id];});
     Object.keys(r.bal).forEach(mk=>{SP.bal[mk]=r.bal[mk];});
     Object.keys(r.rc||{}).forEach(id=>{SP.rc[id]=r.rc[id];});
+    (r.fpDel||[]).forEach(id=>{delete SP.fp[id];});Object.assign(SP.fp,r.fp||{});Object.assign(SP.po,r.po||{});
     await spSave();
     for(const d of Object.keys(r.att))await applyAtt(d);
     if(r.fin)await WHPlanD.applyFin(r.fin);
@@ -566,11 +603,12 @@
       h('div',{class:'grid2',style:'margin-top:8px'},
         h('div',{class:'fld'},h('label',{textContent:s('setAtt')}),sel([['ask',s('setAsk')],['punch',s('setPunch')]],P.attMode||'ask',v=>{P.attMode=v;saveSettings();applyMode();renderAll();})),
         h('div',{class:'fld'},h('label',{textContent:s('setOt')}),sel([['co',s('setCo')],['ten',s('setTen',{h:std})]],P.otMode||'co',v=>{P.otMode=v;saveSettings();renderAll();})),
-        h('div',{class:'fld'},h('label',{textContent:s('setGr')}),h('input',{type:'number',min:1,max:120,value:grace(),onchange:e=>{P.spGrace=Math.max(1,Math.round(+e.target.value||15));saveSettings();renderSp();}}))));
+        h('div',{class:'fld'},h('label',{textContent:s('setGr')}),h('input',{type:'number',min:1,max:120,value:grace(),onchange:e=>{P.spGrace=Math.max(1,Math.round(+e.target.value||15));saveSettings();renderSp();}})),
+        h('div',{class:'fld'},h('label',{textContent:s('setMe')}),h('input',{type:'text',dir:'ltr',value:SP.me||'',placeholder:'Name Surname',onchange:async e=>{SP.me=e.target.value.trim().slice(0,60);await spSave();renderSp();}}))));
   }
   /* ---------- the company screenshots, kept on the account (twice a week) ---------- */
   const wkOf=d=>addD(d,-((new Date(d+'T12:00:00').getDay()-ws+7)%7));
-  const CATS=()=>[['r',s('cR')],['x',s('cX')],['a',s('cA')],['b',s('cB')],['o',s('cO')]];
+  const CATS=()=>[['r',s('cR')],['x',s('cX')],['a',s('cA')],['b',s('cB')],['f',s('cF')],['o',s('cO')]];
   let gCat='o',gMsg='',gBusy=false,gOpen={};
   function gPick(cat){gCat=cat||'o';let fi=document.getElementById('spGalFile');if(!fi){fi=h('input',{id:'spGalFile',type:'file',accept:'image/*',multiple:true,style:'display:none',onchange:e=>{const fl=Array.from(e.target.files||[]);e.target.value='';if(fl.length)gUpload(fl);}});document.body.append(fi);}fi.click();}
   async function gUpload(files){
@@ -608,8 +646,9 @@
     for(let k=0;k<files.length;k++){
       gMsg=s('gRead',{a:k+1,b:files.length});renderSp();
       let w=null;try{w=await WHRS.ocr(files[k]);}catch(e){continue;}
-      const r=window.ShotParse?ShotParse.parse(w,{near:today()}):{kinds:[]},id=stored&&stored[k]?stored[k].id:null,im={};
-      if(r.kinds.length){r._f=files[k];res.push(r);if(id){cats[id]=r.kinds.indexOf('bal')>=0?'b':(r.kinds.indexOf('xt')>=0?'x':'a');mons[id]=topMonth(Object.keys(r.bal).concat(r.xt.map(x=>x.d),r.cards.map(x=>x.d)));}continue;}
+      const r=window.ShotParse?ShotParse.parse(w,{near:today(),me:SP.me}):{kinds:[]},id=stored&&stored[k]?stored[k].id:null,im={};
+      if(r.own&&!SP.me)SP.me=r.own;
+      if(r.kinds.length){r._f=files[k];res.push(r);if(id){cats[id]=r.kinds.indexOf('bal')>=0?'b':(r.kinds.indexOf('xt')>=0?'x':(r.kinds.indexOf('att')>=0?'a':'f'));mons[id]=topMonth(Object.keys(r.bal).concat(r.xt.map(x=>x.d),r.cards.map(x=>x.d),(r.fp||[]).map(x=>x.d)));}continue;}
       const rp=window.RosterParse?RosterParse.parse(w,{near:today()}):null;
       if(rp&&rp.ok&&rp.days.filter(d=>d.off||d.p.length).length>=4){ros++;if(id){cats[id]='r';mons[id]=topMonth(rp.days.map(d=>d.date));rws[id]=rp.ws;}try{await WHRS.run(files[k]);}catch(e){}}
     }
@@ -619,11 +658,16 @@
     await readNotes(res);
     const j=ShotParse.merge(res),R=RSx().plan;
     const nAtt=Object.keys(j.att).length;
+    // a card covers one piece of the day; the other pieces of the shift had no remark = worked as rostered
+    Object.keys(j.att).forEach(d=>{const v=j.att[d],pl=R[d],cs=j.cards.filter(c=>c.d===d);if(!v.p||!pl||pl.off||(pl.p||[]).length<=v.p.length)return;
+      const at=q=>cs.filter(c=>toMin(c.pi)===q.i%1440&&toMin(c.po)===q.o%1440);if(!cs.every(c=>pl.p.some(q=>at(q).indexOf(c)>=0)))return;
+      v.p=pl.p.map(q=>{const c=at(q),g=k=>(c.find(x=>x[k])||{})[k];return (g('ai')||hm(q.i%1440))+'-'+(g('ao')||hm(q.o%1440));});});
+    const fd=j.fp.map(f=>f.d).concat(Object.values(SP.fp).map(f=>f.d)).sort(),inFp=d=>fd.length&&d>=fd[0]&&d<=fd[fd.length-1];
     // days with no attendance card on the company page = worked as rostered
     let nPlan=0;
     if(res.some(r=>r.cards.length||r.attSeen)){
       const mks=new Set(Object.keys(j.att).map(d=>d.slice(0,7)));if(!mks.size)mks.add(today().slice(0,7));
-      Object.keys(R).sort().forEach(d=>{if(!mks.has(d.slice(0,7))||d>=today()||(P.startDate&&d<P.startDate))return;const p=R[d];if(!p||p.off||!(p.p||[]).length)return;if(j.att[d]||SP.att[d]||leaves[d])return;j.att[d]='plan';nPlan++;});
+      Object.keys(R).sort().forEach(d=>{if(!mks.has(d.slice(0,7))||d>=today()||(P.startDate&&d<P.startDate))return;const p=R[d];if(!p||p.off||!(p.p||[]).length)return;if(j.att[d]||SP.att[d]||leaves[d]||inFp(d))return;j.att[d]='plan';nPlan++;});
     }
     // an item from the attendance carries the same reason as its card: use the card's when the item's own was not readable
     j.xt.forEach(x=>{if(!x.fa||!x.t||AR2.test(x.n||''))return;const f=c=>c.d===x.d&&c.kind==='late_out'&&c.po===x.t.split('-')[0]&&AR2.test(c.n||''),c=j.cards.find(f)||Object.values(SP.rc).find(f);if(c)x.n=c.n;});
@@ -640,7 +684,7 @@
     if(Object.keys(j.bal).length)said.push(s('gBalW'));if(j.xt.length)said.push(s('gXtW',{n:j.xt.length}));if(nAtt)said.push(s('gAtW',{n:nAtt}));if(nPlan)said.push(s('gPlanW',{n:nPlan}));
     try{const pv=preview(readObj(j));imTxt='';imPv=null;
       if(pv.n){await applyCode(pv);try{WHok();}catch(e){}const parts=[];const cnt=(a,lbl)=>{if(!a.length)return;const nw=a.filter(x=>x[1]==='new').length,up=a.length-nw;parts.push(lbl+' ('+[nw?s('chgNew',{n:nw}):'',up?s('chgUpd',{n:up}):''].filter(Boolean).join(SEPc())+')');};
-        cnt(pv.plan,s('imPlan'));cnt(pv.att,s('imAtt'));cnt(pv.xt,s('imXt'));cnt(pv.rc,s('imRc'));cnt(pv.bal,s('imBal'));
+        cnt(pv.plan,s('imPlan'));cnt(pv.att,s('imAtt'));cnt(pv.xt,s('imXt'));cnt(pv.rc,s('imRc'));cnt(pv.fp,s('imFp'));cnt(pv.bal,s('imBal'));
         imMsg=s('appliedN',{x:parts.join(' • ')});}
       else imMsg=s('gNoChg');
       if(ros)imMsg+=' • '+s('gRos',{n:ros});
@@ -652,6 +696,11 @@
       res.forEach(r=>(r.lost||[]).filter(z=>!z.m).forEach(z=>{const on=a=>a.filter(x=>x.d===z.d&&x.k===z.k).length;
         if(on(sv)<on(r.xt||[])+on(r.lost))noM.push(kName(z)+' '+z.d.slice(8)+'/'+z.d.slice(5,7));}));
       if(noM.length)imMsg+=' • '+s('xLostM',{x:[...new Set(noM)].join(SEPc())});
+      if(res.some(r=>r.fpSeen)){
+        // nothing of his was read: say only that, not "everything matches"
+        if(!j.fp.length&&!j.po.length&&!j.xt.length&&!j.cards.length&&!Object.keys(j.bal).length)imMsg=s('gDone',{n:files.length});
+        if(!SP.me)imMsg+=' • '+s('fpNoMe');else if(!j.fp.length)imMsg+=' • '+s('fpNone',{n:SP.me});
+        const fl=[...new Set(res.reduce((a,r)=>a.concat(r.fpLost||[]),[]))].filter(x=>!j.fp.some(f=>x===f.pi+'-'+f.po));if(fl.length)imMsg+=' • '+s('fpLost',{x:fl.join(SEPc())});}
       lastRes={at:Date.now(),msg:imMsg};}catch(e){imPv=null;imMsg=s('imBad')+' ('+e.message+')';}
     gMsg=imMsg;renderSp();
   }
@@ -671,7 +720,7 @@
       const at=x.at?ymd(new Date(x.at)):'';
       return h('div',{class:'spgt'},im,h('small',{textContent:cl(x.c)+(at?' • '+at.slice(8)+'/'+at.slice(5,7):'')}),x.ro?h('small',{class:'sub',textContent:s('gRos2')}):'',
         h('div',{class:'row'},h('button',{textContent:s('gSaveB'),onclick:()=>gShare(x)}),x.ro?'':h('button',{textContent:'✕',title:s('gDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{try{const A=await claude.use('assets');await A.delete(x.id);}catch(e){}SP.img=SP.img.filter(y=>y.id!==x.id);await spSave();renderSp();})})));};
-    const month=mk=>{const its=by[mk].slice().sort((a,b)=>(b.at||0)-(a.at||0)),miss=['r','x','a','b'].filter(c=>!its.some(x=>x.c===c)).map(cl),op=gOpen[mk]!=null?gOpen[mk]:mk===cur;
+    const month=mk=>{const its=by[mk].slice().sort((a,b)=>(b.at||0)-(a.at||0)),miss=['r','x','a','b','f'].filter(c=>!its.some(x=>x.c===c)).map(cl),op=gOpen[mk]!=null?gOpen[mk]:mk===cur;
       const det=h('details',{class:'spgs',ontoggle:e=>{gOpen[mk]=e.target.open;}},h('summary',{style:'cursor:pointer;font-weight:700',textContent:'📁 '+s('gMon',{m:monTxt(mk)})+' ('+its.length+')'}),
         its.length?h('div',{class:'spgi'},its.map(tile)):h('div',{class:'sub',style:'margin-top:6px',textContent:s('gNone')}),
         miss.length&&its.length?h('div',{class:'sub',style:'color:var(--ot);margin-top:6px',textContent:s('gMiss',{c:miss.join(SEPc())})}):'');
@@ -694,7 +743,7 @@
     if(A){const ask=askBlock(3);let pick=today();
       A.append(ask?ask:h('div',{class:'sub ok',style:'margin:6px 0',textContent:s('askNone')}),
         h('div',{class:'row',style:'margin:6px 0 10px'},h('input',{type:'date',value:pick,max:addD(today(),1),onchange:e=>{pick=e.target.value;}}),h('button',{textContent:s('askPick'),onclick:()=>askOther(pick)})),
-        nav(),attBox(spM));}
+        nav(),attBox(spM));if(window.WHRev)A.append(WHRev.table(spM));}
     // 2. extra time
     const X=card('spXtCard','⏱ '+s('nSpX'),s('pgX'));
     if(X)X.append(nav(),xtTop(),rcBox(spM),xtBox(cm),sysBal(cm));
@@ -717,7 +766,7 @@
           if(Math.abs(ov-cm[k])>0)bad.push(h('div',{class:'row sp'},h('span',{textContent:s(l)}),h('span',{class:'ltr',textContent:s('bSys',{v:hmm(ov)})+'  •  '+s('appV',{v:hmm(cm[k])})})));});
         dl.append(...(bad.length?bad:[h('div',{class:'sub ok',textContent:s('diffNone')})]));
         if(cm.pend)dl.append(h('div',{class:'sub',style:'margin-top:4px',textContent:s('sPend')+': '+hmm(cm.pend)}));}
-      S.append(nav(),dl,galBox(),advBox(),setBox());
+      S.append(nav(),window.WHRev?WHRev.box(spM):dl,galBox(),advBox(),setBox());
     }
   }
   function advBox(){const b=importBox();b.open=!!imPv;b.querySelector('summary').textContent='🧩 '+s('advT');
@@ -767,6 +816,7 @@
     const q=[];
     rows.forEach(r=>{const dd=r.d.slice(8)+'/'+r.d.slice(5,7);if(r.df.unc)q.push(s('rQun',{d:dd}));else if(r.chips.some(x=>x[0]===s('cWhy')))q.push(s('rQ15',{d:dd,m:Math.max(Math.abs(r.df.a||0),Math.abs(r.df.l||0))}));});
     xs.forEach(x=>{const dd=x.d.slice(8)+'/'+x.d.slice(5,7);if(x.st==='todo'&&x.k!=='back')q.push(s('rQtodo',{d:dd,m:hmm(x.m)}));if(x.st==='wait')q.push(s('rQwait',{d:dd,m:hmm(x.m)}));if(x.st==='no')q.push(s('rQno',{d:dd,m:hmm(x.m)}));});
+    if(window.WHRev)WHRev.lines(mk).forEach(x=>q.push(x));
     const ov=k=>c.offV(k)!=null?' ('+s('bSys',{v:hmm(c.offV(k))})+')':'';
     const body='<div class="rp2">'+head(s('rpT'),t('title'),mk)
       +'<h3>'+E(s('sumT'))+'</h3><div class="ks">'+kk(s('sWorked'),hmm(c.worked))+kk(s('sRost'),hmm(c.rost))+kk(s('sUnconf'),hmm(c.unconf))+kk(s('sPend'),hmm(c.pend))+kk(s('bDeep'),hmm(c.deep),'d')+kk(s('bLeft'),hmm(c.left),'o')+kk(s('sPay'),hmm(c.paidMin),'o')+(hasPay()?kk(s('rMoney'),raw(()=>money(c.paidMin/60*P.otRate)),'o'):'')+'</div>'
@@ -951,6 +1001,7 @@
         tile('e','🧾','c4',s('hExp'),exp,s('hExpS'),'mon'),
         tile('d','🤝','c5',s('hDbt'),owe,dbt,()=>{const k=window.WHNavKids&&WHNavKids.acc;if(k&&k[1])k[1][2]();else go('acc');}),
         tile('r','📄','c6',s('hRep'),'6',s('hRepS'),'reps')));
+    if(window.WHRev){const a=WHRev.alerts();if(a)c.querySelector('.hhi').after(a);}
   }
   /* ---------- v17 animated check after something is added ---------- */
   window.WHok=function(){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;let o=document.getElementById('whOk');if(o)o.remove();
@@ -973,5 +1024,6 @@
     document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
     document.body.append(menu,fab);
   }
-  window.WHSP={get:()=>SP,save:spSave,co:co,readCode:readCode,readObj:readObj,readShots:readShots,preview:preview,applyCode:applyCode,waiting:waiting,spReport:spReport};
+  window.WHSP={get:()=>SP,save:spSave,co:co,readCode:readCode,readObj:readObj,readShots:readShots,preview:preview,applyCode:applyCode,waiting:waiting,spReport:spReport,
+    kit:{s:s,hmm:hmm,toMin:toMin,chip:chip,t12:t12,tt:tt,dLbl:dLbl,monTxt:m=>monTxt(m),bandsOf:bandsOf,kindOf:kindOf,planOf:planOf,xtList:xtList,xid:xid,kName:kName,grace:grace,realDay:realDay,fpRows:fpRows,render:()=>renderSp(),jump:jump,month:m=>{spM=m;}}};
 })();

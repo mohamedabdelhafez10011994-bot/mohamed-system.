@@ -13,7 +13,7 @@ No secrets are stored here. Supabase publishable key in config.js is public. NEV
 - settings.js: Settings tabs, Data center, `window.WHS`
 - features.js: quick punch, forecast, bulk edit, undo log, weekly snapshots, Drive backup (daily), idle cover/privacy, roster (OCR + change tracking), fingerprint (WebAuthn)
 - rosterparse.js: parses OCR words of the company roster screenshot (UMD `RosterParse.parse`)
-- sw.js: service worker; bump cache name (now wh-v39) and list every new file in FILES
+- sw.js: service worker; bump cache name (now wh-v40) and list every new file in FILES
 - .well-known/assetlinks.json: Android TWA verification (public fingerprint)
 - cloud.js / config.js: Supabase sync runtime
 
@@ -147,3 +147,12 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 ## v24.2 (2026-12-26) Extra-time cards are no longer dropped when the length is misread
 - OCR sometimes cuts the length ("1 outside the roster" for 0:31). Such a card used to be skipped silently. `lenOf` in shotparse.js now works it out: fingerprint items from their start and end, airport trips in the balance from the break (rounded up to 10 min), and only when the digits that were read agree.
 - If it still can't be known, the card goes to `lost` with `m:null` and the upload result says which one (`xLostM`), unless it is already saved.
+
+## v25 (2026-12-26) Fingerprint table, review and month close inside the app (review.js)
+- Goal (his words): he uploads the photos from laptop or phone, and saving, reading, calculation and review all happen in the app, without Claude.
+- shotparse `shiftRows`: Attendance > "Shift by shift". The table lists the whole team; only rows of `sp.me` are kept, colleagues' rows are never stored. `sp.me` = the name above "My account" in the side menu of the first full-screen photo, editable under "How it counts". A row whose worked time or late/early figure disagrees with its times gets `chk`.
+- Doc `sp`: `fp:{<d_pi_po>:{d,pi,po,ai,ao,st,chk}}`, `po` (punches outside the roster), `ig` (unclaimed items marked "not work"), `cl:{<month>:{at,paid,deep,left,worked,rate,rec}}` closed months, `me`.
+- A day whose pieces are all in `fp` gets `att[d]={src:'sp',fp:1,p}`. Attendance cards never replace it (they list only pieces needing a reason). Days edited by hand still win. With cards only, the pieces without a card count as rostered.
+- Hours worked: on `fp` days only the part of an extra-time item outside the punches is added.
+- review.js: `unclaimed` (extra >= grace minutes with no item), `steps`, `figures` (system vs items as of the photo's day, expected month end by system and by items), `fresh` (which photos are old), close box, Home alerts, lines in the PDF report.
+- Update code accepts `fp:[...]` and `po:[...]`.

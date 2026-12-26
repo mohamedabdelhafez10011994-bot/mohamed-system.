@@ -1,5 +1,5 @@
 /* Company-system screenshot reader: turns OCR words (with boxes) of ShiftPilot pages
-   "My balance", "My extra time" and "My attendance: send the reason" into an update code
+   "My balance", "My extra time", "My attendance: send the reason" and Attendance "Shift by shift" (own rows only) into an update code
    (the same shape the "Update from the company system" box takes). */
 (function(root){
   const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -204,16 +204,73 @@
     });
     return att;
   }
+  /* ---- Attendance > "Shift by shift": the whole team's fingerprint table. Only the account owner's rows are taken. ---- */
+  const lets=t=>String(t||'').toLowerCase().replace(/[^a-z\u0600-\u06ff]/g,'');
+  function dist(a,b){
+    let p=Array.from({length:b.length+1},(_,i)=>i);
+    for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}
+    return p[b.length];
+  }
+  const sameName=(a,b)=>{a=lets(a);b=lets(b);return b.length>3&&a.length>3&&dist(a,b)<=Math.max(1,Math.floor(b.length*0.15));};
+  /* the signed-in person: the name written above "My account" in the side menu */
+  function ownerOf(words){
+    const ws=(words||[]).filter(w=>w&&String(w.text||'').trim()).map(w=>({t:String(w.text).trim(),x0:w.x0,x1:w.x1,c:(w.y0+w.y1)/2,h:Math.max(4,w.y1-w.y0)}));
+    for(const a of ws){
+      if(!/^my$/i.test(a.t)||!ws.some(b=>/^account$/i.test(b.t)&&Math.abs(b.c-a.c)<a.h&&b.x0>a.x1-2&&b.x0-a.x1<a.h*1.5))continue;
+      const up=ws.filter(w=>w.c<a.c-a.h*0.6&&w.c>a.c-a.h*3.2&&w.x0>=a.x0-a.h&&/[a-z\u0600-\u06ff]{2}/i.test(w.t)).sort((p,q)=>p.x0-q.x0);
+      const out=[];up.forEach(w=>{const l=out[out.length-1];if(!l?Math.abs(w.x0-a.x0)<=a.h:w.x0-l.x1<a.h)out.push(w);});
+      const n=out.map(w=>w.t).join(' ').replace(/[^A-Za-z\u0600-\u06ff .'-]/g,'').trim();
+      if(lets(n).length>4)return n;
+    }
+    return '';
+  }
+  const STF=[['lateearly',/late\s*and\s*left/i],['early',/left\s*early|\bleft\b/i],['noin',/no\s*punch\W*in/i],['noout',/no\s*punch\W*out/i],['on',/on\s*shift/i],['wait',/not\s*started/i],['out',/called\s*out/i],['abs',/absent|no\s*show|did\s*not/i],['ok',/on\s*time/i],['late',/\blate\b/i]];
+  const spanM=(a,b)=>(mins(b)-mins(a)+1440)%1440;
+  function shiftRows(L,near,me,out){
+    const TS='(\\d{1,2}:\\d{2}\\s*[AaPp]\\.?\\s*[Mm]\\.?)',RG=new RegExp(TS+'\\s*[-–—=~]+\\s*'+TS),DAY=/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\w*\.?\s+\d{1,2}\b/i;
+    const all=[],nW=String(me||'').split(/\s+/).filter(Boolean).length,sec=L.findIndex(l=>/punches\s*outside/i.test(l.text));
+    L.forEach((l,i)=>{
+      const T=l.text,g=T.match(RG),t1=T.match(new RegExp(TS));if(!t1)return;
+      const at=g?g.index:t1.index,head=T.slice(0,at).trim(),w=head.split(/\s+/);
+      const mine=nW&&sameName(w.slice(-nW).join(' '),me);
+      if(g){
+        const tail=T.slice(g.index+g[0].length),st=(STF.find(x=>x[1].test(tail))||[''])[0],times=(tail.match(new RegExp(TS,'g'))||[]).map(t24);
+        // a row of the table has a day and a person before the shift; the cards of the other page have neither
+        const dm=head.match(DAY);if(!mine&&!dm)return;if(!st&&!times.length&&!mine)return;
+        const cd=dm?(()=>{const q=head.slice(dm.index).match(/^(\w+\.?\s+\d{1,2}(?:\s+D\w{0,3}|\s+[A-Z][a-z]{2}\w*)?)/);return cardDate(q?q[1]:head,near);})():{d:null,wd:null};
+        const r={d:cd.d,wd:cd.wd,mine:!!mine,i:i};all.push(r);if(!mine)return;
+        r.pi=t24(g[1]);r.po=t24(g[2]);r.st=st||'';
+        if(times.length>1){r.ai=times[0];r.ao=times[1];}
+        else if(times.length===1){if(st==='noin'||(!st&&/^\s*[-–—]/.test(tail)))r.ao=times[0];else r.ai=times[0];}
+        const dl=(tail.match(/[+−–-]\s*\d{1,2}:\d{2}/g)||[]).map(x=>[x[0]==='+'?1:-1,mins(x.slice(1).trim())]),wk=tail.match(/(?:^|\s)(\d{1,2}:\d{2})\s*\W*$/);
+        // the length and the lateness written on the row must agree with the two times, or one of them was misread
+        if(r.ai&&r.ao){const n=spanM(r.ai,r.ao);
+          if(wk&&!/[+−–-]\s*$/.test(tail.slice(0,wk.index+1)))r.w=mins(wk[1]);
+          const wOk=r.w==null||Math.abs(r.w-n)<=1,dOk=dl.every(x=>x[0]>0?Math.abs(spanM(r.pi,r.ai)-x[1])<=1:Math.abs(spanM(r.ao,r.po)-x[1])<=1);
+          if(!wOk||!dOk||n>20*60)r.chk=1;delete r.w;}
+      }else if(mine&&sec>=0&&i>sec){
+        const dm=head.match(DAY);if(!dm)return;const cd=cardDate(head.slice(dm.index).split(/\s+/).slice(0,3).join(' '),near);
+        if(cd.d)out.po.push({d:cd.d,t:t24(t1[1])});else out.fpLost.push(t1[1]);
+      }
+    });
+    // the table goes from the oldest day to the newest: an unreadable day is the one its neighbours agree on
+    all.forEach((r,i)=>{if(r.d)return;let up=null,dn=null;for(let j=i-1;j>=0&&!up;j--)up=all[j].d;for(let j=i+1;j<all.length&&!dn;j++)dn=all[j].d;
+      if(up&&up===dn&&(r.wd==null||wdOf(up)===r.wd))r.d=up;});
+    out.fpSeen=all.length;
+    all.forEach(r=>{if(!r.mine)return;if(!r.d){out.fpLost.push(r.pi+'-'+r.po);return;}const o={d:r.d,pi:r.pi,po:r.po,ai:r.ai||null,ao:r.ao||null,st:r.st};if(r.chk)o.chk=1;out.fp.push(o);});
+  }
   function parse(wordsIn,opt){
     opt=opt||{};const near=opt.near||new Date().toISOString().slice(0,10);
-    const L=lines(wordsIn),out={bal:{},xt:[],cards:[],lost:[]};
+    const L=lines(wordsIn),out={bal:{},xt:[],cards:[],lost:[],fp:[],po:[],fpLost:[],fpSeen:0};
+    const own=ownerOf(wordsIn),me=opt.me||own;
     balance(L,near,out);extra(L,near,out);attendance(L,near,out);
-    const kinds=[];if(Object.keys(out.bal).length)kinds.push('bal');if(out.xt.length||out.lost.length)kinds.push('xt');if(out.cards.length)kinds.push('att');
-    return {kinds:kinds,bal:out.bal,xt:out.xt,cards:out.cards,lost:out.lost,attSeen:L.some(l=>/my\s*attendance/i.test(l.text)),xtSeen:L.some(l=>/my\s*extra\s*time/i.test(l.text)),lines:L.map(l=>l.text)};
+    if(!out.cards.length&&!out.xt.length)shiftRows(L,near,me,out);
+    const kinds=[];if(Object.keys(out.bal).length)kinds.push('bal');if(out.xt.length||out.lost.length)kinds.push('xt');if(out.cards.length)kinds.push('att');if(out.fpSeen||out.po.length)kinds.push('fp');
+    return {kinds:kinds,bal:out.bal,xt:out.xt,cards:out.cards,lost:out.lost,fp:out.fp,po:out.po,fpLost:out.fpLost,fpSeen:out.fpSeen,me:me,own:own,attSeen:L.some(l=>/my\s*attendance/i.test(l.text)),xtSeen:L.some(l=>/my\s*extra\s*time/i.test(l.text)),lines:L.map(l=>l.text)};
   }
   /* several screenshots -> one update code (duplicates across overlapping screenshots removed) */
   function merge(results){
-    const code={sp:1,src:'screenshots',att:{},xt:[],bal:{},cards:[]},cards=[];
+    const code={sp:1,src:'screenshots',att:{},xt:[],bal:{},cards:[],fp:[],po:[]},cards=[];
     /* the same card can be in two overlapping screenshots, once whole and once cut at the edge: items with the same
        day, kind and minutes are one item unless one screenshot shows them twice or their times differ */
     results.forEach(r=>{
@@ -228,6 +285,10 @@
         o.q=Math.max(o.q||0,x.q||0);
       });
       r.cards.forEach(c=>cards.push(c));
+      (r.fp||[]).forEach(f=>{const o=code.fp.find(y=>y.d===f.d&&y.pi===f.pi&&y.po===f.po);if(!o){code.fp.push(Object.assign({},f));return;}
+        // the same row in two photos: the one whose figures agree, or the one with more in it
+        const v=x=>(x.ai?1:0)+(x.ao?1:0)+(x.chk?-0.5:0);if(v(f)>v(o)){Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,f);}});
+      (r.po||[]).forEach(f=>{if(!code.po.some(y=>y.d===f.d&&y.t===f.t))code.po.push({d:f.d,t:f.t});});
     });
     const uc={};cards.forEach(c=>{const k=[c.d,c.kind,c.pi,c.po].join('|'),o=uc[k];if(!o){uc[k]=Object.assign({},c);return;}
       Object.keys(c).forEach(f=>{if(o[f]==null)o[f]=c[f];});if(c.st==='rev')o.st='rev';});
@@ -236,6 +297,6 @@
     code.xt.sort((a,b)=>a.d<b.d?-1:(a.d>b.d?1:0));
     return code;
   }
-  const api={parse:parse,merge:merge,lines:lines,dateOf:dateOf};
+  const api={sameName:sameName,parse:parse,merge:merge,lines:lines,dateOf:dateOf};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ShotParse=api;
 })(typeof window!=='undefined'?window:globalThis);
