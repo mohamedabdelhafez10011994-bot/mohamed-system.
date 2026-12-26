@@ -242,10 +242,15 @@
         r.pi=t24(g[1]);r.po=t24(g[2]);r.st=st||'';
         if(times.length>1){r.ai=times[0];r.ao=times[1];}
         else if(times.length===1){if(st==='noin'||(!st&&/^\s*[-–—]/.test(tail)))r.ao=times[0];else r.ai=times[0];}
-        const dl=(tail.match(/[+−–-]\s*\d{1,2}:\d{2}/g)||[]).map(x=>[x[0]==='+'?1:-1,mins(x.slice(1).trim())]),wk=tail.match(/(?:^|\s)(\d{1,2}:\d{2})\s*\W*$/);
+        const dl=(tail.match(/[+−–-]\s*\d{1,2}:\d{2}/g)||[]).map(x=>[x[0]==='+'?1:-1,mins(x.slice(1).trim())]),wk=tail.match(/(?:^|\s)(\d{1,2}:?[0-5]\d)\s*\W*$/);
         // the length and the lateness written on the row must agree with the two times, or one of them was misread
-        if(r.ai&&r.ao){const n=spanM(r.ai,r.ao);
-          if(wk&&!/[+−–-]\s*$/.test(tail.slice(0,wk.index+1)))r.w=mins(wk[1]);
+        if(r.ai&&r.ao){let n=spanM(r.ai,r.ao);
+          if(wk&&!/[+−–-]\s*$/.test(tail.slice(0,wk.index+1)))r.w=mins(wk[1].replace(/:?(\d\d)$/,':$1')); // the colon can be lost: 1217 is 12:17
+          // "11:27 AM" read as "1:27 AM": put the lost 1 back only when the worked length of the row then agrees exactly
+          if(r.w!=null&&Math.abs(r.w-n)>1)for(const k of ['ai','ao']){
+            const x=mins(r[k]),p=x%720;if(p<60||p>=180)continue; // only 1:xx (from 11:xx) and 2:xx (from 12:xx)
+            const y=p<120?x+600:x-120,c=String(Math.floor(y/60)).padStart(2,'0')+':'+String(y%60).padStart(2,'0'),m=k==='ai'?spanM(c,r.ao):spanM(r.ai,c);
+            if(m===r.w){r[k]=c;n=m;break;}}
           const wOk=r.w==null||Math.abs(r.w-n)<=1,dOk=dl.every(x=>x[0]>0?Math.abs(spanM(r.pi,r.ai)-x[1])<=1:Math.abs(spanM(r.ao,r.po)-x[1])<=1);
           if(!wOk||!dOk||n>20*60)r.chk=1;delete r.w;}
       }else if(mine&&sec>=0&&i>sec){
