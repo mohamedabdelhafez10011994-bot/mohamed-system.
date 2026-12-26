@@ -754,9 +754,11 @@
     });
     return ch;
   }
-  async function rsRun(file){
+  async function rsRun(file,again){
     if(rsBusyF)return;if(!file){rsMsg=s('rsNoImg');renderRost();return;}
     rsBusyF=true;rsMsg=s('rsBusy');renderRost();
+    // a photo already saved for this week: read it again without storing it twice
+    const had=again&&RS.weeks.find(w=>w.ws===again&&w.img);if(had){await rsRead(had,file,null);return;}
     let up=null,blob=null;
     try{blob=await shrink(file);}catch(e){blob=file;}
     try{
@@ -929,7 +931,7 @@
   const isOff0=isOff;
   isOff=function(d){const p=RS.plan[d];if(p)return !!p.off||isMarked(d)||!!(leaves[d]&&leaves[d].type==='holiday');return isOff0(d);};
   window.WHPlan=d=>RS.plan[d]||null;
-  window.WHRS={get:()=>RS,save:()=>rsSave(),load:async()=>{await rsLoad();return rsSeen;},rescue:()=>rsRescue(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),ocrLines:(f,b)=>ocrLines(f,b),run:f=>rsRun(f),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
+  window.WHRS={get:()=>RS,save:()=>rsSave(),load:async()=>{await rsLoad();return rsSeen;},rescue:()=>rsRescue(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),ocrLines:(f,b)=>ocrLines(f,b),run:(f,ws)=>rsRun(f,ws),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
   window.WHPlanTxt=p=>fmtP(p);
   let rsSigAll='';
   function rsSpread(){const g=JSON.stringify(RS.plan);if(g===rsSigAll)return;rsSigAll=g;try{renderAll();}catch(e){}}

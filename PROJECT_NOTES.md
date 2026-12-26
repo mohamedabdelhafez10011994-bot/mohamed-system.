@@ -156,3 +156,4 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Hours worked: on `fp` days only the part of an extra-time item outside the punches is added.
 - review.js: `unclaimed` (extra >= grace minutes with no item), `steps`, `figures` (system vs items as of the photo's day, expected month end by system and by items), `fresh` (which photos are old), close box, Home alerts, lines in the PDF report.
 - Update code accepts `fp:[...]` and `po:[...]`.
+- Photo upload (shift.js gUpload/readShots): each photo is copied into memory first, its hash is kept on the `sp.img` entry (`hs`), and the same photo uploaded again is read again but not stored twice (photos saved before v25 have no hash). Reading is tried twice; photos that could not be read are counted in the result line instead of being skipped silently.

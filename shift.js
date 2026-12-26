@@ -16,7 +16,7 @@
     nSp:'الأوفر تايم والرصيد',gHome:'الرئيسية',gRep:'التقارير',gMeS:'الحسابات',nReps:'كل التقارير',nMonS:'ملخص الشهر',hiM:'صباح الخير',hiE:'مساء الخير',hToday:'دوامك النهارده',hOff:'النهارده راحة',hNoPlan:'مفيش دوام متسجل للنهارده',hWork:'الدوام',hWorkS:'ساعات الشهر من {r} في الجدول',hOt:'الأوفر المتوقع',hOtS:'ساعات أوفر الشهر ده',hSal:'المرتب',hSalS:'المتوقع للشهر',hExp:'المصاريف',hExpS:'اللي خرج الشهر ده',hDbt:'الديون',hDbtS:'عليك {a} • ليك {b}',hRep:'التقارير',hRepS:'تقارير جاهزة للطباعة',hNoPay:'ضيف مرتبك',qT:'إضافة سريعة',qAtt:'سجّل حضور النهارده',qShot:'ارفع صور السيستم',qExp:'ضيف مصروف',qXt:'ضيف وقت إضافي',kAll:'الكل',nSpA:'الحضور',nSpX:'الوقت الإضافي والحضور',nSpS:'المطابقة مع السيستم',pgA:'كل يوم من الشهر: الدوام المجدول قدام اللي اشتغلته فعلًا. اليوم اللي مش متأكد يتسألك عنه فوق.',pgX:'نفس صفحة My extra time and attendance في السيستم بالظبط: الحضور، الوقت الإضافي، الرصيد. ارفع صورها مرة أو اتنين في الأسبوع، والجديد بيتضاف والقديم بيتحدث لوحده من غير تكرار.',pgB:'حسبة الشهر زي السيستم بالظبط: الأوفر الليلي + الرصيد اللي ما اترجعش = اللي هيتدفعلك أوفر تايم.',pgS:'هنا بس ترفع صور سيستم الشغل (الجدول، الوقت الإضافي، الحضور، الرصيد). الأبلكيشن بيقراها ويضيفها لوحده، وبيقولك إيه اللي اتغير وإيه المختلف عن حسابه.',stp1:'١. ارفع الصور',stp2:'٢. الأبلكيشن بيقراها ويضيفها',stp3:'٣. شوف الفروقات',lastRes:'آخر تحديث',diffT:'الفروقات بين الأبلكيشن والسيستم',appV:'الأبلكيشن {v}',diffNone:'كل أرقام الرصيد مطابقة للسيستم ✓',diffNoSys:'لسه مرفعتش صورة الرصيد للشهر ده.',advT:'متقدم: كود تحديث',gSaveB:'⬇ تنزيل',appliedN:'✓ اتضاف للأبلكيشن: {x}',chgNew:'{n} جديد',chgUpd:'{n} اتعدل',nReps:'التقارير',gMe:'الحسابات الشخصية',kTx:'المعاملات',kDbt:'الديون',kGl:'الأهداف',kAcc:'الحسابات',kSlip:'كشف الشركة',kYr:'السنة',kSal:'المرتب',
     askBtn:'✓ أكّد الحضور والانصراف',askPick:'أكّد يوم تاني',askEditT:'تعديل التأكيد',
     gT:'صور السيستم',gSub:'أي صورة ترفعها بتتقري وتتضاف، وبعدها بتتحفظ لوحدها في قايمة الشهر بتاعها. تقدر تنزّل أي صورة أو تمسحها.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور الرصيد أو الوقت الإضافي أو الحضور أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت البيانات، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',lnkDone:'✓ اتضافت البيانات اللي بعتهالك Claude ({n} تحديث). الأرقام دلوقتي زي السيستم.',gReadB:'📷 اقرا صور السيستم',
-    gMon:'حفظ صور شهر {m}',gRos2:'من جدول الدوام',cMan:'تعديل يدوي',gUp:'📷 ارفع صور',gBusy:'بنحفظ الصور…',gNone:'لسه مفيش صور للشهر ده',gDel:'حذف',gShare:'ابعت',gDone:'اتحفظت {n} صورة ✓',
+    gMon:'حفظ صور شهر {m}',gRos2:'من جدول الدوام',cMan:'تعديل يدوي',gUp:'📷 ارفع صور',gBusy:'بنحفظ الصور…',gNone:'لسه مفيش صور للشهر ده',gDel:'حذف',gShare:'ابعت',gDone:'اتحفظت {n} صورة ✓',gDup:'{n} صورة كانت محفوظة قبل كده، ما اتكررتش',gBad:'⚠️ {n} صورة اتحفظت بس ما اتقرتش، ارفعها تاني',
     cR:'الجدول',gFail:'مقدرتش أحفظ الصور',kBal:'رصيدي',cX:'الوقت الإضافي',cA:'الحضور',cB:'الرصيد',cF:'البصمة',imFp:'سطور البصمة',setMe:'اسمك زي ما هو مكتوب في السيستم',fpNoMe:'⚠ مش عارف أنهي سطور بتاعتك في جدول البصمة. اكتب اسمك في «طريقة الحساب» تحت، أو صوّر الشاشة كاملة بالقايمة الجانبية.',fpNone:'⚠ مفيش سطور باسم {n} في صورة البصمة',fpLost:'⚠ مقدرتش أقرا تاريخ دوام البصمة: {x}',cO:'أخرى',gMiss:'ناقص: {c}',tdShift:'دوامك النهارده',tdNone:'مفيش جدول للنهارده',tdBefore:'باقي {m} على بداية الدوام',tdNow:'في الدوام دلوقتي، باقي {m}',tdAfter:'الدوام خلص، هسألك جيت ومشيت في المعاد ولا لأ',
     spT:'الدوام والأوفر تايم (زي السيستم)',spSub:'مفيش بصمة: بعد كل دوام التطبيق بيسألك جيت ومشيت في المعاد ولا لأ، وبيحسب الساعات والأوفر تايم والرصيد بنفس طريقة السيستم.',
     askT:'تأكيد الدوام',askSub:'جاوب على السؤالين وبس. لو الدوام مقسوم، التأخير بيتحسب على أول فترة والزيادة على آخر فترة.',
@@ -50,7 +50,7 @@
     nSp:'Overtime & balance',gHome:'Home',gRep:'Reports',gMeS:'Accounts',nReps:'All reports',nMonS:'Month summary',hiM:'Good morning',hiE:'Good evening',hToday:'Your shift today',hOff:'Day off today',hNoPlan:'No shift saved for today',hWork:'Work',hWorkS:'Hours this month of {r} rostered',hOt:'Expected overtime',hOtS:'Overtime hours this month',hSal:'Salary',hSalS:'Expected this month',hExp:'Expenses',hExpS:'Money out this month',hDbt:'Debts',hDbtS:'You owe {a} • owed to you {b}',hRep:'Reports',hRepS:'Ready-to-print reports',hNoPay:'Add your salary',qT:'Quick add',qAtt:"Log today's attendance",qShot:'Upload system screenshots',qExp:'Add an expense',qXt:'Add extra time',kAll:'All',nSpA:'Attendance',nSpX:'Extra time & attendance',nSpS:'Match with the system',pgA:'Every day of the month: the rostered shift next to what you actually worked. A day the app is unsure of is asked at the top.',pgX:'The same page as My extra time and attendance in the work system: attendance, extra time, balance. Upload its screenshots once or twice a week: new items are added and old ones updated, never doubled.',pgB:'The month worked out exactly like the work system: deep-night overtime + balance not given back = the overtime you get paid.',pgS:'Upload the work system screenshots here only (roster, extra time, attendance, balance). The app reads and adds them by itself, and tells you what changed and what differs from its own numbers.',stp1:'1. Upload the screenshots',stp2:'2. The app reads and adds them',stp3:'3. See the differences',lastRes:'Last update',diffT:'Differences between the app and the system',appV:'app {v}',diffNone:'All balance figures match the system ✓',diffNoSys:'No balance screenshot uploaded for this month yet.',advT:'Advanced: update code',gSaveB:'⬇ Download',appliedN:'✓ Added to the app: {x}',chgNew:'{n} new',chgUpd:'{n} updated',nReps:'Reports',gMe:'Personal accounts',kTx:'Transactions',kDbt:'Debts',kGl:'Goals',kAcc:'Accounts',kSlip:'Company payslip',kYr:'Year',kSal:'Salary',
     askBtn:'✓ Confirm arrival and leaving',askPick:'Confirm another day',askEditT:'Edit confirmation',
     gT:'Work system photos',gSub:'Every photo you upload is read, added, then saved by itself in the list of its month. You can download or delete any of them.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Data read, everything in it already matches the app ✓',lnkDone:'✓ The data Claude sent you was added ({n} updates). The numbers now match the system.',gReadB:'📷 Read work system screenshots',
-    gMon:'Saved photos — {m}',gRos2:'from Work schedule',cMan:'Edited by hand',gUp:'📷 Upload photos',gBusy:'Saving the photos…',gNone:'No photos for this month yet',gDel:'Delete',gShare:'Send',gDone:'Saved {n} photo(s) ✓',
+    gMon:'Saved photos — {m}',gRos2:'from Work schedule',cMan:'Edited by hand',gUp:'📷 Upload photos',gBusy:'Saving the photos…',gNone:'No photos for this month yet',gDel:'Delete',gShare:'Send',gDone:'Saved {n} photo(s) ✓',gDup:'{n} photo(s) were already saved, not stored twice',gBad:'⚠️ {n} photo(s) were saved but could not be read, upload them again',
     cR:'Roster',gFail:'Could not save the photos',kBal:'My balance',cX:'Extra time',cA:'Attendance',cB:'Balance',cF:'Fingerprint',imFp:'Fingerprint rows',setMe:'Your name as written in the work system',fpNoMe:'⚠ I cannot tell which fingerprint rows are yours. Write your name in "How it counts" below, or capture the whole screen with the side menu.',fpNone:'⚠ No rows named {n} in the fingerprint photo',fpLost:'⚠ Could not read the day of this fingerprint shift: {x}',cO:'Other',gMiss:'Missing: {c}',tdShift:'Your shift today',tdNone:'No schedule for today',tdBefore:'{m} until your shift starts',tdNow:'On shift now, {m} left',tdAfter:'Shift over, I will ask whether you arrived and left on time',
     spT:'Shifts & overtime (like the work system)',spSub:'No punching: after each shift the app asks whether you arrived and left on time, and counts hours, overtime and the balance the way the work system does.',
     askT:'Confirm your shift',askSub:'Answer the two questions. For a split shift, late arrival counts on the first period and staying late on the last one.',
@@ -611,13 +611,21 @@
   const CATS=()=>[['r',s('cR')],['x',s('cX')],['a',s('cA')],['b',s('cB')],['f',s('cF')],['o',s('cO')]];
   let gCat='o',gMsg='',gBusy=false,gOpen={};
   function gPick(cat){gCat=cat||'o';let fi=document.getElementById('spGalFile');if(!fi){fi=h('input',{id:'spGalFile',type:'file',accept:'image/*',multiple:true,style:'display:none',onchange:e=>{const fl=Array.from(e.target.files||[]);e.target.value='';if(fl.length)gUpload(fl);}});document.body.append(fi);}fi.click();}
+  async function sha(ab){try{const h=await crypto.subtle.digest('SHA-256',ab);return Array.from(new Uint8Array(h).slice(0,12)).map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){return '';}}
   async function gUpload(files){
     if(gBusy)return;gBusy=true;gMsg=s('gBusy');renderSp();let n=0;
     try{const A=await claude.use('assets');
-      const st=[];
-      for(const f of files){let b=f;try{b=await WHRS.shrink(f);}catch(e){}const up=await A.upload(b);const e={id:up.id,ws:wkOf(today()),m:today().slice(0,7),c:gCat,at:Date.now(),n:String(f.name||'').slice(0,60)};SP.img.push(e);st.push(e);n++;}
+      const st=[],mem=[],was={};let dup=0;
+      for(const f0 of files){
+        // take the whole photo into memory first: a photo picked from a cloud folder can stop being readable half way
+        let f=f0,hs='';try{const ab=await f0.arrayBuffer();f=new File([ab],f0.name||'photo',{type:f0.type||'image/png'});hs=await sha(ab);}catch(e){}
+        mem.push(f);
+        // the same photo is already saved: read it again, do not store it twice
+        const old=hs&&SP.img.find(x=>x.hs===hs);if(old){st.push(old);was[old.id]=1;dup++;continue;}
+        let b=f;try{b=await WHRS.shrink(f);}catch(e){}const up=await A.upload(b);const e={id:up.id,ws:wkOf(today()),m:today().slice(0,7),c:gCat,at:Date.now(),n:String(f0.name||'').slice(0,60)};if(hs)e.hs=hs;SP.img.push(e);st.push(e);n++;}
       await spSave();gMsg=s('gDone',{n:n});
-      await readShots(files,st);
+      await readShots(mem,st,was);
+      if(dup&&lastRes){lastRes.msg+=' • '+s('gDup',{n:dup});renderSp();}
     }catch(e){gMsg=s('gFail')+' ('+((e&&e.message)||e)+')';}
     gBusy=false;renderSp();
   }
@@ -641,20 +649,21 @@
     }
   }
   /* read company screenshots: balance, extra time and attendance go to the update preview; rosters go to the roster */
-  async function readShots(files,stored){
-    const res=[],cats={},mons={},rws={};let ros=0;
+  async function readShots(files,stored,was){
+    const res=[],cats={},mons={},rws={};let ros=0,bad=0;
     for(let k=0;k<files.length;k++){
       gMsg=s('gRead',{a:k+1,b:files.length});renderSp();
-      let w=null;try{w=await WHRS.ocr(files[k]);}catch(e){continue;}
+      let w=null;for(let q=0;q<2&&!w;q++)try{w=await WHRS.ocr(files[k]);}catch(e){}
+      if(!w){bad++;continue;}
       const r=window.ShotParse?ShotParse.parse(w,{near:today(),me:SP.me}):{kinds:[]},id=stored&&stored[k]?stored[k].id:null,im={};
       if(r.own&&!SP.me)SP.me=r.own;
       if(r.kinds.length){r._f=files[k];res.push(r);if(id){cats[id]=r.kinds.indexOf('bal')>=0?'b':(r.kinds.indexOf('xt')>=0?'x':(r.kinds.indexOf('att')>=0?'a':'f'));mons[id]=topMonth(Object.keys(r.bal).concat(r.xt.map(x=>x.d),r.cards.map(x=>x.d),(r.fp||[]).map(x=>x.d)));}continue;}
       const rp=window.RosterParse?RosterParse.parse(w,{near:today()}):null;
-      if(rp&&rp.ok&&rp.days.filter(d=>d.off||d.p.length).length>=4){ros++;if(id){cats[id]='r';mons[id]=topMonth(rp.days.map(d=>d.date));rws[id]=rp.ws;}try{await WHRS.run(files[k]);}catch(e){}}
+      if(rp&&rp.ok&&rp.days.filter(d=>d.off||d.p.length).length>=4){ros++;if(id){cats[id]='r';mons[id]=topMonth(rp.days.map(d=>d.date));rws[id]=rp.ws;}try{await WHRS.run(files[k],was&&was[id]?rp.ws:null);}catch(e){}}
     }
     if(Object.keys(cats).length){SP.img.forEach(x=>{if(cats[x.id])x.c=cats[x.id];if(mons[x.id])x.m=mons[x.id];if(rws[x.id])x.rw=rws[x.id];});try{await spSave();}catch(e){}}
     const said=[];if(ros)said.push(s('gRos',{n:ros}));
-    if(!res.length){gMsg=ros?s('appliedN',{x:s('gRos',{n:ros})}):s('gNoRead');lastRes={at:Date.now(),msg:gMsg};renderSp();return;}
+    if(!res.length){gMsg=ros?s('appliedN',{x:s('gRos',{n:ros})}):s('gNoRead');if(bad)gMsg+=' • '+s('gBad',{n:bad});lastRes={at:Date.now(),msg:gMsg};renderSp();return;}
     await readNotes(res);
     const j=ShotParse.merge(res),R=RSx().plan;
     const nAtt=Object.keys(j.att).length;
@@ -688,6 +697,7 @@
         imMsg=s('appliedN',{x:parts.join(' • ')});}
       else imMsg=s('gNoChg');
       if(ros)imMsg+=' • '+s('gRos',{n:ros});
+      if(bad)imMsg+=' • '+s('gBad',{n:bad});
       const all=j.xt.map(x=>({k:x.k,m:toMin(x.m)})).concat(Object.values(SP.xt)),lost=[];
       res.forEach(r=>(r.lost||[]).filter(z=>z.m).forEach(z=>{if(!all.some(x=>x.k===z.k&&x.m===toMin(z.m)))lost.push(kName(z)+' '+z.m);}));
       if(lost.length)imMsg+=' • '+s('xLost',{x:[...new Set(lost)].join(SEPc())});
