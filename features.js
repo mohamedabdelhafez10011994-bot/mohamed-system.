@@ -660,8 +660,13 @@
   /* ================= work schedule (roster) ================= */
   let RS={weeks:[],plan:{}},rsNotes=[],rsSel=null,rsDraft=null,rsMsg='',rsFile=null,rsBusyF=false,rsWsPick=null;
   const urlCache={};
-  async function rsLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('roster').get();if(!g.exists)return false;const d=g.data()||{},n={weeks:d.weeks||[],plan:d.plan||{}};if(JSON.stringify(n)===JSON.stringify(RS))return false;RS=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
-  async function rsSave(){try{await col.doc('roster').set(RS);}catch(e){}try{rsSpread();}catch(e){}}
+  let rsSeen=false; // the account's own schedule has been read on this page load
+  async function rsLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('roster').get();if(syncAt>0)rsSeen=true;if(!g.exists)return false;const d=g.data()||{},n={weeks:d.weeks||[],plan:d.plan||{}};if(JSON.stringify(n)===JSON.stringify(RS))return false;RS=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
+  async function rsSave(){
+    // never write over a schedule that was not read yet: add this page's changes to what is stored
+    if(!rsSeen)try{const g=await col.doc('roster').get();if(g.exists){const d=g.data()||{};RS.plan=Object.assign({},JSON.parse(JSON.stringify(d.plan||{})),RS.plan);
+      (d.weeks||[]).forEach(w=>{if(!RS.weeks.some(x=>x.ws===w.ws))RS.weeks.push(JSON.parse(JSON.stringify(w)));});}}catch(e){}
+    try{await col.doc('roster').set(RS);}catch(e){}try{rsSpread();}catch(e){}}
   const wsOf=d=>weekStart(d);
   const planOf2=d=>RS.plan[d]||null;
   const hasRoster=k=>RS.weeks.some(w=>w.ws===k)||Array.from({length:7},(_,i)=>addD(k,i)).some(d=>RS.plan[d]);
@@ -715,6 +720,19 @@
       }
     }finally{try{await w.terminate();}catch(e){}}
     return out;
+  }
+  /* bring back what is missing from the schedule (photos list, days) from the newest weekly snapshot that has it */
+  async function rsRescue(){
+    try{
+      if(RS.weeks.length)return 0;
+      for(const e of await regGet()){
+        const b=await blobOf(e.id);if(!b)continue;let o=null;try{o=JSON.parse(await b.text());}catch(_){continue;}
+        const r=o&&o.docs&&o.docs.roster;if(!r||!Array.isArray(r.weeks)||!r.weeks.length)continue;
+        RS.weeks=r.weeks;Object.keys(r.plan||{}).forEach(d=>{if(!RS.plan[d])RS.plan[d]=r.plan[d];});
+        await rsSave();return r.weeks.length;
+      }
+    }catch(e){}
+    return 0;
   }
   const sig=p=>p?(p.off?'off':(p.p||[]).map(q=>q.i+'-'+q.o).join(',')):'';
   const fmtT=m=>hm(m)+(m>=1440?'⁺¹':'');
@@ -911,7 +929,7 @@
   const isOff0=isOff;
   isOff=function(d){const p=RS.plan[d];if(p)return !!p.off||isMarked(d)||!!(leaves[d]&&leaves[d].type==='holiday');return isOff0(d);};
   window.WHPlan=d=>RS.plan[d]||null;
-  window.WHRS={get:()=>RS,save:()=>rsSave(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),ocrLines:(f,b)=>ocrLines(f,b),run:f=>rsRun(f),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
+  window.WHRS={get:()=>RS,save:()=>rsSave(),load:async()=>{await rsLoad();return rsSeen;},rescue:()=>rsRescue(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),ocrLines:(f,b)=>ocrLines(f,b),run:f=>rsRun(f),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
   window.WHPlanTxt=p=>fmtP(p);
   let rsSigAll='';
   function rsSpread(){const g=JSON.stringify(RS.plan);if(g===rsSigAll)return;rsSigAll=g;try{renderAll();}catch(e){}}

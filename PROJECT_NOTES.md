@@ -13,7 +13,7 @@ No secrets are stored here. Supabase publishable key in config.js is public. NEV
 - settings.js: Settings tabs, Data center, `window.WHS`
 - features.js: quick punch, forecast, bulk edit, undo log, weekly snapshots, Drive backup (daily), idle cover/privacy, roster (OCR + change tracking), fingerprint (WebAuthn)
 - rosterparse.js: parses OCR words of the company roster screenshot (UMD `RosterParse.parse`)
-- sw.js: service worker; bump cache name (now wh-v37) and list every new file in FILES
+- sw.js: service worker; bump cache name (now wh-v38) and list every new file in FILES
 - .well-known/assetlinks.json: Android TWA verification (public fingerprint)
 - cloud.js / config.js: Supabase sync runtime
 
@@ -138,3 +138,8 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Reasons are read by a second Arabic pass (`WHRS.ocrLines`, tesseract `ara`), only for items without a saved reason and only when confidence >= 75; contract numbers come from the English pass.
 - Matching (preview): same item never doubles; details missing from a photo are kept; approved/rejected never goes back to waiting; a hand-logged request is replaced by the system's record; an older balance never replaces a newer one.
 - "From my attendance" items are already inside the day's punches, so they no longer count twice in actual hours worked.
+
+## v24.1 (2026-12-26) A private link can no longer wipe the saved schedule
+- Bug since v15.1: `linkImport` could run before the `roster` doc was read, so its save replaced the whole schedule with the link's days. Now it waits for the account's settings and schedule; `rsSave` merges with the stored doc if it was not read yet.
+- Update code (link only): `fill:{date:...}` = roster days used only where nothing is saved; with it, an empty roster photo list is restored from the newest weekly snapshot (`WHRS.rescue`).
+- A day counted "as rostered" is cleared when the roster turns it into a day off.

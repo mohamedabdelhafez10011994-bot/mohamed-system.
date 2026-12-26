@@ -136,7 +136,9 @@
   // a confirmed day that followed the roster moves with it when the roster changes
   async function followRoster(){
     let ch=false;
-    for(const d of Object.keys(SP.att)){const a=SP.att[d];if(a.ab||(a.p&&a.p.length))continue;const pl=planOf(d);if(!pl||pl.off)continue;
+    for(const d of Object.keys(SP.att)){const a=SP.att[d];if(a.ab||(a.p&&a.p.length))continue;const pl=planOf(d);if(!pl)continue;
+      // a day counted "as rostered" that the roster now shows as off was not worked
+      if(pl.off){if(a.src==='sp'){delete SP.att[d];ch=true;if(realDay(d))await save(d,[]);}continue;}
       if(a.sg!==plSig(pl)){a.sg=plSig(pl);ch=true;await applyAtt(d);}}
     if(ch)await spSave();
   }
@@ -474,8 +476,11 @@
   function readObj(j){
     if(!j||typeof j!=='object'||!j.sp)throw new Error('sp');
     const D=/^\d{4}-\d{2}-\d{2}$/,r={plan:{},att:{},xt:{},bal:{},rc:{}};
-    Object.keys(j.plan||{}).forEach(d=>{if(!D.test(d))return;const v=j.plan[d];
-      if(v==='off'||(v&&v.off))r.plan[d]={off:1,p:[]};else r.plan[d]={off:0,p:parsePieces(v.p||v),k:KINDS.indexOf(v.k)>=0?v.k:'core'};});
+    const rdPlan=(src,to)=>Object.keys(src||{}).forEach(d=>{if(!D.test(d))return;const v=src[d];
+      if(v==='off'||(v&&v.off))to[d]={off:1,p:[]};else to[d]={off:0,p:parsePieces(v.p||v),k:KINDS.indexOf(v.k)>=0?v.k:'core'};});
+    rdPlan(j.plan,r.plan);
+    // "fill": days used only where the schedule has nothing saved (private link)
+    if(j.fill&&typeof j.fill==='object'){r.fill={};rdPlan(j.fill,r.fill);}
     Object.keys(j.att||{}).forEach(d=>{if(!D.test(d))return;const v=j.att[d];
       if(v==='plan')r.att[d]={src:'sp',a:0,l:0};else if(v==='absent'||(v&&v.ab))r.att[d]={src:'sp',ab:1};
       else{const o={src:'sp',p:parsePieces(v.p)};if(v.miss)o.miss=String(v.miss).slice(0,8);if(v.why)o.why=String(v.why).slice(0,400);if(v.sent)o.sent=1;r.att[d]=o;}});
@@ -886,13 +891,18 @@
     if(!raw)return;
     for(let i=0;i<120&&(typeof col==='undefined'||!col);i++)await new Promise(r=>setTimeout(r,1000));
     if(typeof col==='undefined'||!col)return;
-    try{await spLoad();}catch(e){}
     try{
+      // nothing is written before the account's own data is here (settings, schedule), so a link can only add to it
+      if((window.WH_CFG||{}).url){let has=false;for(let i=0;i<60&&!has;i++){has=syncAt>0&&(await col.doc('settings').get()).exists;if(!has)await new Promise(r=>setTimeout(r,1000));}if(!has)return;}
+      let ok=false;for(let i=0;i<30&&!ok;i++){ok=!!(window.WHRS&&await WHRS.load());if(!ok)await new Promise(r=>setTimeout(r,500));}if(!ok)return;
+      await spLoad();
       const code=readCode(await b64deflate(raw));
+      if(code.fill){await WHRS.rescue();Object.keys(code.fill).forEach(d=>{if(!RSx().plan[d]&&!code.plan[d])code.plan[d]=code.fill[d];});}
       // settings are changed only once the account's own settings are here, never over the defaults
       if(code.set||code.fin){let has=false;for(let i=0;i<60&&!has;i++){has=(await col.doc('settings').get()).exists&&syncAt>0;if(!has)await new Promise(r=>setTimeout(r,1000));}if(!has)return;}
       const pv=preview(code),n=pv.n;
       if(n)await applyCode(pv);
+      await followRoster();
       localStorage.removeItem('whimp');
       imMsg=n?s('lnkDone',{n:n}):s('gNoChg');
       if(code.fin)go('plan');else if(n&&n===pv.set.length)go('lvb');else{lastRes={at:Date.now(),msg:imMsg};go(Object.keys(code.xt).length||Object.keys(code.rc).length?'spx':'sps');renderSp();}
