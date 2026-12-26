@@ -13,7 +13,7 @@ No secrets are stored here. Supabase publishable key in config.js is public. NEV
 - settings.js: Settings tabs, Data center, `window.WHS`
 - features.js: quick punch, forecast, bulk edit, undo log, weekly snapshots, Drive backup (daily), idle cover/privacy, roster (OCR + change tracking), fingerprint (WebAuthn)
 - rosterparse.js: parses OCR words of the company roster screenshot (UMD `RosterParse.parse`)
-- sw.js: service worker; bump cache name (now wh-v38) and list every new file in FILES
+- sw.js: service worker; bump cache name (now wh-v39) and list every new file in FILES
 - .well-known/assetlinks.json: Android TWA verification (public fingerprint)
 - cloud.js / config.js: Supabase sync runtime
 
@@ -143,3 +143,7 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Bug since v15.1: `linkImport` could run before the `roster` doc was read, so its save replaced the whole schedule with the link's days. Now it waits for the account's settings and schedule; `rsSave` merges with the stored doc if it was not read yet.
 - Update code (link only): `fill:{date:...}` = roster days used only where nothing is saved; with it, an empty roster photo list is restored from the newest weekly snapshot (`WHRS.rescue`).
 - A day counted "as rostered" is cleared when the roster turns it into a day off.
+
+## v24.2 (2026-12-26) Extra-time cards are no longer dropped when the length is misread
+- OCR sometimes cuts the length ("1 outside the roster" for 0:31). Such a card used to be skipped silently. `lenOf` in shotparse.js now works it out: fingerprint items from their start and end, airport trips in the balance from the break (rounded up to 10 min), and only when the digits that were read agree.
+- If it still can't be known, the card goes to `lost` with `m:null` and the upload result says which one (`xLostM`), unless it is already saved.

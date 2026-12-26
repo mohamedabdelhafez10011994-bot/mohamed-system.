@@ -100,7 +100,7 @@
   }
   const ST=/\b(Approved|Awaiting\s*approval|Pending|Rejected|Declined)\b/i;
   function kindOf(t){if(/\b(airport|aiport|airpot|arport|airprt|alrport|airporl)\b|port\s+tr[il1]p/i.test(t))return 'air';if(/given\s*back|time\s*back/i.test(t))return 'back';if(/by\s*hand/i.test(t))return 'hand';if(/meeting/i.test(t))return 'meet';return 'req';}
-  const TR=/(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)\s*[-–—]*\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/;
+  const TR=/(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)\s*[-–—=~]*\s*(\d{1,2}:\d{2}\s*[AaPp]\.?\s*[Mm]\.?)/;
   /* where the reason is written on its line (after "6:10 AM - 6:25 AM —"), so it can be read again in Arabic */
   function noteBox(l){
     let n=0,k=-1;for(let i=0;i<l.ws.length;i++){if(/[AaPp]\.?[Mm]\.?$/.test(l.ws[i].t)){n++;if(n===2){k=i;break;}}}
@@ -109,15 +109,25 @@
     if(!r.length)return null;
     return {x0:r[0].x0,x1:Math.max(...r.map(w=>w.x1)),y0:Math.min(...tm.map(w=>w.y0)),y1:Math.max(...tm.map(w=>w.y1))};
   }
+  /* the length on the card came out cut ("1 outside the roster" for 0:31). Work it out from the rest of the card, and only
+     when the digits that were read agree: a fingerprint item lasts from its start to its end, and an airport trip that went
+     to the balance is its break, which the system rounds up to 10 minutes. */
+  function lenOf(x,tail){
+    const fits=n=>n>0&&n<960&&!!tail&&(Math.floor(n/60)+':'+pad(n%60)).replace(':','').endsWith(tail),hm=n=>Math.floor(n/60)+':'+pad(n%60);
+    if(x.fa&&x.t){const q=x.t.split('-'),n=(mins(q[1])-mins(q[0])+1440)%1440;return fits(n)?hm(n):null;}
+    if(x.k==='air'&&x.br&&!x.dn){const c=[];for(let n=x.br[0]-9;n<=x.br[0];n++)if(fits(n))c.push(n);return c.length===1?hm(c[0]):null;}
+    return null;
+  }
   function extra(L,near,out){
     const pos={},all=[];
     for(let i=0;i<L.length;i++){
       const l=L[i],sm=l.text.match(ST);if(!sm)continue;
       const am=l.text.match(/(\d{1,2}:\d{2})\s*(requested|outside|took|given|by|extra)/i)||l.text.match(/\b(\d{1,2}:\d{2})\b/);
-      if(!am||(!am[2]&&!dateOf(l.text,near))||/into\s*the\s*balance\s*:/i.test(l.text))continue;
+      const cut=!am&&l.text.match(/([\d:]*)\s*\b(requested|outside)\b/i);if(cut){const c=cardDate(l.text,near);if(!c.d&&c.wd==null)continue;}
+      if((!am&&!cut)||(am&&!am[2]&&!dateOf(l.text,near))||/into\s*the\s*balance\s*:/i.test(l.text))continue;
       const cd0=cardDate(l.text,near);
       const st=/approved/i.test(sm[1])?'ok':(/reject|declin/i.test(sm[1])?'no':'wait');
-      const x={d:cd0.d,wd:cd0.wd,k:kindOf(l.text),m:am[1],st:st,to:/\bovertime\b/i.test(l.text.replace(/deep\s*night\s*overtime/i,''))?'ot':'bal'};
+      const x={d:cd0.d,wd:cd0.wd,k:kindOf(l.text),m:am?am[1]:null,st:st,to:/\bovertime\b/i.test(l.text.replace(/deep\s*night\s*overtime/i,''))?'ot':'bal'};
       if(/from\s*my\s*att/i.test(l.text))x.fa=1;
       for(let j=i+1;j<L.length&&j<=i+7;j++){
         const n=L[j].text;if((ST.test(n)&&/\b(requested|outside)\b/i.test(n))||/\b(sent|reviewed)\b.*\bmin\b/i.test(n)||/my\s*balance/i.test(n))break;
@@ -132,11 +142,14 @@
         else if(/deep\s*night\s*:?\s*paid\s*as\s*overtime/i.test(n)){x.to='ot';}
       }
       // an item from the fingerprint lasts exactly from its start to its end: a misread start is worked back from the end
-      if(x.fa&&x.t){const q=x.t.split('-'),e=mins(q[1]),m=mins(x.m),b=((e-m)%1440+1440)%1440;x.t=pad(Math.floor(b/60))+':'+pad(b%60)+'-'+q[1];}
+      if(!x.m)x.m=lenOf(x,cut[1].replace(/\D/g,''));
+      if(x.m&&x.fa&&x.t){const q=x.t.split('-'),e=mins(q[1]),m=mins(x.m),b=((e-m)%1440+1440)%1440;x.t=pad(Math.floor(b/60))+':'+pad(b%60)+'-'+q[1];}
       all.push(x);
     }
     out.xt=settle(all,out.lost);
     out.xt.forEach(x=>{x.q=pos[x.d]=(pos[x.d]==null?0:pos[x.d]+1);});
+    // still no length: say so instead of dropping the card without a word
+    out.xt=out.xt.filter(x=>{if(x.m)return true;out.lost.push({k:x.k,m:null,d:x.d,fa:x.fa});return false;});
   }
   function attendance(L,near,out){
     const all=[],hd=t=>/\b(sent|reviewed)\b/i.test(t)&&/\bmin\b|missing|punch|\blate\b|early|outside/i.test(t);
