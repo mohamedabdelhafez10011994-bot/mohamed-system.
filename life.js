@@ -459,15 +459,20 @@
       .sort((a,b)=>b.d.localeCompare(a.d));
   }
   async function famSave(){
+    if(!await famAdd(ff)){famMsg='!'+s('fErr');renderFam();return;}
+    ff=famNew();famMsg=s('fOk');okAnim();renderFam();
+  }
+  // one transfer {date, omr, rate, egp, fee, to, via, acc, note}; also used by the "+" sheet
+  async function famAdd(ff){
     const o=parseFloat(ff.omr),r=parseFloat(ff.rate),fee=parseFloat(ff.fee)||0;let e=parseFloat(ff.egp);
-    if(!(o>0)||!(r>0)){famMsg='!'+s('fErr');renderFam();return;}
+    if(!(o>0)||!(r>0))return false;
     if(!(e>0))e=o*r;
     const id=mid(),to=String(ff.to||'').trim().slice(0,40),via=String(ff.via||'').trim().slice(0,40);
     LF.fam[id]={omr:n3(o),fee:n3(fee),egp:Math.round(e*100)/100,rate:Math.round(r*10000)/10000,to:to,via:via};
     await lfSave();
     P.famRate=Math.round(r*10000)/10000;P.famTo=to;P.famVia=via;P.famAcc=ff.acc||'';saveSettings();
     await saveM(id,{k:'ou',date:ff.date||today(),amt:n3(o+fee),acc:ff.acc||'',cat:'fam',note:(s('fToW')+' '+to+(ff.note?' — '+ff.note:'')).trim().slice(0,120)});
-    ff=famNew();famMsg=s('fOk');okAnim();renderFam();
+    return true;
   }
   async function famDel(id){delete LF.fam[id];await lfSave();await delM([id]);}
   function renderFam(){
@@ -746,7 +751,6 @@
       ['fam2','💌',()=>s('fRep'),()=>s('fRepS'),mk=>{if(mk)famY=+String(mk).slice(0,4);return famReport();},mk=>'family-transfers-'+famY+'.html']]);
     window.WHQuickX=[
       ['📷',()=>s('qRc'),()=>{go('bud');setTimeout(()=>{const i=document.querySelector('#lfRc input[type=file]');if(i)i.click();},120);}],
-      ['💌',()=>s('qFam'),()=>{go('fam');setTimeout(()=>{const i=document.querySelector('#lfFam input[type=number]');if(i){i.scrollIntoView({block:'center'});i.focus();}},200);}],
       ['🌴',()=>s('qLv'),()=>openDay(today(),'yearly')]];
     // settings: notifications in General, font in Appearance
     const gen=document.querySelector('.spane[data-p="gen"]'),look=document.querySelector('.spane[data-p="look"]');
@@ -772,5 +776,5 @@
   tick();setInterval(tick,15000);
   setTimeout(nfTick,4000);setInterval(nfTick,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(nfTick,800);});
-  window.WHLife={get:()=>LF,forecast:forecast,wk:wkData,yr:yrData,lv:lvCount,ics:icsAll,parse:rcParse,notify:notify,budWarn:budWarn};
+  window.WHLife={get:()=>LF,famAdd:famAdd,famNew:famNew,forecast:forecast,wk:wkData,yr:yrData,lv:lvCount,ics:icsAll,parse:rcParse,notify:notify,budWarn:budWarn};
 })();

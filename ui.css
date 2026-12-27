@@ -684,3 +684,13 @@ html[data-g=zk] #qFab{display:none!important} /* it would sit on the counters */
 .rvals{display:grid;gap:8px;margin:10px 0}
 .rval{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid #f79009;background:color-mix(in srgb,#f79009 10%,var(--card));border-radius:14px;padding:11px 14px;white-space:normal}
 .rval span:nth-child(2){flex:1}.rval b{color:var(--pri)}
+/* v27: quick entry sheet opened from "+" */
+#qsBg{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#qs{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+#qs h3{margin:0 0 12px}@media (min-width:900px){#qsBg{align-items:center}#qs{border-radius:22px}}
+.qsR{display:flex;gap:8px}.qsR input{flex:1;min-width:0;font-size:28px;font-weight:800;padding:10px 14px}
+.qsC{display:flex;border:1px solid var(--bd);border-radius:12px;overflow:hidden}.qsC button{border:0;border-radius:0;min-width:56px;background:transparent}.qsC button.on{background:var(--pri);color:var(--onpri,#fff);font-weight:800}
+#qsH{min-height:20px;margin-top:6px}
+.qsG{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.qsG button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-height:60px}.qsG button.on{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri);font-weight:800}
+.qsL label{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer;color:var(--tx)}.qsL input{width:24px;height:24px;flex:none;accent-color:var(--pri)}.qsL .n{flex:1;min-width:0;display:flex;flex-direction:column}.qsL .v{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.qsL .pd .n b{text-decoration:line-through;opacity:.6}
+.qsD{padding:36px 0;text-align:center;font-size:22px;font-weight:800;color:var(--ok)}

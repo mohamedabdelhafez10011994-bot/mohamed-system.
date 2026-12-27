@@ -237,10 +237,12 @@ let exps={},cinv={},cfund={},expMonth=today().slice(0,7);
 const catL=c=>t('c_'+(['inst','commit','home','daily'].indexOf(c)>=0?c:'other'));
 const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
 const prevM=m=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1);};
+// e.ev: every how many months it comes back (2+), counted from its first month
+const evOn=(e,m)=>!(e.ev>1)||!e.sm||((+m.slice(0,4)-+e.sm.slice(0,4))*12+(+m.slice(5,7)-+e.sm.slice(5,7)))%e.ev===0;
 function expItems(m){
   const r=[];
   Object.keys(exps).forEach(id=>{const e=exps[id];
-    if(e.rec){if((e.sm||'0000-00')<=m&&(!e.em||e.em>=m))r.push({id:id,e:e,due:m+'-'+pad(Math.min(e.day||1,dim(m))),pd:(e.paid||{})[m]||''});}
+    if(e.rec){if((e.sm||'0000-00')<=m&&(!e.em||e.em>=m)&&evOn(e,m))r.push({id:id,e:e,due:m+'-'+pad(Math.min(e.day||1,dim(m))),pd:(e.paid||{})[m]||''});}
     else if((e.date||'').slice(0,7)===m)r.push({id:id,e:e,due:e.date,pd:(e.paid||{}).o||''});});
   return r.sort((a,b)=>a.due.localeCompare(b.due));
 }
@@ -1371,7 +1373,7 @@ function cleanBk(o){
   Object.keys(o.pays||{}).forEach(mk=>{const x=o.pays[mk];if(/^\d{4}-\d{2}$/.test(mk)&&x)c.pays[mk]={m:mk,rec:typeof x.rec==='number'?x.rec:null,aid:/^[0-9a-f]{32}$/.test(x.aid||'')?x.aid:'',ct:x.ct==='application/pdf'?'application/pdf':(x.ct?'image':''),note:String(x.note||'')};});
   if(Array.isArray(o.tpl))c.tpl=o.tpl.filter(x=>x&&typeof x.n==='string'&&Array.isArray(x.p)).slice(0,12).map(x=>({n:x.n.slice(0,30),p:x.p.filter(q=>q&&typeof q.i==='number'&&typeof q.o==='number').map(q=>({i:q.i,o:q.o}))})).filter(x=>x.p.length);
   c.exps={};c.cinv={};c.cfund={};c.mny={};
-  Object.keys(o.exps||{}).forEach(id=>{const x=o.exps[id];if(/^e-[0-9a-z]+$/.test(id)&&x&&typeof x.title==='string'&&typeof x.amt==='number'){const e={title:x.title.slice(0,80),cat:['inst','commit','home','daily'].indexOf(x.cat)>=0?x.cat:'other',amt:x.amt,rec:!!x.rec,note:String(x.note||'').slice(0,200),paid:{},cd:DRE.test(x.cd||'')?x.cd:''};if(x.rec){e.day=Math.min(31,Math.max(1,+x.day||1));e.sm=/^\d{4}-\d{2}$/.test(x.sm||'')?x.sm:'';if(/^\d{4}-\d{2}$/.test(x.em||''))e.em=x.em;}else e.date=DRE.test(x.date||'')?x.date:'';if(/^m-[0-9a-z]+$/.test(x.acc||''))e.acc=x.acc;if(x.loc==='eg'||x.loc==='om')e.loc=x.loc;if(x.fam)e.fam=1;if(typeof x.eco==='number'&&x.eco>=0)e.eco=x.eco;Object.keys(x.paid||{}).forEach(k=>{if((k==='o'||/^\d{4}-\d{2}$/.test(k))&&DRE.test(x.paid[k]||''))e.paid[k]=x.paid[k];});c.exps[id]=e;}});
+  Object.keys(o.exps||{}).forEach(id=>{const x=o.exps[id];if(/^e-[0-9a-z]+$/.test(id)&&x&&typeof x.title==='string'&&typeof x.amt==='number'){const e={title:x.title.slice(0,80),cat:['inst','commit','home','daily'].indexOf(x.cat)>=0?x.cat:'other',amt:x.amt,rec:!!x.rec,note:String(x.note||'').slice(0,200),paid:{},cd:DRE.test(x.cd||'')?x.cd:''};if(x.rec){e.day=Math.min(31,Math.max(1,+x.day||1));e.sm=/^\d{4}-\d{2}$/.test(x.sm||'')?x.sm:'';if(/^\d{4}-\d{2}$/.test(x.em||''))e.em=x.em;}else e.date=DRE.test(x.date||'')?x.date:'';if(/^m-[0-9a-z]+$/.test(x.acc||''))e.acc=x.acc;if(x.loc==='eg'||x.loc==='om')e.loc=x.loc;if(x.fam)e.fam=1;if(typeof x.eco==='number'&&x.eco>=0)e.eco=x.eco;if(x.eg>0)e.eg=+x.eg;if(x.lo>0)e.lo=+x.lo;if(x.ev>1&&x.ev<=12)e.ev=Math.round(x.ev);Object.keys(x.paid||{}).forEach(k=>{if((k==='o'||/^\d{4}-\d{2}$/.test(k))&&DRE.test(x.paid[k]||''))e.paid[k]=x.paid[k];});c.exps[id]=e;}});
   Object.keys(o.cinv||{}).forEach(id=>{const x=o.cinv[id];if(/^ci-[0-9a-z]+$/.test(id)&&x&&DRE.test(x.date||'')&&typeof x.amt==='number')c.cinv[id]={date:x.date,no:String(x.no||'').slice(0,30),note:String(x.note||'').slice(0,120),amt:x.amt,deliv:!!x.deliv,dd:DRE.test(x.dd||'')?x.dd:'',aid:/^[0-9a-f]{32}$/.test(x.aid||'')?x.aid:'',ct:x.ct==='application/pdf'?'application/pdf':(x.aid?'image':'')};});
   Object.keys(o.cfund||{}).forEach(id=>{const x=o.cfund[id];if(/^cf-[0-9a-z]+$/.test(id)&&x&&DRE.test(x.date||'')&&typeof x.amt==='number')c.cfund[id]={date:x.date,amt:x.amt,note:String(x.note||'').slice(0,120)};});
   Object.keys(o.mny||{}).forEach(id=>{const q=cleanM(id,o.mny[id]);if(q)c.mny[id]=q;});
@@ -1749,6 +1751,7 @@ init();
 <script src="review.js"></script>
 <script src="life.js"></script>
 <script src="plan.js"></script>
+<script src="quick.js"></script>
 <script src="adhkar-data.js"></script>
 <script src="zikr.js"></script>
 </body>
