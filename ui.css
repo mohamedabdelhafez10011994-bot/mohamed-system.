@@ -70,7 +70,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box
 @keyframes blink{50%{opacity:.35}}
 
 main{max-width:1120px;width:100%;margin:0;padding:0 30px 110px}
-#privBtn{bottom:72px!important}
+#privBtn{display:none} /* v26: in the + menu; the button sat behind it */
 .pg{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 16px;margin-bottom:8px;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 .pgt{min-width:0}
 .pgt h2{margin:0;font-size:25px;line-height:1.25}
@@ -684,6 +684,17 @@ html[data-g=zk] #qFab{display:none!important} /* it would sit on the counters */
 .rvals{display:grid;gap:8px;margin:10px 0}
 .rval{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid #f79009;background:color-mix(in srgb,#f79009 10%,var(--card));border-radius:14px;padding:11px 14px;white-space:normal}
 .rval span:nth-child(2){flex:1}.rval b{color:var(--pri)}
+/* v26 */
+#newVer{position:fixed;z-index:75;inset-inline:14px;bottom:96px;margin:auto;max-width:400px;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--pri);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+#newVer span{flex:1}
+.spg.bal{grid-auto-flow:dense}
+button.spt.tap{font:inherit;color:inherit;text-align:start;align-content:start;cursor:pointer}
+button.spt.tap.on{outline:2px solid var(--pri)}
+.spt .lnk{color:var(--pri);font-weight:600}
+.balw{grid-column:1/-1;border:1px solid var(--pri);border-radius:14px;padding:12px 14px;background:var(--card)}
+.balw h4{margin:0 0 6px;font-size:14.5px}.balw p{margin:8px 0 0;font-size:13px;line-height:1.7}
+.spwr{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13.5px}
+.spwr b{font-variant-numeric:tabular-nums}.spwr small{display:block;color:var(--mut);font-size:12px}
 /* v27: quick entry sheet opened from "+" */
 #qsBg{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #qs{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}

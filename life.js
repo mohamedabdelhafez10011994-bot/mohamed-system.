@@ -771,9 +771,8 @@
   function hashGo(delay){try{const m=location.hash.match(/^#go=(\w+)(?:&q=(\w+))?/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
     setTimeout(()=>{try{if(!SECTIONS.some(x=>x.id===m[1]))return;go(m[1]);if(m[2]==='rc'){const i=document.querySelector('#lfRc input[type=file]');if(i)i.click();}}catch(e){}},delay);}catch(e){}}
   hashGo(900);window.addEventListener('hashchange',()=>hashGo(50));
-  setTimeout(()=>{try{renderNav();renderAll();}catch(e){}},500);
-  const tick=()=>{lfLoad().then(ch=>{if(ch){try{renderAll();}catch(e){}}});};
-  tick();setInterval(tick,15000);
+  const tick=()=>lfLoad().then(ch=>{if(ch){try{renderAll();}catch(e){}}});
+  tick();setInterval(tick,15000);window.WHTicks=(window.WHTicks||[]).concat(tick);
   setTimeout(nfTick,4000);setInterval(nfTick,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(nfTick,800);});
   window.WHLife={get:()=>LF,famAdd:famAdd,famNew:famNew,forecast:forecast,wk:wkData,yr:yrData,lv:lvCount,ics:icsAll,parse:rcParse,notify:notify,budWarn:budWarn};

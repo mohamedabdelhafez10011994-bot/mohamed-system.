@@ -7,6 +7,29 @@
   const LS={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const clone=o=>JSON.parse(JSON.stringify(o));
+  /* same content, whatever the order of the keys (the cloud returns them in its own order) */
+  const isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  function eq(a,b){
+    if(a===b)return true;
+    if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));
+    if(!isO(a)||!isO(b))return false;
+    const ka=Object.keys(a).filter(k=>a[k]!==undefined),kb=Object.keys(b).filter(k=>b[k]!==undefined);
+    return ka.length===kb.length&&ka.every(k=>k in b&&eq(a[k],b[k]));
+  }
+  /* base = what this device had, mine = edited here, theirs = the cloud copy: keep both sides' changes, mine wins on the same field */
+  function merge3(base,mine,theirs){
+    if(eq(mine,theirs)||eq(base,theirs))return mine;
+    if(eq(base,mine))return theirs;
+    if(!isO(mine)||!isO(theirs))return mine;
+    const b=isO(base)?base:{},o={};
+    new Set([...Object.keys(theirs),...Object.keys(mine)]).forEach(k=>{
+      const im=k in mine,it=k in theirs,ib=k in b;
+      if(im&&it)o[k]=merge3(b[k],mine[k],theirs[k]);
+      else if(im){if(!ib||!eq(b[k],mine[k]))o[k]=mine[k];}
+      else if(!ib||!eq(b[k],theirs[k]))o[k]=theirs[k];
+    });
+    return o;
+  }
   if(!LS.get('whlang'))LS.set('whlang','en');
   let langToggled=false;
   const lang=()=>LS.get('whlang')==='ar'?'ar':'en';
@@ -19,7 +42,7 @@
   async function clearAll(){const db=await DB();return new Promise((res,rej)=>{const t=db.transaction(['docs','queue','blobs'],'readwrite');['docs','queue','blobs'].forEach(n=>t.objectStore(n).clear());t.oncomplete=res;t.onerror=()=>rej(t.error);});}
 
   /* ---------- state ---------- */
-  let sb=null,uid=null,email='',docs={},queue={},lastW={},status='ok',offlineMode=false,lastErr='',chSt='-';
+  let sb=null,uid=null,email='',docs={},queue={},lastW={},fresh=false,early={},status='ok',offlineMode=false,lastErr='',chSt='-';
   const noteErr=e=>{lastErr=String((e&&e.message)||e||'');try{window.dispatchEvent(new Event('whcloud'));}catch(_){}};
   const subs=new Set();
   let resolveReady;const readyP=new Promise(r=>{resolveReady=r;});
@@ -132,9 +155,18 @@
     if(!first&&!rows.length&&localIds.length)first=true; /* safety: never wipe local data because the cloud looks empty */
     const ops=[];let changed=false;
     const protectedId=id=>queue['d:'+id]||(lastW[id]&&lastW[id]>=t0);
+    /* edited on this device before the cloud answered: join both copies instead of overwriting the other device's changes */
+    Object.keys(early).forEach(id=>{
+      if(!(id in remote)||!(id in docs))return;
+      const m=merge3(early[id],docs[id],remote[id]);
+      if(eq(m,docs[id]))return;
+      docs[id]=clone(m);queue['d:'+id]={op:'set',ts:Date.now()};changed=true;
+      ops.push({s:'docs',k:id,v:docs[id]},{s:'queue',k:'d:'+id,v:queue['d:'+id]});
+    });
+    early={};
     Object.keys(remote).forEach(id=>{
       if(protectedId(id))return;
-      if(JSON.stringify(docs[id])!==JSON.stringify(remote[id])){docs[id]=remote[id];ops.push({s:'docs',k:id,v:remote[id]});changed=true;}
+      if(!eq(docs[id],remote[id])){docs[id]=remote[id];ops.push({s:'docs',k:id,v:remote[id]});changed=true;}
     });
     localIds.forEach(id=>{
       if(id in remote||protectedId(id))return;
@@ -142,14 +174,16 @@
       else{delete docs[id];ops.push({s:'docs',k:id,del:true});changed=true;}
     });
     await persist(ops);
+    const was=fresh;fresh=true;
     if(changed){fire();bcast();}
+    if(!was)try{window.dispatchEvent(new Event('whfresh'));}catch(e){}
     return true;
   }
 
   /* ---------- sync: push ---------- */
   let flushing=false,again=false,retryT=null;
   async function flush(){
-    if(!sb||!uid||offlineMode)return;
+    if(!sb||!uid||offlineMode||!fresh)return; /* nothing goes up before the first read of the cloud */
     if(flushing){again=true;return;}
     flushing=true;again=false;
     let failed=false;
@@ -222,7 +256,7 @@
             delete docs[id];persist([{s:'docs',k:id,del:true}]).then(()=>{fire();bcast();});
           }else{
             const id=p.new&&p.new.id;if(!id||(p.new.user_id&&p.new.user_id!==uid)||queue['d:'+id])return;
-            if(JSON.stringify(docs[id])===JSON.stringify(p.new.data))return;
+            if(eq(docs[id],p.new.data))return;
             docs[id]=p.new.data;persist([{s:'docs',k:id,v:p.new.data}]).then(()=>{fire();bcast();});
           }
         }catch(e){}
@@ -240,17 +274,19 @@
     hideLogin();
     const pullP=pull(first).then(()=>{if(first){LS.set('wh_uid',uid);LS.set('wh_email',email);}setSt('ok');}).catch(e=>{noteErr(e);setSt(navigator.onLine===false?'offline':'error');});
     if(!first){LS.set('wh_uid',uid);LS.set('wh_email',email);}
-    await Promise.race([pullP,sleep(5000)]);
+    /* a device that already has the account's data opens from it at once; the cloud copy joins when it arrives */
+    if(first||!Object.keys(docs).length)await Promise.race([pullP,sleep(5000)]);
     resolveReady();
     pullP.then(()=>{flush();pullBlobs().catch(()=>{});});
     subscribe();
   }
 
   /* ---------- db / assets / downloads ---------- */
+  const markEarly=id=>{if(sb&&!fresh&&!(id in early)&&!queue['d:'+id])early[id]=id in docs?clone(docs[id]):null;};
   const col=()=>({
     doc:id=>({
-      set:async d=>{await ready();docs[id]=clone(d);lastW[id]=Date.now();queue['d:'+id]={op:'set',ts:Date.now()};await persist([{s:'docs',k:id,v:docs[id]},{s:'queue',k:'d:'+id,v:queue['d:'+id]}]);setTimeout(fire,0);bcast();flushSoon();},
-      delete:async()=>{await ready();delete docs[id];lastW[id]=Date.now();queue['d:'+id]={op:'del',ts:Date.now()};await persist([{s:'docs',k:id,del:true},{s:'queue',k:'d:'+id,v:queue['d:'+id]}]);setTimeout(fire,0);bcast();flushSoon();},
+      set:async d=>{await ready();markEarly(id);docs[id]=clone(d);lastW[id]=Date.now();queue['d:'+id]={op:'set',ts:Date.now()};await persist([{s:'docs',k:id,v:docs[id]},{s:'queue',k:'d:'+id,v:queue['d:'+id]}]);setTimeout(fire,0);bcast();flushSoon();},
+      delete:async()=>{await ready();delete early[id];delete docs[id];lastW[id]=Date.now();queue['d:'+id]={op:'del',ts:Date.now()};await persist([{s:'docs',k:id,del:true},{s:'queue',k:'d:'+id,v:queue['d:'+id]}]);setTimeout(fire,0);bcast();flushSoon();},
       get:async()=>{await ready();return {exists:id in docs,data:()=>docs[id]};}
     }),
     onSnapshot:cb=>{subs.add(cb);ready().then(()=>cb(snap()));return ()=>subs.delete(cb);}
@@ -282,6 +318,8 @@
 
   /* ---------- account controls used by Settings ---------- */
   const enabled=!!(window.supabase&&CFG.url&&CFG.key);
+  /* true once the account's own data was read (or there is no cloud): writes nobody asked for wait for it */
+  window.WHfresh=()=>!enabled||fresh||offlineMode;
   window.WH_CLOUD={
     enabled:enabled,
     get email(){return email||LS.get('wh_email')||'';},
@@ -324,5 +362,12 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
-  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
+  if('serviceWorker' in navigator){
+    const had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){window.WHnewVer=true;window.dispatchEvent(new Event('whnewver'));}});
+    window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+      let at=Date.now();try{r.update().catch(()=>{});}catch(e){}
+      document.addEventListener('visibilitychange',()=>{if(document.hidden||Date.now()-at<600000)return;at=Date.now();try{r.update().catch(()=>{});}catch(e){}});
+    }).catch(()=>{}));
+  }
 })();

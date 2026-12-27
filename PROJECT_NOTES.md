@@ -158,3 +158,20 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Update code accepts `fp:[...]` and `po:[...]`.
 - Photo upload (shift.js gUpload/readShots): each photo is copied into memory first, its hash is kept on the `sp.img` entry (`hs`), and the same photo uploaded again is read again but not stored twice (photos saved before v25 have no hash). Reading is tried twice; photos that could not be read are counted in the result line instead of being skipped silently.
 - Fingerprint rows (shotparse.js shiftRows): a lost leading 1 (11:27 read as 1:27) is put back only when the worked length of the row then agrees exactly; the length itself may lose its colon.
+
+## v26 (2026-12-28) One opening, balance reasons, one payslip upload
+- boot.js (loaded last): while the app starts, `renderAll` is held back; it waits for the account (`syncAt`), runs every loader in `window.WHTicks` once, draws once and lifts the cover (4 s at most). A new part with its own data pushes its loader (returning a promise) onto `WHTicks`; no start-up `setTimeout(renderAll)`.
+- sw.js is cache-first: files are saved whole in install, so **V must change with every release** and new files must be in `FILES`. When a new version is ready a bar offers "حدّث".
+- cloud.js: a device that already has data opens from it at once. Nothing is uploaded before the first cloud read (`WHfresh()`); documents edited before it are joined with the cloud copy (`merge3`). Automatic writers (followRoster, autoArchive, obMigrate, linkImport) wait for `WHfresh()`. Documents are compared regardless of key order.
+- Section buttons: `lastIn` could hold a page of another section (the Attendance button opened Home); `openSec` checks it.
+- Balance (`co`): items round up to 10 minutes after taking out the deep-night part; night airport trips are only in deep night; time added by hand comes from the system figure. Tapping a balance tile (`balWhy`) lists its items and the reason for a gap.
+- "+" menu starts with show / hide amounts; amounts are still hidden on every open. #privBtn is hidden (it sat behind "+").
+- Payslip: one upload button. When month, totals and net are read and agree, it saves itself (`psStore`); otherwise it waits for a review. Received date = pay day of the next month. "مسح كل شيكات الراتب القديمة" clears doc `slips` and every `p-<month>` with its photo; money flow stays.
+
+## v27 (2026-12-28) Obligations in pounds, quick entries in "+", refreshed plan
+- `e-*` obligations take `eg` (amount typed in EGP; `amt` stays the OMR every page reads, = eg / plan rate), `ev` (every N months, counted from `sm`, see evOn in index.html) and `lo` (OMR, the least a changing one needs to count as covered). Plan doc has `rate` (EGP per OMR, 140 if unset); setRate() rewrites `amt` of every `eg` obligation.
+- Several `fam` obligations: a transfer to family covers them in due order (fixed before changing, bigger first) until the money runs out (famCov, `x.cov`); only covered ones are dropped from the cash flow, so nothing counts twice. With a single `fam` obligation any transfer marks it paid, as before.
+- calc(): money for a short month in the next 3 (a first rent) is held back before the list gets anything (`hold`).
+- quick.js: "+" entries spent / sent to Egypt / paid an obligation, through window.WHQuickX. Transfers go through WHLife.famAdd, same record as the family page. The old "expense" entry was replaced by "spent".
+- Link code `fin.re:1` = newer version of his plan: updates obligations by key (paid ticks stay), removes the keys in `rm`, takes the new order and dates, never brings back a step he deleted, and names other obligations he already had. `exp` entries take `g` (EGP), `ev`, `lo`; `fin.rate`. Without `ecoTo`, saving mode is turned off.
+- Bug it repairs: opening the laptop link before the full link put the laptop first.

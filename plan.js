@@ -79,10 +79,10 @@
   async function setRate(v){if(!(v>=1&&v<=10000))return;PL.rate=Math.round(v*100)/100;await save();for(const i of Object.keys(exps)){const e=exps[i];if(e.eg>0&&e.amt!==toOmr(e.eg)){const k=clone(e);k.amt=toOmr(e.eg);await saveE(i,k);}}}
 
   /* ---------- a transfer logged on the family page pays the "family" obligation of that month, and is never counted twice ---------- */
-  // with several such obligations, the money sent covers them in due order until it runs out (e.lo: the least a changing one needs)
+  // with several such obligations, the money sent covers them in due order, fixed ones before changing ones, until it runs out (e.lo: the least a changing one needs)
   function famCov(m,r){
     const a=mlist('ou').filter(i=>mny[i].cat==='fam'&&mny[i].date.slice(0,7)===m),c={};if(!a.length)return c;
-    const f=r.filter(x=>x.e.fam),d=mny[a[0]].date;let left=a.reduce((t,i)=>t+mny[i].amt,0);
+    const f=r.filter(x=>x.e.fam).sort((x,y)=>x.due.localeCompare(y.due)||(x.e.lo?1:0)-(y.e.lo?1:0)||y.e.amt-x.e.amt),d=mny[a[0]].date;let left=a.reduce((t,i)=>t+mny[i].amt,0);
     f.forEach(x=>{if(f.length===1||left>=(x.e.lo||x.e.amt)*0.97){c[x.id]=d;left=Math.max(0,left-x.e.amt);}});return c;
   }
   const ei0=expItems;expItems=function(m){const r=ei0.apply(this,arguments);if(!r.some(x=>x.e.fam))return r;const c=famCov(m,r);r.forEach(x=>{if(c[x.id]){x.cov=1;if(!x.pd)x.pd=c[x.id];}});return r;};
@@ -307,7 +307,7 @@
       if(x.up&&mny[id]&&mny[id].k==='gl'){const g=clone(mny[id]);g.title=x.v.title;g.target=x.v.target;await saveM(id,g);const q=meta(id);['op','o','n'].forEach(k=>{if(x.m[k]!=null)q[k]=x.m[k];else delete q[k];});}
       ord.push(id);if(!PL.m[id]||!Object.keys(PL.m[id]).length)PL.m[id]=x.m;}
     PL.ord=r.re?ord.concat(PL.ord.filter(i=>ord.indexOf(i)<0)):PL.ord.length?PL.ord.concat(ord.filter(i=>PL.ord.indexOf(i)<0)):ord;
-    ['inc','ext','from','ecoTo'].forEach(k=>{if(r[k]!=null&&PL[k]==null)PL[k]=r[k];});if(r.ecoTo)PL.eco=1;
+    ['inc','ext','from','ecoTo'].forEach(k=>{if(r[k]!=null&&PL[k]==null)PL[k]=r[k];});if(r.ecoTo)PL.eco=1;else if(r.re)PL.eco=0;
     const oth=r.re?expItems(addM(thisM(),1)).filter(x=>x.e.cat!=='daily'&&!r.exp.some(y=>y.id===x.id)&&had.indexOf(x.e.title)<0).map(x=>x.e.title):[];
     note=s(r.re?'impOk2':'impOk')+(had.length?' '+s('impHad',{x:had.join(sepc())}):'')+(oth.length?' '+s('impOth',{x:oth.join(sepc())}):'');obM='';
     await save();
@@ -329,8 +329,7 @@
   const bk0=bkData;bkData=function(){const o=JSON.parse(bk0.apply(this,arguments));o.docs=o.docs||{};o.docs.plan=PL;return JSON.stringify(o);};
   const dr0=window.WHDocsRestore;window.WHDocsRestore=async function(d){if(dr0)await dr0.apply(this,arguments);try{if(d&&d.plan&&typeof d.plan==='object'){PL=norm(d.plan);await save();renderAll();}}catch(e){}};
   safe(mount)();
-  setTimeout(()=>{try{renderNav();renderAll();}catch(e){}},600);
-  const tick=()=>{load().then(ch=>{if(ch){try{renderAll();}catch(e){}}});};
-  tick();setTimeout(tick,3000);setInterval(tick,15000);
+  const tick=()=>load().then(ch=>{if(ch){try{renderAll();}catch(e){}}});
+  tick();setTimeout(tick,3000);setInterval(tick,15000);window.WHTicks=(window.WHTicks||[]).concat(tick);
   window.WHPlanD={get:()=>PL,calc:calc,items:items,split:split,readFin:readFin,applyFin:applyFin,report:report,rate:rate};
 })();
