@@ -1287,7 +1287,7 @@
   async function obMigrate(){if(!OB.list.length||typeof col==='undefined'||!col)return;const ls=OB.list.slice();
     for(const o of ls){const id='e-'+(Date.now().toString(36)+Math.random().toString(36).slice(2,6));const e={title:o.name,cat:'commit',amt:+o.amt||0,rec:true,day:+o.day||1,sm:o.from||today().slice(0,7),em:o.to||'',paid:o.paid||{},note:''};await saveE(id,e);}
     OB={list:[]};try{await col.doc('oblig').set(OB);}catch(e){}}
-  const cmTick=()=>{Promise.all([cmLoad(),obLoad()]).then(([a,b])=>{if(b)obMigrate();if(a){try{renderAll();}catch(e){}}});};
+  const cmTick=()=>Promise.all([cmLoad(),(!window.WHfresh||WHfresh())?obLoad():false]).then(([a,b])=>{if(b)obMigrate();if(a){try{renderAll();}catch(e){}}});
 
 
   /* ================= v10: one money-flow tab with a switch ================= */
@@ -1494,7 +1494,7 @@
     const body=h('div',{},
       h('div',{class:'sub',style:'margin-bottom:8px',textContent:s('psSub')}),
       h('div',{class:'row',style:'margin-bottom:10px'},
-        h('button',{class:'pri',disabled:psBusyR,textContent:psBusyR?s('psReading'):s('psRead'),onclick:()=>{let fi=$('#psFile');if(!fi){fi=h('input',{type:'file',id:'psFile',accept:'image/*',style:'display:none',onchange:e=>{const fl=e.target.files[0];e.target.value='';if(fl)uploadSlip(month,fl);}});document.body.append(fi);}fi.click();}}),
+        h('button',{class:'pri',disabled:psBusyR,textContent:psBusyR?s('psReading'):s('psRead'),onclick:()=>{let fi=$('#psFile');if(!fi){fi=h('input',{type:'file',id:'psFile',accept:'image/*,application/pdf',style:'display:none',onchange:e=>{const fl=e.target.files[0];e.target.value='';if(fl)uploadSlip(month,fl);}});document.body.append(fi);}fi.click();}}),
         (pays[mk]||{}).aid&&(pays[mk]||{}).ct!=='application/pdf'?h('button',{textContent:s('psReadUp'),onclick:async()=>{try{const b=await (await fetch('/_blob/'+pays[mk].aid)).blob();psReadFile(new File([b],'slip',{type:b.type||'image/jpeg'}),mk);}catch(e){psRMsg=s('psReadFail');renderSlip();}}}):''),
       psRMsg?h('div',{class:'sub',style:'margin:0 0 8px;white-space:pre-line;font-weight:600',textContent:psRMsg}):'',
       h('div',{class:'psg'},h('label',{class:'psf'},h('span',{textContent:s('psBasic')}),h('input',{type:'number',step:'any',min:0,value:f.basic,oninput:e=>{f.basic=e.target.value;psTot();}}))),
@@ -1508,8 +1508,7 @@
       h('div',{class:'row',style:'margin-top:6px'},h('label',{class:'psf',style:'min-width:150px'},h('span',{textContent:s('psInD')}),h('input',{type:'date',value:psInDate,onchange:e=>{if(e.target.value)psInDate=e.target.value;}}))),
       h('textarea',{rows:2,placeholder:s('psNote'),style:'width:100%;margin-top:8px',value:f.note||'',oninput:e=>{f.note=e.target.value;}}),
       h('div',{class:'row',style:'margin-top:8px'},
-        h('button',{class:'pri',textContent:s('psSave'),onclick:async()=>{const o={};Object.keys(f).forEach(k=>{o[k]=(k==='note')?String(f[k]||'').slice(0,400):(f[k]===''||f[k]==null?'':r3(f[k]));});
-          PS.m[mk]=o;const c2=psCalc(o);await psSave();try{await savePay(mk,{rec:c2.net});}catch(e){}psMsg=s('psSaved',{v:money(c2.net)});if(psFlowOn){try{const r=await psFlowSave(mk,o);psMsg+='\n'+s('psFlowOk',{g:money(r.g),d:money(r.d)});}catch(e){}}renderSlip();}}),
+        h('button',{class:'pri',textContent:s('psSave'),onclick:async()=>{await psStore(mk,f);renderSlip();}}),
         has?h('button',{class:psDelA?'out':'',textContent:psDelA?s('psSure'):s('psDel'),onclick:async()=>{if(!psDelA){psDelA=true;renderSlip();return;}delete PS.m[mk];psFm='';await psSave();renderSlip();}}):''),
       psMsg?h('div',{class:'sub',style:'margin-top:6px;white-space:pre-line;font-weight:600',textContent:psMsg}):'');
     const out=h('div',{class:'psbox'},h('h2',{style:'margin:0 0 6px',textContent:'🧾 '+s('psT')+' — '+mk}));
@@ -1517,6 +1516,35 @@
     out.append(det);
     if(has)out.append(psCmp(mk));
     return out;
+  }
+  /* save the payslip of a month: its numbers, the received amount and (when ticked) the money flow */
+  async function psStore(mk,f,auto){
+    const o={};Object.keys(f).forEach(k=>{o[k]=(k==='note')?String(f[k]||'').slice(0,400):(f[k]===''||f[k]==null?'':r3(f[k]));});
+    PS.m[mk]=o;const c=psCalc(o);await psSave();try{await savePay(mk,{rec:c.net});}catch(e){}
+    psMsg=s('psSaved',{v:money(c.net)});
+    if(!psFlowOn)return;
+    // saved without being asked: a salary typed by hand around the pay day is not logged a second time
+    const pay=payDate(mk);
+    if(auto&&Object.keys(mny).some(i=>{const x=mny[i];return x.k==='in'&&x.cat==='salary'&&(x.note||'').indexOf('🧾')!==0&&x.date>=addD(pay,-5)&&x.date<=addD(pay,10);})){psMsg+='\n'+s('psFlowDup');return;}
+    try{const r=await psFlowSave(mk,o);psMsg+='\n'+s('psFlowOk',{g:money(r.g),d:money(r.d)});}catch(e){}
+  }
+  const payDate=mk=>nextM(mk)+'-'+pad(+P.payDay||1);
+  /* every saved payslip: numbers (doc slips) and the month's received amount, note and photo (docs p-<month>) */
+  const psMonths=()=>Array.from(new Set(Object.keys(PS.m).concat(Object.keys(pays).filter(m=>{const x=pays[m];return x&&(x.rec!=null||x.aid||x.note);})))).sort();
+  async function psClear(){
+    const ms=psMonths(),ph=ms.map(m=>(pays[m]||{}).aid).filter(Boolean);
+    PS={m:{}};psFm='';ms.forEach(m=>{delete pays[m];});
+    if(col){await psSave();for(const m of ms){try{await col.doc('p-'+m).delete();}catch(e){}}}else saveLocal();
+    let A=null;try{A=await claude.use('assets');}catch(e){}
+    if(A)for(const id of ph){try{await A.delete(id);}catch(e){}}
+    psClrA=false;renderAll();psClrMsg=s('psClrOk',{n:ms.length});renderSlip();psClrMsg='';
+  }
+  let psClrA=false,psClrMsg='';
+  function psClrBox(){
+    const ms=psMonths();if(!ms.length)return psClrMsg?h('div',{class:'sub',style:'margin-top:14px;font-weight:600',textContent:psClrMsg}):'';
+    return h('div',{style:'margin-top:16px;padding-top:12px;border-top:1px solid var(--bd)'},
+      h('button',{id:'psClr',type:'button',class:psClrA?'out':'',textContent:psClrA?s('psClrQ',{m:ms.join('، ')}):s('psClr',{n:ms.length}),onclick:()=>{if(!psClrA){psClrA=true;renderSlip();return;}psClear();}}),
+      h('div',{class:'sub',style:'margin-top:6px',textContent:s('psClrN')}));
   }
   function psCmp(mk){
     const o=PS.m[mk],c=psCalc(o),p=monthPay(mk),st=offStats(mk);
@@ -1533,9 +1561,9 @@
     return box;
   }
 
-  Object.assign(L.ar,{psRead:'📷 اقرأ الشيك من صورة',psReadUp:'📷 اقرأ الصورة المرفوعة',psReading:'بقرا الشيك… (أول مرة بتاخد دقيقة)',psReadOk:'اتقرا {n} بند من الشيك لشهر {m}. راجع الأرقام، ولو تمام دوس "حفظ الشيك".',psReadMiss:'مجموع اللي اتقرا مش زي الإجمالي المكتوب في الشيك ({w}). في بند ماتقراش، راجعه بإيدك.',psReadFail:'ماقدرتش أقرا الصورة. جرّب صورة أوضح (مش سكرين شوت مصغرة) أو دخّل الأرقام بإيدك.',
+  Object.assign(L.ar,{psRead:'📷 ارفع شيك الراتب',psPdf:'الملف اتحفظ. ملفات PDF مابتتقريش، ارفع صورة للشيك أو اكتب الأرقام بإيدك.',psAuto:'اتقرا {n} بند من شيك شهر {m}، والمجموع مطابق للمكتوب، فاتحفظ لوحده ✓ الصافي {v}',psFlowDup:'الراتب متسجل قبل كده في حركة الفلوس، فماتسجلش تاني.',psClr:'🗑 مسح كل شيكات الراتب القديمة ({n})',psClrQ:'متأكد؟ هيتمسح: {m}. دوس تاني',psClrN:'بيمسح أرقام الشيك وصورته والمبلغ المستلم والملاحظة. حركة الفلوس بتفضل زي ما هي.',psClrOk:'اتمسحت شيكات {n} شهر ✓',psReadUp:'📷 اقرأ الصورة المرفوعة',psReading:'بقرا الشيك… (أول مرة بتاخد دقيقة)',psReadOk:'اتقرا {n} بند من الشيك لشهر {m}. راجع الأرقام، ولو تمام دوس "حفظ الشيك".',psReadMiss:'مجموع اللي اتقرا مش زي الإجمالي المكتوب في الشيك ({w}). في بند ماتقراش، راجعه بإيدك.',psReadFail:'ماقدرتش أقرا الصورة. جرّب صورة أوضح (مش سكرين شوت مصغرة) أو دخّل الأرقام بإيدك.',
     psFlow:'سجّلهم في حركة الفلوس (دخل الراتب + كل خصم كمصروف)',psFlowN:'لما تحفظ: الراتب الإجمالي هيتسجل دخل، وكل خصم هيتسجل مصروف لوحده، والصافي = {v}. لو حفظت تاني بيتعدلوا مش بيتكرروا.',psFlowOk:'اتسجل في حركة الفلوس: دخل {g} وخصومات {d} ✓',psGross:'راتب الشركة'});
-  Object.assign(L.en,{psRead:'📷 Read the payslip from a photo',psReadUp:'📷 Read the uploaded photo',psReading:'Reading the payslip… (first time takes a minute)',psReadOk:'Read {n} lines from the {m} payslip. Check the numbers, then tap "Save payslip".',psReadMiss:'What was read does not add up to the printed total ({w}). A line was missed; check it by hand.',psReadFail:'Could not read the photo. Try a clearer image (not a small screenshot) or type the numbers.',
+  Object.assign(L.en,{psRead:'📷 Upload the payslip',psPdf:'File saved. PDF files cannot be read; upload a photo of the payslip or type the numbers.',psAuto:'Read {n} lines from the {m} payslip. They add up to the printed totals, so it was saved ✓ Net {v}',psFlowDup:'The salary is already in money flow, so it was not logged again.',psClr:'🗑 Delete all old payslips ({n})',psClrQ:'Sure? This deletes: {m}. Tap again',psClrN:'Deletes the payslip numbers, its photo, the received amount and the note. Money flow stays as it is.',psClrOk:'Payslips of {n} month(s) deleted ✓',psReadUp:'📷 Read the uploaded photo',psReading:'Reading the payslip… (first time takes a minute)',psReadOk:'Read {n} lines from the {m} payslip. Check the numbers, then tap "Save payslip".',psReadMiss:'What was read does not add up to the printed total ({w}). A line was missed; check it by hand.',psReadFail:'Could not read the photo. Try a clearer image (not a small screenshot) or type the numbers.',
     psFlow:'Log them in money flow (salary income + each deduction as an expense)',psFlowN:'On save: the gross salary is logged as income and each deduction as its own expense; net = {v}. Saving again updates them instead of adding twice.',psFlowOk:'Logged in money flow: income {g}, deductions {d} ✓',psGross:'Company salary'});
   function psParse(ws){
     ws=ws.filter(w=>w&&w.text&&w.text.trim()).map(w=>Object.assign({},w,{t:w.text.trim().toLowerCase().replace(/[^a-z0-9.]/g,''),yc:(w.y0+w.y1)/2,hh:Math.max(8,w.y1-w.y0)}));
@@ -1558,18 +1586,21 @@
   let psFlowOn=true,psBusyR=false,psRMsg='';
   const PSCAT={adv:'other',mon:'other',fine:'other',car:'transport',util:'bills',od:'other'};
   async function psReadFile(file,mkHint){
-    if(psBusyR)return null;psBusyR=true;psRMsg=s('psReading');try{renderSlip();}catch(e){}
+    if(psBusyR)return null;psBusyR=true;psMsg='';psRMsg=s('psReading');try{renderSlip();}catch(e){}
     try{const ws=await ocrWords(file),r=psParse(ws);if(r.found.length<3)throw new Error('few');
       const mk=r.mk||mkHint||month;if(mk!==month){month=mk;try{$('#month').value=month;}catch(e){}}
       psF=Object.assign(psBlank(mk),PS.m[mk]||{});Object.keys(r.f).forEach(k=>{if(k==='tE'||k==='tD')return;if(r.f[k]!=='')psF[k]=r.f[k];});if(r.note)psF.note=r.note;psFm=mk;psOpenS=true;
       let msg=s('psReadOk',{n:r.found.filter(k=>k!=='tE'&&k!=='tD').length,m:mk});
       const c=psCalc(psF),bad=[];if(r.f.tE!==''&&Math.abs(+r.f.tE-c.te)>0.006)bad.push(s('psTE')+' '+r.f.tE);if(r.f.tD!==''&&Math.abs(+r.f.tD-c.td)>0.006)bad.push(s('psTD')+' '+r.f.tD);
       if(bad.length)msg+='\n⚠️ '+s('psReadMiss',{w:bad.join('، ')});
+      psInDate=payDate(mk)<today()?payDate(mk):today();
+      // month, both totals and the net were read and agree with the lines: nothing to review
+      if(!bad.length&&r.mk&&r.f.tE!==''&&r.f.tD!==''&&r.f.netP!==''&&Math.abs(+r.f.netP-c.net)<=0.006){await psStore(mk,psF,true);msg=s('psAuto',{n:r.found.filter(k=>k!=='tE'&&k!=='tD').length,m:mk,v:money(c.net)});}
       psRMsg=msg;psBusyR=false;try{renderAll();}catch(e){}return mk;
     }catch(e){psBusyR=false;psRMsg=s('psReadFail');try{renderSlip();}catch(x){}return null;}
   }
   // uploading the payslip photo reads it straight away and files it under the payslip's own month
-  const upS=uploadSlip;uploadSlip=async function(mk,file){let m2=mk;try{if(file&&/^image\//.test(file.type)){const r=await psReadFile(file,mk);if(r)m2=r;}}catch(e){}return upS.call(this,m2,file);};
+  const upS=uploadSlip;uploadSlip=async function(mk,file){let m2=mk;try{if(file&&/^image\//.test(file.type)){const r=await psReadFile(file,mk);if(r)m2=r;}else if(file&&file.type==='application/pdf'){psMsg='';psRMsg=s('psPdf');}}catch(e){}return upS.call(this,m2,file);};
   async function psFlowSave(mk,o){
     const tag='['+mk+']',old=Object.keys(mny).filter(i=>(mny[i].note||'').indexOf('🧾')===0&&(mny[i].note||'').indexOf(tag)>=0);if(old.length)await delM(old);
     const c=psCalc(o),dt=psInDate||today(),gross=r3(c.bp+c.te);
@@ -1577,7 +1608,7 @@
     for(const k of PSD){const v=+o[k]||0;if(v>0)await saveM(mid(),{k:'ou',date:dt,amt:r3(v),acc:'',cat:PSCAT[k]||'other',note:'🧾 '+s('ps_'+k)+' '+tag});}
     return {g:gross,d:c.td};
   }
-  const rsl=renderSlip;renderSlip=function(){rsl.apply(this,arguments);try{const c=$('#slipCard');if(!c)return;const o=$('#psBox');if(o)o.remove();const b=psCard();b.id='psBox';c.prepend(b);}catch(e){console.error(e);}};
+  const rsl=renderSlip;renderSlip=function(){rsl.apply(this,arguments);try{const c=$('#slipCard');if(!c)return;const o=$('#psBox');if(o)o.remove();const b=psCard();b.id='psBox';c.prepend(b);const x=psClrBox();if(x)c.append(x);}catch(e){console.error(e);}};
   // backups carry the schedule, commissions and payslips too
   const bkD=bkData;bkData=function(){const o=JSON.parse(bkD.apply(this,arguments));o.docs={roster:RS,coms:CM,slips:PS};return JSON.stringify(o);};
   window.WHDocsRestore=async function(d){if(!d||typeof d!=='object'||typeof col==='undefined'||!col)return;
@@ -1585,7 +1616,7 @@
     try{if(d.coms&&Array.isArray(d.coms.list)){CM={list:d.coms.list};await col.doc('coms').set(CM);}}catch(e){}
     try{if(d.slips&&d.slips.m){PS={m:d.slips.m};await col.doc('slips').set(PS);}}catch(e){}
     try{renderAll();}catch(e){}};
-  const psTick=()=>{psLoad().then(ch=>{if(ch){psFm='';try{renderSlip();}catch(e){}}});};
+  const psTick=()=>psLoad().then(ch=>{if(ch){psFm='';try{renderSlip();}catch(e){}}});
 
 
   /* ================= v13: when the money actually arrives (salary on the 1st, commission 15th-25th) ================= */
@@ -1637,13 +1668,14 @@
   /* ================= start ================= */
   safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();safe(mergeTabs)();safe(orderCards)();
   // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
-  const rsTick=()=>{if(rsBusyF)return;rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
+  const rsTick=()=>{if(rsBusyF)return;return rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
   rsTick();setInterval(rsTick,3000);cmTick();setInterval(cmTick,3000);psTick();setInterval(psTick,4000);
+  window.WHTicks=(window.WHTicks||[]).concat(rsTick,cmTick,psTick);
   setInterval(safe(hook),700);hook();
   safe(()=>{renderNav();})();
   setTimeout(safe(autoSnap),12000);setTimeout(safe(driveAuto),16000);
   setTimeout(safe(renderData),600);
-  setTimeout(()=>{try{renderAll();}catch(e){}},300);
+
   const al1=applyLang;
   applyLang=function(){al1();try{renderBulk();renderData();qpUpdate();renderRost();}catch(e){}};
 })();

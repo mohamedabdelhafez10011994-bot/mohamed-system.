@@ -1062,8 +1062,9 @@ function payRows(mk){
   return h('div',{},rows);
 }
 let archBusy=false;
+window.addEventListener('whfresh',()=>{autoArchive();});
 async function autoArchive(){
-  if(archBusy)return;archBusy=true;
+  if(archBusy||(window.WHfresh&&!WHfresh()))return;archBusy=true;
   const cm=today().slice(0,7),ms={};
   Object.keys(days).forEach(k=>{ms[k.slice(0,7)]=1;});Object.values(extras).forEach(x=>{ms[x.date.slice(0,7)]=1;});
   for(const m of Object.keys(ms)){
@@ -1506,15 +1507,14 @@ function renderSlip(){
     h('div',{class:'row',style:'margin-top:6px'},h('label',{textContent:t('slipRec')}),h('input',{type:'number',min:0,step:0.001,value:s.rec==null?'':s.rec,style:'width:130px',onchange:e=>{const v=parseFloat(e.target.value);savePay(mk,{rec:isNaN(v)?null:v});}}))];
   if(s.rec!=null){const d=s.rec-exp;kids.push(h('div',{class:'sum'},h('span',{textContent:t('slipDiff')}),h('b',{class:Math.abs(d)<0.0005?'ok':(d<0?'bad':'ot'),textContent:(d>0?'+':'')+money(d)})));}
   kids.push(h('div',{style:'margin-top:8px'},h('input',{type:'text',placeholder:t('slipNote'),value:s.note||'',style:'width:100%',onchange:e=>savePay(mk,{note:e.target.value.trim()})})));
-  kids.push(h('h2',{style:'margin:14px 0 6px',textContent:t('slipUpl')}));
-  kids.push(h('input',{type:'file',accept:'image/*,application/pdf',onchange:e=>{const f=e.target.files[0];if(f)uploadSlip(mk,f);}}));
+  /* the upload button is the one at the top of the card (features.js, psCard) */
   kids.push(h('div',{class:'sub',id:'slipMsg',style:'margin:6px 0'}));
   if(s.aid){
     const u='/_blob/'+s.aid;
     kids.push(s.ct==='application/pdf'?h('a',{href:u,target:'_blank',rel:'noopener',textContent:t('slipOpen')}):
       h('a',{href:u,target:'_blank',rel:'noopener'},h('img',{src:u,alt:'',style:'max-width:100%;max-height:420px;border-radius:8px;border:1px solid var(--bd)',onerror:e=>{e.target.replaceWith(h('div',{class:'sub',textContent:t('slipMiss')}));}})));
     kids.push(h('div',{class:'row',style:'margin-top:8px'},h('button',{class:slipDel===mk?'out':'',textContent:slipDel===mk?t('slipSure'):t('slipDel'),onclick:()=>{if(slipDel===mk){slipDel='';delSlip(mk);}else{slipDel=mk;renderSlip();}}})));
-  }else kids.push(h('div',{class:'mut',textContent:t('slipNone')}));
+  }
   $('#slipCard').replaceChildren(...kids);
 }
 
@@ -1733,10 +1733,8 @@ function renderShBox(){
   try{upd();}catch(e){}
 })();
 setInterval(()=>{shPush();},8000);
-/* lift the opening cover once the first renders have settled (max 2.5 s) */
-(function(){const r=document.documentElement;if(!r.classList.contains('boot'))return;let last=performance.now();const t0=last;
-  const mo=new MutationObserver(ms=>{let n=0;ms.forEach(m=>n+=m.addedNodes.length);if(n>15)last=performance.now();});mo.observe(document.body,{childList:true,subtree:true});
-  const iv=setInterval(()=>{const now=performance.now();if((now-t0>500&&now-last>300)||now-t0>2500||document.getElementById('whlogin')){r.classList.remove('boot');mo.disconnect();clearInterval(iv);}},60);})();
+/* boot.js lifts the opening cover; this is only the safety net if it did not load */
+setTimeout(()=>document.documentElement.classList.remove('boot'),8000);
 
 init();
 </script>
@@ -1751,6 +1749,7 @@ init();
 <script src="plan.js"></script>
 <script src="adhkar-data.js"></script>
 <script src="zikr.js"></script>
+<script src="boot.js"></script>
 </body>
 </html>
 

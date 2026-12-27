@@ -26,6 +26,7 @@
     askDone:'اتسجل ✓',askEdit:'تعديل',askClear:'إلغاء التأكيد',
     pDeep:'ليلي 1-5',pEarly:'باكر 5-8',pOffice:'مكتب 8-10م',pLate:'متأخر 10م-1',
     kCore:'أساسي',kCallin:'استدعاء (للرصيد)',kCallinOff:'استدعاء من ساعات المكتب',kOncall:'تحت الطلب',kOff:'راحة',
+    qPrivS:'إظهار الفلوس',qPrivH:'إخفاء الفلوس',wShow:'اضغط للتفاصيل',wHide:'إخفاء التفاصيل',wRaw:'المدة الفعلية {v}',wDn:'منها {v} ليلي',wNone:'مفيش طلبات معتمدة هنا.',wRost:'الليلي في الجدول لحد النهارده',wCovE:'تقدير من أيام الاستدعاء في الجدول. ارفع صورة الرصيد عشان ييجي رقم السيستم.',wHand:'وقت ضافته الإدارة بإيدها، ومالوش طلب في القايمة، فبنجيبه من صورة الرصيد.',wSys:'الرقم ده بييجي من صورة الرصيد في السيستم.',wRnd:'السيستم بيقرّب كل طلب لأعلى 10 دقايق، والأبلكيشن بيعمل زيه.',wSysL:'السيستم',wSame:'مطابق للسيستم',wGap:'الفرق',wFrom:'{t}: فرق {v}. اضغط عليها تشوف السبب.',wLate:'فيه {v} بعد صورة {d}. ارفع صورة رصيد جديدة.',wNext:'الفرق بيساوي ليلي {d}، غالباً السيستم حاسبه مقدماً.',wWait:'{n} طلب لسه مستني اعتماد ({v}) ومش محسوب هنا.',wUnk:'السبب مش واضح من البيانات اللي هنا. ارفع صور الرصيد والوقت الإضافي الجديدة، ولو الفرق فضل راجعه مع الإدارة.',
     balT:'رصيدي — {m}',bLeft:'متبقي يترد',bCov:'تغطية في الجدول',bReq:'تأخير وطلبات وحضور',bAir:'رحلات مطار',bHand:'يدوي',bBack:'اترد',bOt:'أوفر تايم',bDeep:'أوفر تايم ليلي',bSys:'السيستم: {v}',bEst:'تقديري',bNoSys:'من السيستم',
     balNote:'الرصيد = التغطية + الطلبات + رحلات المطار + اليدوي − اللي اترد. اللي ما يترجعش لحد آخر الشهر بيتدفع أوفر تايم.',
     sumT:'ملخص الشهر',sWorked:'ساعات العمل الفعلية',sWorkedSub:'الدوامات المتأكدة + الوقت الإضافي المعتمد',sUnconf:'مستني تأكيد (من الجدول)',sPend:'وقت إضافي معلق',sRost:'ساعات الجدول لحد النهارده',sPay:'الأوفر المتوقع آخر الشهر',sPaySub:'ليلي {d} + الرصيد {b}',sRate:'بسعر {r} للساعة',
@@ -60,6 +61,7 @@
     askDone:'Saved ✓',askEdit:'Edit',askClear:'Undo confirmation',
     pDeep:'Deep night 1-5',pEarly:'Early 5-8',pOffice:'Office 8am-10pm',pLate:'Late 10pm-1',
     kCore:'Core',kCallin:'Call-in (to balance)',kCallinOff:'Call-in, taken off the office',kOncall:'On call',kOff:'Off',
+    qPrivS:'Show amounts',qPrivH:'Hide amounts',wShow:'Tap for details',wHide:'Hide details',wRaw:'actual length {v}',wDn:'{v} of it deep night',wNone:'No approved items here.',wRost:'Deep night in the roster up to today',wCovE:'Estimated from call-in days in the roster. Upload the balance photo to get the system figure.',wHand:'Time the management added by hand. It has no item in the list, so it comes from the balance photo.',wSys:'This figure comes from the balance photo.',wRnd:'The system rounds every item up to 10 minutes, and the app does the same.',wSysL:'System',wSame:'Same as the system',wGap:'Difference',wFrom:'{t}: {v} apart. Tap it to see why.',wLate:'{v} came after the photo of {d}. Upload a new balance photo.',wNext:'The gap equals the deep night of {d}; the system probably counts it ahead.',wWait:'{n} item(s) still waiting for approval ({v}), not counted here.',wUnk:'The reason is not clear from the data here. Upload new balance and extra-time photos; if the gap stays, check it with the management.',
     balT:'My balance — {m}',bLeft:'Still to be given back',bCov:'Coverage in the roster',bReq:'Took longer, requests and attendance',bAir:'Airport trips',bHand:'By hand',bBack:'Given back',bOt:'Overtime',bDeep:'Deep night overtime',bSys:'System: {v}',bEst:'estimate',bNoSys:'from the work system',
     balNote:'Balance = coverage + requests + airport trips + by hand − given back. What is not given back by month end is paid as overtime.',
     sumT:'Month summary',sWorked:'Actual hours worked',sWorkedSub:'confirmed shifts + approved extra time',sUnconf:'Waiting for confirmation (roster)',sPend:'Extra time pending',sRost:'Roster hours up to today',sPay:'Expected overtime at month end',sPaySub:'deep night {d} + balance {b}',sRate:'at {r} per hour',
@@ -180,6 +182,7 @@
   }
 
   /* ---------- the month, the company way ---------- */
+  const up10=m=>Math.ceil(m/10)*10;
   function co(mk){
     const td=today(),R=RSx().plan,ds=monthDates(mk);
     let deepR=0,rost=0,rostAll=0,callin=0,worked=0,unconf=0,daysW=0;
@@ -191,13 +194,18 @@
     const xs=xtList(mk),ok=xs.filter(x=>x.st==='ok'),sum=a=>a.reduce((t,x)=>t+(+x.m||0),0);
     // an item into the balance can carry a part of deep night paid as overtime (x.dn minutes)
     const dnOf=a=>a.reduce((t,x)=>t+(x.to!=='ot'&&x.k!=='back'?(+x.dn||0):0),0);
-    const deepX=sum(ok.filter(x=>x.to==='ot'&&x.k!=='back'))+dnOf(ok);
-    // the work system counts the deep-night part in both totals (like airport trips paid as overtime)
-    const req=sum(ok.filter(x=>x.to!=='ot'&&(x.k==='req'||x.k==='meet')));
-    const air=sum(ok.filter(x=>x.k==='air'));
-    const hand=sum(ok.filter(x=>x.k==='hand'));
+    // the work system rounds every item up to 10 minutes; the deep-night part of an item is taken out of the balance first,
+    // and airport trips paid as deep night are not in the airport box (checked on the photos of 25 and 26 Dec 2026)
+    const cnt=x=>x.to==='ot'||x.k==='back'?up10(+x.m||0):up10(Math.max(0,(+x.m||0)-(+x.dn||0)));
+    const deepX=ok.filter(x=>x.to==='ot'&&x.k!=='back').reduce((t,x)=>t+cnt(x),0)+dnOf(ok);
+    const isReq=x=>x.to!=='ot'&&(x.k==='req'||x.k==='meet'),isAir=x=>x.to!=='ot'&&x.k==='air',isDeep=x=>(x.to==='ot'&&x.k!=='back')||(+x.dn>0&&x.k!=='back');
+    const req=ok.filter(isReq).reduce((t,x)=>t+cnt(x),0);
+    const air=ok.filter(isAir).reduce((t,x)=>t+cnt(x),0);
+    const hands=ok.filter(x=>x.k==='hand');
     const backs=xs.filter(x=>x.k==='back'&&x.st!=='no'),backApp=sum(backs);
     const off=SP.bal[mk]||null,offV=k=>off&&off[k]!=null?toMin(off[k]):null;
+    // time the management adds by hand has no item in the list, so it comes from the system's own figure
+    const hand=hands.length?sum(hands):(offV('hand')||0),handSys=!hands.length&&offV('hand')>0;
     const cov=offV('cov')!=null?offV('cov'):callin,covEst=offV('cov')==null;
     const back=backs.length?backApp:(offV('back')!=null?offV('back'):0);
     const otB=offV('ot')!=null?offV('ot'):0;
@@ -210,7 +218,7 @@
     const xWork=ok.filter(x=>x.k!=='back').reduce((t,x)=>t+outP(x),0);
     const pend=sum(xs.filter(x=>(x.st==='wait'||x.st==='todo')&&x.k!=='back'));
     const deep=deepR+deepX;
-    return {mk:mk,deepR:deepR,deepX:deepX,deep:deep,req:req,air:air,hand:hand,back:back,cov:cov,covEst:covEst,left:left,ot:otB,off:off,offV:offV,
+    return {why:{cnt:cnt,req:ok.filter(isReq),air:ok.filter(isAir),deep:ok.filter(isDeep),hand:hands,back:backs},handSys:handSys,mk:mk,deepR:deepR,deepX:deepX,deep:deep,req:req,air:air,hand:hand,back:back,cov:cov,covEst:covEst,left:left,ot:otB,off:off,offV:offV,
       worked:worked+xWork,shiftW:worked,xWork:xWork,unconf:unconf,pend:pend,rost:rost,rostAll:rostAll,daysW:daysW,
       // the work system's own figures win when its balance screenshot was read (it is what gets paid)
       deepPay:offV('deep')!=null?offV('deep'):deep,leftPay:offV('left')!=null?offV('left'):left,
@@ -301,11 +309,44 @@
   const timeIn=(m,cb)=>h('input',{type:'time',value:m==null?'':hm(((m%1440)+1440)%1440),onchange:e=>{const v=e.target.value;if(!v){cb(null);return;}const q=v.split(':');cb((+q[0])*60+(+q[1]));}});
   function balTiles(c){
     const it=(lbl,v,key,cls,note)=>{const ov=c.offV(key);const diff=ov!=null&&Math.abs(ov-v)>0;
-      return h('div',{class:'spt '+(cls||'')},h('small',{textContent:lbl}),h('b',{textContent:hmm(v)}),
-        note?h('span',{class:'sub',textContent:note}):'',ov!=null?h('span',{class:'sub'+(diff?' bad':''),textContent:(diff?'⚠ ':'✓ ')+s('bSys',{v:hmm(ov)})}):'');};
-    return h('div',{class:'spg'},
+      const on=balOpen===key;
+      const b=h('button',{type:'button',class:'spt tap '+(cls||'')+(on?' on':''),'aria-expanded':on?'true':'false',onclick:()=>{balOpen=on?'':key;const g=document.querySelector('.spg.bal');if(g)g.replaceWith(balTiles(c));}},h('small',{textContent:lbl}),h('b',{textContent:hmm(v)}),
+        note?h('span',{class:'sub',textContent:note}):'',ov!=null?h('span',{class:'sub'+(diff?' bad':''),textContent:(diff?'⚠ ':'✓ ')+s('bSys',{v:hmm(ov)})}):'',h('span',{class:'sub lnk',textContent:s(on?'wHide':'wShow')}));
+      return on?[b,balWhy(c,key,lbl,v,ov)]:[b];};
+    return h('div',{class:'spg bal'},...[
       it(s('bLeft'),c.left,'left','main'),it(s('bCov'),c.cov,'cov','',c.covEst?(c.cov?s('bEst'):s('bNoSys')):''),it(s('bReq'),c.req,'req'),it(s('bAir'),c.air,'air'),
-      it(s('bHand'),c.hand,'hand'),it(s('bBack'),c.back,'back'),it(s('bOt'),c.ot,'ot'),it(s('bDeep'),c.deep,'deep','deep',hmm(c.deepR)+' + '+hmm(c.deepX)));
+      it(s('bHand'),c.hand,'hand','',c.handSys?s('bNoSys'):''),it(s('bBack'),c.back,'back'),it(s('bOt'),c.ot,'ot'),it(s('bDeep'),c.deep,'deep','deep',hmm(c.deepR)+' + '+hmm(c.deepX))].flat());
+  }
+  /* what a balance figure is made of, and why it differs from the system's */
+  let balOpen='';
+  function balWhy(c,key,lbl,v,ov){
+    const box=h('div',{class:'balw'}),line=(a,b,x)=>h('div',{class:'spwr'},h('span',{},a,x?h('small',{textContent:x}):''),h('b',{textContent:b}));
+    const p=k=>h('p',{textContent:k}),W=c.why,at=c.off&&c.off.at,sm=a=>a.reduce((t,x)=>t+x,0);
+    box.append(h('h4',{textContent:lbl}));
+    const items=(ls,part)=>{ls.forEach(x=>{const m=part?part(x):W.cnt(x),raw=+x.m||0;box.append(line(dLbl(x.d)+' • '+kName(x),hmm(m),m!==raw?s('wRaw',{v:hmm(raw)})+(+x.dn>0?' • '+s('wDn',{v:hmm(+x.dn)}):''):''));});if(!ls.length)box.append(p(s('wNone')));};
+    if(key==='left')[['bCov',c.cov],['bReq',c.req],['bAir',c.air],['bHand',c.hand],['bBack',-c.back]].forEach(r=>box.append(line(s(r[0]),hmm(r[1]))));
+    else if(key==='deep'){box.append(line(s('wRost'),hmm(c.deepR)));items(W.deep,x=>x.to==='ot'?W.cnt(x):+x.dn||0);}
+    else if(key==='cov'||key==='ot'||(key==='hand'&&c.handSys)||(key==='back'&&!W.back.length))box.append(p(s(key==='cov'&&c.covEst?'wCovE':(key==='hand'?'wHand':'wSys'))));
+    else items(W[key]||[],key==='back'?x=>+x.m||0:null);
+    box.append(line(s('total'),hmm(v)));
+    if(['req','air','deep'].indexOf(key)>=0)box.append(p(s('wRnd')));
+    if(ov==null)return box;
+    const gap=ov-v;box.append(line(s('wSysL')+(at?' ('+dLbl(at)+')':''),hmm(ov)));
+    if(!gap){box.append(p('✓ '+s('wSame')));return box;}
+    box.append(line(s('wGap'),(gap>0?'+':'')+hmm(gap)));
+    const why=[];
+    if(key==='left')['cov','req','air','hand','back'].forEach(k=>{const o=c.offV(k);if(o!=null&&o!==c[k])why.push(s('wFrom',{t:s({cov:'bCov',req:'bReq',air:'bAir',hand:'bHand',back:'bBack'}[k]),v:hmm(Math.abs(o-c[k]))}));});
+    else{
+      const late=at?(W[key]||[]).filter(x=>x.d>at):[],lm=sm(late.map(x=>key==='deep'&&x.to!=='ot'?+x.dn||0:W.cnt(x)));
+      if(lm)why.push(s('wLate',{d:dLbl(at),v:hmm(lm)}));
+      if(key==='deep'&&gap>0){ // do the coming nights of the roster add up to it?
+        let n=0;const ds=[];for(const d of monthDates(c.mk)){if(d<=today())continue;const pl=planOf(d);const m=pl&&!pl.off&&pl.p&&kindOf(pl)==='core'?bandsOf(pl.p).deep:0;if(!m)continue;n+=m;ds.push(dLbl(d));if(n>=gap)break;}
+        if(n===gap)why.push(s('wNext',{d:ds.join('، ')}));}
+      const wait=c.xs.filter(x=>(x.st==='wait'||x.st==='todo')&&(key==='air'?x.k==='air':x.k!=='air'&&x.k!=='back'));
+      if(wait.length&&(key==='req'||key==='air'||key==='deep'))why.push(s('wWait',{n:wait.length,v:hmm(sm(wait.map(x=>+x.m||0)))}));
+    }
+    (why.length?why:[s('wUnk')]).forEach(x=>box.append(p('← '+x)));
+    return box;
   }
   function sumTiles(c){
     const it=(l,v,sub,cls)=>h('div',{class:'spt '+(cls||'')},h('small',{textContent:l}),h('b',{textContent:v}),sub?h('span',{class:'sub',textContent:sub}):'');
@@ -942,9 +983,8 @@
   const al0=applyLang;applyLang=function(){al0.apply(this,arguments);try{renderSp();renderHub();pageBtn();renderHome();const q=document.getElementById('qFab');if(q){q.title=q.ariaLabel=s('qT');}}catch(e){}};
 
   safe(mount)();safe(applyMode)();
-  const tick=()=>{spLoad().then(async ch=>{try{await followRoster();}catch(e){}if(ch){try{renderAll();}catch(e){}}});};
-  tick();setInterval(tick,3000);
-  setTimeout(()=>{try{renderNav();renderAll();}catch(e){}},400);
+  const tick=()=>spLoad().then(async ch=>{try{if(!window.WHfresh||WHfresh())await followRoster();}catch(e){}if(ch){try{renderAll();}catch(e){}}});
+  tick();setInterval(tick,3000);window.WHTicks=(window.WHTicks||[]).concat(tick);
   /* ---------- data sent as a private link (#imp=...): applied once the account is open ---------- */
   async function b64deflate(s){
     const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -958,7 +998,7 @@
     if(typeof col==='undefined'||!col)return;
     try{
       // nothing is written before the account's own data is here (settings, schedule), so a link can only add to it
-      if((window.WH_CFG||{}).url){let has=false;for(let i=0;i<60&&!has;i++){has=syncAt>0&&(await col.doc('settings').get()).exists;if(!has)await new Promise(r=>setTimeout(r,1000));}if(!has)return;}
+      if((window.WH_CFG||{}).url){let has=false;for(let i=0;i<60&&!has;i++){has=syncAt>0&&WHfresh()&&(await col.doc('settings').get()).exists;if(!has)await new Promise(r=>setTimeout(r,1000));}if(!has)return;}
       let ok=false;for(let i=0;i<30&&!ok;i++){ok=!!(window.WHRS&&await WHRS.load());if(!ok)await new Promise(r=>setTimeout(r,500));}if(!ok)return;
       await spLoad();
       const code=readCode(await b64deflate(raw));
@@ -1024,6 +1064,7 @@
     const close=()=>{menu.hidden=true;fab.classList.remove('on');};
     const it=(ic,k,fn)=>h('button',{type:'button',role:'menuitem',onclick:()=>{close();fn();}},h('span',{textContent:ic}),h('span',{textContent:s(k)}));
     const fill=()=>menu.replaceChildren(h('b',{textContent:s('qT')}),
+      it(priv?'👁':'🙈',priv?'qPrivS':'qPrivH',()=>setPriv(!priv)),
       it('✓','qAtt',()=>{askOther(today());}),
       it('📷','qShot',()=>{go('sps');gPick();}),
       it('🧾','qExp',()=>{go('mon');setTimeout(()=>{const i=document.querySelector('#monCard input[type=number]');if(i){i.scrollIntoView({behavior:'smooth',block:'center'});i.focus();}},250);}),

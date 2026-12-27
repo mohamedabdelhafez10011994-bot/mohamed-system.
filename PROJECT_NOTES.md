@@ -158,3 +158,12 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Update code accepts `fp:[...]` and `po:[...]`.
 - Photo upload (shift.js gUpload/readShots): each photo is copied into memory first, its hash is kept on the `sp.img` entry (`hs`), and the same photo uploaded again is read again but not stored twice (photos saved before v25 have no hash). Reading is tried twice; photos that could not be read are counted in the result line instead of being skipped silently.
 - Fingerprint rows (shotparse.js shiftRows): a lost leading 1 (11:27 read as 1:27) is put back only when the worked length of the row then agrees exactly; the length itself may lose its colon.
+
+## v26 (2026-12-28) One opening, balance reasons, one payslip upload
+- boot.js (loaded last): while the app starts, `renderAll` is held back; it waits for the account (`syncAt`), runs every loader in `window.WHTicks` once, draws once and lifts the cover (4 s at most). A new part with its own data pushes its loader (returning a promise) onto `WHTicks`; no start-up `setTimeout(renderAll)`.
+- sw.js is cache-first: files are saved whole in install, so **V must change with every release** and new files must be in `FILES`. When a new version is ready a bar offers "حدّث".
+- cloud.js: a device that already has data opens from it at once. Nothing is uploaded before the first cloud read (`WHfresh()`); documents edited before it are joined with the cloud copy (`merge3`). Automatic writers (followRoster, autoArchive, obMigrate, linkImport) wait for `WHfresh()`. Documents are compared regardless of key order.
+- Section buttons: `lastIn` could hold a page of another section (the Attendance button opened Home); `openSec` checks it.
+- Balance (`co`): items round up to 10 minutes after taking out the deep-night part; night airport trips are only in deep night; time added by hand comes from the system figure. Tapping a balance tile (`balWhy`) lists its items and the reason for a gap.
+- "+" menu starts with show / hide amounts; amounts are still hidden on every open. #privBtn is hidden (it sat behind "+").
+- Payslip: one upload button. When month, totals and net are read and agree, it saves itself (`psStore`); otherwise it waits for a review. Received date = pay day of the next month. "مسح كل شيكات الراتب القديمة" clears doc `slips` and every `p-<month>` with its photo; money flow stays.

@@ -70,9 +70,8 @@
     const at=b.at||today(),v=k=>b[k]!=null?toMin(b[k]):null,deepOf=d=>{const p=planOf(d);return p&&!p.off&&p.p&&kindOf(p)==='core'?bandsOf(p.p).deep:0;};
     let past=0,rest=0;monthDates(mk).forEach(d=>{if(d<at)past+=deepOf(d);else rest+=deepOf(d);});
     // a photo taken after the month ended already has all of it
-    // deep-night airport trips are paid as deep night; the system counts only some of them in this box too
-    const airOt=c.xs.filter(x=>x.k==='air'&&x.st==='ok'&&x.to==='ot').reduce((n,x)=>n+(+x.m||0),0),airS=v('air'),airB=airS!=null&&airS>=c.air-airOt&&airS<=c.air?airS:c.air;
-    const deep=past+c.deepX,rows=[['deep','bDeep',v('deep'),deep],['req','bReq',v('req'),c.req],['air','bAir',v('air'),airB],['back','bBack',v('back'),c.xs.some(x=>x.k==='back')?c.back:null],['cov','bCov',v('cov'),null],['hand','bHand',v('hand'),c.hand||null]].filter(r=>r[2]!=null);
+    const airOt=c.xs.filter(x=>x.k==='air'&&x.st==='ok'&&x.to==='ot').reduce((n,x)=>n+(+x.m||0),0);
+    const deep=past+c.deepX,rows=[['deep','bDeep',v('deep'),deep],['req','bReq',v('req'),c.req],['air','bAir',v('air'),c.air],['back','bBack',v('back'),c.xs.some(x=>x.k==='back')?c.back:null],['cov','bCov',v('cov'),null],['hand','bHand',v('hand'),c.hand||null]].filter(r=>r[2]!=null);
     const need=['cov','req','air','hand','back','left'].every(k=>v(k)!=null),sum=need?v('cov')+v('req')+v('air')+v('hand')-v('back'):null;
     const left=v('left')!=null?v('left'):c.left,ot=v('ot')||0;
     return {at:at,c:c,airOt:airOt,rows:rows,sum:sum,left:left,deepR:past,deepX:c.deepX,rest:rest,expA:(v('deep')!=null?v('deep'):deep)+rest+Math.max(0,left)+ot,expB:deep+rest+Math.max(0,left)+ot};

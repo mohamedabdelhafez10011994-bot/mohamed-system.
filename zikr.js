@@ -152,6 +152,5 @@
   setInterval(renderMine,30000); // a new day, or morning turning to evening
   const flush=()=>{if(sT)save();};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{tick();renderMine();}});addEventListener('pagehide',flush);
-  setTimeout(()=>{try{renderNav();}catch(e){}},520);
   window.WHZikr={get:()=>Z,load:load,save:save};
 })();

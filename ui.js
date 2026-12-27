@@ -26,18 +26,20 @@
      Pages inside a section are tabs at the top of the page; on a phone the sections sit in a bar at the bottom. */
   const tabsOf=g=>(g.tabs||g.items).filter(id=>SECTIONS.some(s=>s.id===id));
   const parentOf=id=>(window.WHNavParent&&WHNavParent[id])||id;
+  // the page last open in a section; pages move between sections while the app starts, so check it still belongs there
+  const openSec=g=>{const l=lastIn[g.id];go(l&&(g.items.indexOf(l)>=0||tabsOf(g).indexOf(l)>=0)?l:(tabsOf(g)[0]||g.items[0]));};
   function buildNav(){
     const rn=$('#rnav'),gp=$('#grp');if(!rn||!gp)return;
     rn.replaceChildren(h('i',{class:'pill','aria-hidden':'true'}));
     const box=h('div',{class:'rg one'}),bot=h('div',{class:'rg one rbot'});
     GROUPS.forEach(g=>{
-      const b=h('button',{class:'ri',type:'button',onclick:()=>{go(lastIn[g.id]||tabsOf(g)[0]||g.items[0]);document.body.classList.remove('navopen');}},ico('g_'+g.id,20),h('span',{class:'tx',textContent:t(g.k)}));
+      const b=h('button',{class:'ri',type:'button',onclick:()=>{openSec(g);document.body.classList.remove('navopen');}},ico('g_'+g.id,20),h('span',{class:'tx',textContent:t(g.k)}));
       b.dataset.g=g.id;
       (g.id==='set'?bot:box).append(h('div',{class:'rb'},h('div',{class:'rin'},b)));
     });
     rn.append(box,bot);
     gp.replaceChildren(h('i',{class:'pill','aria-hidden':'true'}),...GROUPS.map(g=>{
-      const b=h('button',{class:'gb',type:'button',onclick:()=>go(lastIn[g.id]||tabsOf(g)[0]||g.items[0])},ico('g_'+g.id,22),h('span',{class:'tx',textContent:t(g.k)}));
+      const b=h('button',{class:'gb',type:'button',onclick:()=>openSec(g)},ico('g_'+g.id,22),h('span',{class:'tx',textContent:t(g.k)}));
       b.dataset.g=g.id;return b;
     }));
   }

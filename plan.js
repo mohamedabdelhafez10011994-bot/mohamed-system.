@@ -303,8 +303,7 @@
   const bk0=bkData;bkData=function(){const o=JSON.parse(bk0.apply(this,arguments));o.docs=o.docs||{};o.docs.plan=PL;return JSON.stringify(o);};
   const dr0=window.WHDocsRestore;window.WHDocsRestore=async function(d){if(dr0)await dr0.apply(this,arguments);try{if(d&&d.plan&&typeof d.plan==='object'){PL=norm(d.plan);await save();renderAll();}}catch(e){}};
   safe(mount)();
-  setTimeout(()=>{try{renderNav();renderAll();}catch(e){}},600);
-  const tick=()=>{load().then(ch=>{if(ch){try{renderAll();}catch(e){}}});};
-  tick();setTimeout(tick,3000);setInterval(tick,15000);
+  const tick=()=>load().then(ch=>{if(ch){try{renderAll();}catch(e){}}});
+  tick();setTimeout(tick,3000);setInterval(tick,15000);window.WHTicks=(window.WHTicks||[]).concat(tick);
   window.WHPlanD={get:()=>PL,calc:calc,items:items,split:split,readFin:readFin,applyFin:applyFin,report:report};
 })();
