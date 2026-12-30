@@ -705,3 +705,9 @@ button.spt.tap.on{outline:2px solid var(--pri)}
 .qsG{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.qsG button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-height:60px}.qsG button.on{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri);font-weight:800}
 .qsL label{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer;color:var(--tx)}.qsL input{width:24px;height:24px;flex:none;accent-color:var(--pri)}.qsL .n{flex:1;min-width:0;display:flex;flex-direction:column}.qsL .v{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.qsL .pd .n b{text-decoration:line-through;opacity:.6}
 .qsD{padding:36px 0;text-align:center;font-size:22px;font-weight:800;color:var(--ok)}
+/* v28: priority order and kept receipt photos */
+details.plG>summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none;border-bottom:1px solid var(--bd)}details.plG>summary::-webkit-details-marker{display:none}details.plG>summary::after{content:'▾';color:var(--mut)}details.plG[open]>summary::after{content:'▴'}
+.plH{display:flex;align-items:center;gap:10px}.plRt{opacity:.9}.plRt .plN{background:none}
+.xgr{margin:14px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--bd)}.qsGr{display:block;padding:12px 0 2px;color:var(--mut)}
+.rcS{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rcT{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;width:104px}.rcT img{width:90px;height:90px;object-fit:cover;border-radius:8px;background:var(--bd);font-size:11px}.rcT span{font-size:11px;white-space:normal}
+details.plG>summary .plN{flex:none}details.plG>summary .plOt{min-width:0}details.plG>summary>b{white-space:nowrap}

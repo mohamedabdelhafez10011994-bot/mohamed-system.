@@ -239,12 +239,14 @@ const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
 const prevM=m=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1);};
 // e.ev: every how many months it comes back (2+), counted from its first month
 const evOn=(e,m)=>!(e.ev>1)||!e.sm||((+m.slice(0,4)-+e.sm.slice(0,4))*12+(+m.slice(5,7)-+e.sm.slice(5,7)))%e.ev===0;
+// his priority everywhere obligations are listed: Oman first, then Egypt, each by due date and then the bigger one
+const byPri=(a,b)=>(a.e.loc==='eg'?1:0)-(b.e.loc==='eg'?1:0)||a.due.localeCompare(b.due)||b.e.amt-a.e.amt;
 function expItems(m){
   const r=[];
   Object.keys(exps).forEach(id=>{const e=exps[id];
     if(e.rec){if((e.sm||'0000-00')<=m&&(!e.em||e.em>=m)&&evOn(e,m))r.push({id:id,e:e,due:m+'-'+pad(Math.min(e.day||1,dim(m))),pd:(e.paid||{})[m]||''});}
     else if((e.date||'').slice(0,7)===m)r.push({id:id,e:e,due:e.date,pd:(e.paid||{}).o||''});});
-  return r.sort((a,b)=>a.due.localeCompare(b.due));
+  return r.sort(byPri);
 }
 const expStat=m=>{let tot=0,paid=0;expItems(m).forEach(x=>{tot+=x.e.amt;if(x.pd)paid+=x.e.amt;});return {tot:tot,paid:paid,left:tot-paid};};
 async function saveE(id,e){exps[id]=e;renderAll();try{if(col)await col.doc(id).set(Object.assign({kind:'e'},e));else saveLocal();}catch(x){setStatus('saveerr','bad');}}
@@ -287,13 +289,14 @@ function renderExp(){
       h('label',{},h('input',{type:'checkbox',checked:ef.paid,onchange:e=>{ef.paid=e.target.checked;}}),' '+t('expPaidNow')),
       h('input',{type:'text',placeholder:t('expNote'),value:ef.note,style:'flex:1;min-width:120px',oninput:e=>{ef.note=e.target.value;}}),
       h('button',{class:'pri',textContent:t('expAdd'),onclick:submitE}),h('span',{class:'warn',id:'eerr'})),
-    h('div',{style:'margin-top:14px'},its.length?its.map(rowOf):[h('div',{class:'mut',textContent:t('expNone')})]),
+    h('div',{style:'margin-top:14px'},its.length?(its.some(x=>x.e.loc==='eg')?['om','eg'].map(l=>{const a=its.filter(x=>(x.e.loc==='eg'?'eg':'om')===l);return a.length?[h('div',{class:'row sp xgr'},h('b',{textContent:t(l==='eg'?'expEg':'expOm')}),h('b',{textContent:money(a.reduce((r,x)=>r+x.e.amt,0))})),a.map(rowOf)]:'';}).flat(2):its.map(rowOf)):[h('div',{class:'mut',textContent:t('expNone')})]),
     h('div',{style:'margin-top:12px'},sm(t('expTot'),st.tot),sm(t('expPdT'),st.paid,'ok'),sm(t('expLeft'),st.left,st.left>0?'bad':''),
       sal?[sm(t('expSal'),sal),sm(t('expAfter'),sal-st.tot,sal-st.tot<0?'bad':'ok'),sm(t('expAfterLeft'),sal-st.paid,sal-st.paid<0?'bad':'ok')]:''),budBox(m,its),remBox());
 }
 /* === budgets, reminders, yearly, photos, statement === */
 Object.assign(T.ar,{nYr:'تقرير سنوي',budT:'الميزانية الشهرية لكل فئة',budLim:'السقف',budOver:'تعدّيت السقف',budNote:'سيب السقف 0 لو مش عايز سقف للفئة دي',remT:'تنبيه قبل ميعاد القسط',remOff:'مقفول',remDays:'يوم',remBar:'مصروفات قربت أو متأخرة',remIn:'بعد',remToday:'النهارده',remLate:'متأخر',openExp:'افتح المصروفات',yrT:'التقرير السنوي',yrYear:'السنة',yrM:'الشهر',yrWd:'أيام العمل',yrH:'الساعات',yrOt:'أوفر تايم',yrPay:'المستحق',yrExp:'المصروفات',yrPd:'المدفوع',yrNet:'الصافي',yrTot:'الإجمالي',yrNone:'مفيش بيانات في السنة دي',yrExport:'تصدير التقرير',photo:'صورة',photoDel:'مسح الصورة',photoNoA:'رفع الصور مش متاح هنا',photoErr:'مشكلة في رفع الصورة',photoUp:'جاري الرفع…',stmtAll:'📄 كشف العهدة',stmtUn:'📄 كشف غير المسلّم',stmtT:'كشف العهدة',stmtNo:'رقم',stmtDesc:'البيان',stmtSt:'الحالة'});
 Object.assign(T.en,{nYr:'Yearly report',budT:'Monthly budget per category',budLim:'Limit',budOver:'Over the limit',budNote:'Leave the limit at 0 for no limit',remT:'Remind before an installment is due',remOff:'Off',remDays:'days',remBar:'Expenses due soon or overdue',remIn:'in',remToday:'today',remLate:'overdue',openExp:'Open expenses',yrT:'Yearly report',yrYear:'Year',yrM:'Month',yrWd:'Work days',yrH:'Hours',yrOt:'Overtime',yrPay:'Pay due',yrExp:'Expenses',yrPd:'Paid',yrNet:'Net',yrTot:'Total',yrNone:'No data for this year',yrExport:'Export report',photo:'Photo',photoDel:'Remove photo',photoNoA:'Photo upload is not available here',photoErr:'Photo upload failed',photoUp:'Uploading…',stmtAll:'📄 Petty cash statement',stmtUn:'📄 Not-handed-in statement',stmtT:'Petty cash statement',stmtNo:'No.',stmtDesc:'Description',stmtSt:'Status'});
+Object.assign(T.ar,{expOm:'التزامات عمان',expEg:'التزامات مصر',mnImg:'الصورة'});Object.assign(T.en,{expOm:'Oman obligations',expEg:'Egypt obligations',mnImg:'Photo'});
 const BCATS=['inst','commit','home','daily','other'];
 function budBox(m,its){
   const bd=P.bud||{},sp={};its.forEach(x=>{const k=BCATS.indexOf(x.e.cat)>=0?x.e.cat:'other';sp[k]=(sp[k]||0)+x.e.amt;});
@@ -316,9 +319,9 @@ function checkExpDue(){
   const td=today(),cm=td.slice(0,7),nm=(()=>{const d=new Date(+cm.slice(0,4),+cm.slice(5,7),1);return d.getFullYear()+'-'+pad(d.getMonth()+1);})(),lim=ymd(new Date(Date.now()+dd*86400000)),ls=[];
   [prevM(cm),cm,nm].forEach(m=>expItems(m).forEach(x=>{if(!x.pd&&x.due<=lim&&x.e.cat!=='daily')ls.push(x);}));
   if(!ls.length){b.hidden=true;return;}
-  ls.sort((a,c)=>a.due.localeCompare(c.due));b.hidden=false;
+  ls.sort(byPri);b.hidden=false;
   const lab=x=>{const n=Math.round((new Date(x.due+'T12:00:00')-new Date(td+'T12:00:00'))/86400000);return x.e.title+' '+money(x.e.amt)+' ('+(n<0?t('remLate'):n===0?t('remToday'):t('remIn')+' '+n+' '+t('remDays'))+')';};
-  b.replaceChildren(h('b',{textContent:'💳 '+t('remBar')+': '+ls.length}),h('div',{class:'mut',textContent:ls.slice(0,4).map(lab).join(' • ')}),h('button',{style:'margin-top:6px',textContent:t('openExp'),onclick:()=>{expMonth=(ls[0].due||td).slice(0,7);go('exp');}}));
+  b.replaceChildren(h('b',{textContent:'💳 '+t('remBar')+': '+ls.length}),h('div',{class:'mut',textContent:ls.slice(0,4).map(lab).join(' • ')}),h('button',{style:'margin-top:6px',textContent:t('openExp'),onclick:()=>{expMonth=ls.map(x=>x.due).sort()[0].slice(0,7);go('exp');}}));
   const fire=ls.filter(x=>lastEx[x.id+x.due]!==td);
   if(fire.length){fire.forEach(x=>{lastEx[x.id+x.due]=td;});try{beep();if(navigator.vibrate)navigator.vibrate([150,80,150]);}catch(e){}try{if(window.Notification&&Notification.permission==='granted')new Notification(t('remBar'),{body:fire.map(lab).join(' • ')});}catch(e){}}
 }
@@ -634,7 +637,7 @@ function cleanM(id,x){
   const D=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'',S=(v,n)=>String(v==null?'':v).slice(0,n),N=v=>typeof v==='number'&&isFinite(v)?v:0;
   const k=x.k;
   if(k==='ac')return {k:k,name:S(x.name,40),open:N(x.open)};
-  if(k==='in'||k==='ou'){if(!D(x.date)||!(x.amt>0))return null;return {k:k,date:x.date,amt:N(x.amt),acc:S(x.acc,20),cat:S(x.cat,20),note:S(x.note,120)};}
+  if(k==='in'||k==='ou'){if(!D(x.date)||!(x.amt>0))return null;const o={k:k,date:x.date,amt:N(x.amt),acc:S(x.acc,20),cat:S(x.cat,20),note:S(x.note,120)};if(/^[0-9a-f]{32}$/.test(x.img||''))o.img=x.img;return o;}
   if(k==='tr'){if(!D(x.date)||!(x.amt>0))return null;return {k:k,date:x.date,amt:N(x.amt),from:S(x.from,20),to:S(x.to,20),note:S(x.note,120)};}
   if(k==='db'){if(!(x.amt>0))return null;return {k:k,who:S(x.who,60),dir:x.dir==='me'?'me':'they',amt:N(x.amt),date:D(x.date),due:D(x.due),acc:S(x.acc,20),note:S(x.note,120)};}
   if(k==='dp'){if(!D(x.date)||!(x.amt>0))return null;return {k:k,debt:S(x.debt,20),date:x.date,amt:N(x.amt),acc:S(x.acc,20)};}
@@ -704,6 +707,7 @@ function renderMon(){
       h('span',{style:'flex:1;min-width:100px',textContent:(x.t==='tr'?'↔ '+((mny[x.from]||{}).name||'?')+' → '+((mny[x.to]||{}).name||'?'):(x.note||mcL(x.cat)))}),
       x.t==='tr'?'':h('span',{class:'tag',textContent:mcL(x.cat)}),
       h('b',{class:x.t==='in'?'ok':(x.t==='ou'?'bad':''),textContent:(x.t==='in'?'+':(x.t==='ou'?'−':''))+money(x.amt)}),
+      x.man&&(mny[x.id]||{}).img?h('button',{type:'button',textContent:'🖼 '+t('mnImg'),onclick:()=>WHImg(mny[x.id].img)}):'',
       x.man?h('button',{textContent:t('del'),onclick:ev=>cf2(ev.target,()=>delM(x.id))}):h('span',{class:'tag',textContent:t('mnPlan')})))):h('div',{class:'mut',textContent:t('nodata')}));};
   fill();
   c.replaceChildren(h('h2',{textContent:t('mnT')}),

@@ -175,3 +175,9 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - quick.js: "+" entries spent / sent to Egypt / paid an obligation, through window.WHQuickX. Transfers go through WHLife.famAdd, same record as the family page. The old "expense" entry was replaced by "spent".
 - Link code `fin.re:1` = newer version of his plan: updates obligations by key (paid ticks stay), removes the keys in `rm`, takes the new order and dates, never brings back a step he deleted, and names other obligations he already had. `exp` entries take `g` (EGP), `ev`, `lo`; `fin.rate`. Without `ecoTo`, saving mode is turned off.
 - Bug it repairs: opening the laptop link before the full link put the laptop first.
+
+## v28 (2026-12-30) Priority order, receipt photos are kept
+- His order: Oman obligations, Egypt obligations, then what he wants to do. `byPri` (index.html) sorts expItems and the due bar; plan page sections run 1 Oman, 2 Egypt (collapsible, `gOpen`), 3 steps, then deposit, months, numbers. The expenses page and the "paid an obligation" sheet have the same two groups.
+- withRent(): an unpaid one-time `cat:'home'` obligation in Oman (first rent) is also shown in its place among the steps, display only.
+- Receipt photos (budget page, "+" > receipt) were read and dropped. Now uploaded before reading; the expense carries `img` (asset id, kept by cleanM). Shown in the receipt box and as a photo button in the cash flow. WHImg(id) opens a photo. Roster, system, payslip and invoice photos were already kept.
+- cloud.js: a live or pulled change that names a photo missing on this device downloads it (wantBlobs, retries while the other device is still uploading); pullBlobs reads past 1000 files.

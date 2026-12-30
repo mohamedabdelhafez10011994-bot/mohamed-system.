@@ -26,7 +26,7 @@
       bSpent:'صرفت',bLim:'الميزانية',bLeft:'باقي',bWhere:'فلوسك راحت فين',bNoSp:'مفيش مصاريف متسجلة في الشهر ده',bLims:'حدود الصرف',bLimPh:'الحد',
       bNear:'قربت من الحد ({p}%)',bOver:'عدّيت الحد',bNoLim:'من غير حد',bTip:'المصاريف الثابتة (الأقساط والالتزامات) والمصاريف اليومية والتحويلات كلها محسوبة هنا.',
       bGoals:'أهداف الادخار',bGoalsOpen:'افتح الأهداف',bGoalsNone:'مفيش أهداف لسه. ضيف هدف من صفحة الحسابات.',
-      rcT:'📷 صوّر الفاتورة',rcSub:'صوّر الإيصال، والتطبيق يقرا المبلغ والتاريخ، وانت تراجع وتحفظ.',rcB:'📷 صوّر / اختار فاتورة',rcRead:'بنقرا الفاتورة…',rcFail:'مقدرناش نقرا المبلغ، اكتبه انت.',rcNet:'محتاج نت أول مرة عشان أداة القراءة تتحمّل.',
+      rcKept:'صور الفواتير المحفوظة ({n})',rcMore:'كل الصور',rcNew:'الصورة هتتحفظ مع المصروف',rcWait:'الصورة لسه بتوصل من جهازك التاني',rcT:'📷 صوّر الفاتورة',rcSub:'صوّر الإيصال، والتطبيق يقرا المبلغ والتاريخ، وانت تراجع وتحفظ.',rcB:'📷 صوّر / اختار فاتورة',rcRead:'بنقرا الفاتورة…',rcFail:'مقدرناش نقرا المبلغ، اكتبه انت.',rcNet:'محتاج نت أول مرة عشان أداة القراءة تتحمّل.',
       rcAmt:'المبلغ',rcDate:'التاريخ',rcCat:'النوع',rcAcc:'الحساب',rcNote:'المحل / ملاحظة',rcSave:'حفظ كمصروف',rcCancel:'إلغاء',rcOk:'اتحفظ المصروف',rcFound:'لقينا: {a}',
       /* family */
       fT:'تحويلات الأهل',fSub:'سجّل الفلوس اللي بتبعتها بالريال، وسعر التحويل، والمبلغ اللي وصل بالجنيه. التحويل بيتحسب مصروف في حركة الفلوس.',
@@ -81,7 +81,7 @@
       bSpent:'Spent',bLim:'Budget',bLeft:'Left',bWhere:'Where your money went',bNoSp:'No spending logged this month',bLims:'Spending limits',bLimPh:'Limit',
       bNear:'Close to the limit ({p}%)',bOver:'Over the limit',bNoLim:'No limit',bTip:'Fixed expenses (installments, commitments), daily spending and transfers are all counted here.',
       bGoals:'Savings goals',bGoalsOpen:'Open goals',bGoalsNone:'No goals yet. Add one on the Accounts page.',
-      rcT:'📷 Scan a receipt',rcSub:'Take a photo of the receipt; the app reads the amount and date, you check and save.',rcB:'📷 Take / choose a receipt',rcRead:'Reading the receipt…',rcFail:'Could not read the amount, type it in.',rcNet:'Needs internet the first time to load the reader.',
+      rcKept:'Saved receipt photos ({n})',rcMore:'All photos',rcNew:'The photo is saved with the expense',rcWait:'The photo is still arriving from your other device',rcT:'📷 Scan a receipt',rcSub:'Take a photo of the receipt; the app reads the amount and date, you check and save.',rcB:'📷 Take / choose a receipt',rcRead:'Reading the receipt…',rcFail:'Could not read the amount, type it in.',rcNet:'Needs internet the first time to load the reader.',
       rcAmt:'Amount',rcDate:'Date',rcCat:'Kind',rcAcc:'Account',rcNote:'Shop / note',rcSave:'Save as expense',rcCancel:'Cancel',rcOk:'Expense saved',rcFound:'Found: {a}',
       fT:'Family transfers',fSub:'Log the money you send in OMR, the exchange rate and what arrived in EGP. Each transfer counts as an expense in the cash flow.',
       fDate:'Date',fOmr:'Amount (OMR)',fRate:'Rate (EGP per OMR)',fEgp:'Arrived (EGP)',fFee:'Transfer fee (OMR)',fTo:'To whom',fVia:'Via (bank, exchange, app)',fAcc:'From account',fNote:'Note',fSave:'Save transfer',fErr:'Type the amount and the rate',fOk:'Transfer saved',
@@ -404,8 +404,10 @@
     const b=h('div',{class:'lfBox',id:'lfRc'});
     const pick=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true,onchange:e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)rcRead(f);}});
     const msg=h('div',{class:'lfMsg '+(rcMsg&&rcMsg[0]==='!'?'bad':'ok'),textContent:rcMsg.replace(/^!/,'')});
+    const kept=mlist('ou').filter(i=>mny[i].img).sort((x,y)=>mny[y].date.localeCompare(mny[x].date));
     b.append(h('div',{class:'row sp'},h('div',{},h('b',{textContent:s('rcT')}),h('div',{class:'sub',textContent:s('rcSub')})),h('button',{class:'pri',type:'button',disabled:rcBusy,textContent:rcBusy?s('rcRead'):s('rcB'),onclick:()=>pick.click()})),pick,msg);
     if(rc){
+      if(rc.img)b.append(thumb(rc.img,s('rcNew')));
       const catS=h('select',{onchange:e=>{rc.cat=e.target.value;}},MCATS.out.map(k=>h('option',{value:k,textContent:mcL(k)})));catS.value=rc.cat;
       b.append(h('div',{class:'grid2',style:'margin-top:10px'},
         fld(s('rcAmt'),h('input',{type:'number',min:0,step:0.001,inputmode:'decimal',value:rc.amt,oninput:e=>{rc.amt=e.target.value;}})),
@@ -414,11 +416,17 @@
         fld(s('rcNote'),h('input',{type:'text',maxLength:120,value:rc.note,oninput:e=>{rc.note=e.target.value;}}))),
         rc.found&&rc.found.length?h('div',{class:'lfChips',style:'margin-top:6px'},rc.found.slice(0,6).map(v=>h('button',{type:'button',class:'lfChip',textContent:fx(v,3),onclick:()=>{rc.amt=String(v);renderBud();}}))):'',
         h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'pri',type:'button',textContent:s('rcSave'),onclick:()=>{const a=parseFloat(rc.amt);if(!(a>0)){rcMsg='!'+s('rcFail');renderBud();return;}
-          saveM(mid(),{k:'ou',date:rc.date||today(),amt:+a.toFixed(3),acc:rc.acc||'',cat:rc.cat,note:String(rc.note||'').slice(0,120)});rc=null;rcMsg=s('rcOk');okAnim();renderBud();}}),
-          h('button',{type:'button',textContent:s('rcCancel'),onclick:()=>{rc=null;renderBud();}})));
+          saveM(mid(),{k:'ou',date:rc.date||today(),amt:+a.toFixed(3),acc:rc.acc||'',cat:rc.cat,note:String(rc.note||'').slice(0,120),...(rc.img?{img:rc.img}:{})});rc=null;rcMsg=s('rcOk');okAnim();renderBud();}}),
+          h('button',{type:'button',textContent:s('rcCancel'),onclick:()=>{rcDrop();rc=null;renderBud();}})));
     }
+    if(kept.length)b.append(h('div',{class:'sub',style:'margin-top:12px',textContent:s('rcKept',{n:kept.length})}),h('div',{class:'rcS'},kept.slice(0,rcAll?999:8).map(i=>thumb(mny[i].img,mny[i].date.slice(5)+' • '+money(mny[i].amt)))),kept.length>8&&!rcAll?h('button',{type:'button',style:'margin-top:8px',textContent:s('rcMore'),onclick:()=>{rcAll=true;renderBud();}}):'');
     rcMsg='';return b;
   }
+  // receipt photos: stored like every other photo (this device + the account), the entry carries the photo's id
+  let rcAll=false;
+  function thumb(id,label){const im=h('img',{alt:label||'',loading:'lazy'});WHRS.img(id).then(u=>{if(u)im.src=u;else im.alt=s('rcWait');});return h('button',{type:'button',class:'rcT',onclick:()=>WHImg(id)},im,h('span',{textContent:label||''}));}
+  window.WHImg=async id=>{const u=await WHRS.img(id),v=h('div',{id:'rsView',onclick:()=>v.remove()},u?h('img',{src:u,alt:''}):h('div',{style:'color:#fff',textContent:s('rcWait')}),h('button',{class:'pri',type:'button',textContent:'✕'}));document.body.append(v);};
+  async function rcDrop(){const id=rc&&rc.img;if(!id)return;try{const A=await claude.use('assets');await A.delete(id);}catch(e){}}
   function rcParse(ws){
     // group the words into lines, then look for the total
     const W=(ws||[]).filter(w=>w&&w.text&&w.conf>20).map(w=>({t:String(w.text),y:(w.y0+w.y1)/2,x:w.x0,hgt:w.y1-w.y0}));
@@ -441,11 +449,13 @@
   }
   async function rcRead(f){
     if(!window.WHRS||!WHRS.ocr){rcMsg='!'+s('rcFail');renderBud();return;}
-    rcBusy=true;rcMsg=s('rcRead');renderBud();
+    if(rcBusy)return;rcDrop();rc=null;rcBusy=true;rcMsg=s('rcRead');renderBud();
+    // the photo is kept before it is read, so it stays even when the reading fails
+    let img='';try{let b=f;try{b=await WHRS.shrink(f);}catch(e){}const A=await claude.use('assets');img=(await A.upload(b)).id;}catch(e){}
     try{const ws=await WHRS.ocr(f),r=rcParse(ws);
-      rc={amt:r.amt?String(r.amt):'',date:r.date||today(),cat:'shopping',acc:'',note:r.shop,found:r.found};
+      rc={amt:r.amt?String(r.amt):'',date:r.date||today(),cat:'shopping',acc:'',note:r.shop,found:r.found,img:img};
       rcMsg=r.amt?s('rcFound',{a:fx(r.amt,3)}):'!'+s('rcFail');}
-    catch(e){rc={amt:'',date:today(),cat:'shopping',acc:'',note:'',found:[]};rcMsg='!'+s('rcFail')+' '+s('rcNet');}
+    catch(e){rc={amt:'',date:today(),cat:'shopping',acc:'',note:'',found:[],img:img};rcMsg='!'+s('rcFail')+' '+s('rcNet');}
     finally{rcBusy=false;if(sec!=='bud')go('bud');renderBud();}
   }
   window.WHRcParse=rcParse;

@@ -153,7 +153,7 @@
     const remote={};rows.forEach(r=>{remote[r.id]=r.data;});
     const localIds=Object.keys(docs);
     if(!first&&!rows.length&&localIds.length)first=true; /* safety: never wipe local data because the cloud looks empty */
-    const ops=[];let changed=false;
+    const ops=[],nw=[];let changed=false;
     const protectedId=id=>queue['d:'+id]||(lastW[id]&&lastW[id]>=t0);
     /* edited on this device before the cloud answered: join both copies instead of overwriting the other device's changes */
     Object.keys(early).forEach(id=>{
@@ -166,7 +166,7 @@
     early={};
     Object.keys(remote).forEach(id=>{
       if(protectedId(id))return;
-      if(!eq(docs[id],remote[id])){docs[id]=remote[id];ops.push({s:'docs',k:id,v:remote[id]});changed=true;}
+      if(!eq(docs[id],remote[id])){docs[id]=remote[id];nw.push(remote[id]);ops.push({s:'docs',k:id,v:remote[id]});changed=true;}
     });
     localIds.forEach(id=>{
       if(id in remote||protectedId(id))return;
@@ -176,6 +176,7 @@
     await persist(ops);
     const was=fresh;fresh=true;
     if(changed){fire();bcast();}
+    if(was&&nw.length)wantBlobs(nw).catch(()=>{}); /* the first read is followed by pullBlobs */
     if(!was)try{window.dispatchEvent(new Event('whfresh'));}catch(e){}
     return true;
   }
@@ -227,10 +228,29 @@
   }
   let flushT=null;const flushSoon=()=>{clearTimeout(flushT);flushT=setTimeout(flush,300);if(sb&&uid)setSt(navigator.onLine===false?'offline':'syncing');};
 
+  /* a change that arrives live may name a photo this device does not have yet: fetch it, and try again while the other device is still sending it */
+  const wants={};let wantT=null;
+  async function wantBlobs(data){
+    if(!sb||!uid)return;
+    const ids=JSON.stringify(data||{}).match(/"[0-9a-f]{32}"/g);if(!ids)return;
+    const have=new Set((await idb('blobs','readonly',s=>s.getAllKeys()))||[]);let n=0;
+    ids.forEach(x=>{const id=x.slice(1,-1);if(!have.has(id)&&!queue['b:'+id]&&!(id in wants)){wants[id]=0;n++;}});
+    if(n){clearTimeout(wantT);wantT=setTimeout(getWants,1500);}
+  }
+  async function getWants(){
+    let got=false,left=0;
+    for(const id of Object.keys(wants)){
+      try{const d=await sb.storage.from('files').download(uid+'/'+id);if(d.error||!d.data)throw d.error||0;
+        await idb('blobs','readwrite',s=>s.put({blob:d.data,type:d.data.type||'application/octet-stream'},id));delete wants[id];got=true;}
+      catch(e){if(++wants[id]>=6)delete wants[id];else left=Math.max(left,wants[id]);}
+    }
+    if(got)fire();
+    clearTimeout(wantT);if(left)wantT=setTimeout(getWants,3000*left);
+  }
   async function pullBlobs(){
     if(!sb||!uid)return;
-    const r=await sb.storage.from('files').list(uid,{limit:1000});
-    if(r.error||!r.data)return;
+    const r={data:[]};
+    for(;;){const q=await sb.storage.from('files').list(uid,{limit:1000,offset:r.data.length});if(q.error||!q.data)return;r.data=r.data.concat(q.data);if(q.data.length<1000)break;}
     const have=new Set((await idb('blobs','readonly',s=>s.getAllKeys()))||[]);
     let got=false;
     for(const f of r.data){
@@ -257,7 +277,7 @@
           }else{
             const id=p.new&&p.new.id;if(!id||(p.new.user_id&&p.new.user_id!==uid)||queue['d:'+id])return;
             if(eq(docs[id],p.new.data))return;
-            docs[id]=p.new.data;persist([{s:'docs',k:id,v:p.new.data}]).then(()=>{fire();bcast();});
+            docs[id]=p.new.data;persist([{s:'docs',k:id,v:p.new.data}]).then(()=>{fire();bcast();});wantBlobs(p.new.data).catch(()=>{});
           }
         }catch(e){}
       }).subscribe((s,e)=>{chSt=s+(e&&e.message?': '+e.message:'');try{window.dispatchEvent(new Event('whcloud'));}catch(_){}});

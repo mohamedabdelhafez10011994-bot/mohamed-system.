@@ -10,11 +10,11 @@
       nowT:'المطلوب في {m}',nowPay:'سدّد {t}: {a}',nowSave:'حوّش لـ {t}: {a}',nowNone:'مفيش فاضل للتحويش في {m}. الالتزامات أكتر من الدخل بـ {a}.',nowEmpty:'ضيف حاجة في الترتيب عشان تظهر الخطة.',
       need:'عشان تلحق كل المواعيد محتاج {a} زيادة كل شهر (عمولة أو أوفر تايم زيادة).',needT:'أول ميعاد هيتأخر: {t}. عشان تلحقه لوحده محتاج {a} زيادة كل شهر.',okAll:'ماشي على المواعيد كلها ✓',
       dT:'حوّشت كام دلوقتي؟',dS:'اكتب المبلغ، والأبلكيشن يوزعه على الحاجة اللي عليها الدور.',dB:'وزّع',dOk:'سجّل كده',dNo:'إلغاء',dPay:'سداد {t}',dSave:'تحويش {t}',dLeft:'{a} زيادة، مفيش حاجة تروح لها',dBad:'اكتب مبلغ صحيح',dDone:'اتسجل ✓',
-      iT:'الترتيب',iS:'الحاجة اللي فوق بتاخد الفلوس الأول. غيّر الترتيب بالأسهم.',iNone:'مفيش حاجة في الخطة لسه.',iOf:'{a} من {b}',iFin:'متوقع {m}',iBy:'ميعادها {m}',iLate:'هتتأخر عن ميعادها ({m})',iReady:'المبلغ جاهز',iNo:'مش هتكمل بالدخل ده',iDebt:'دين',
+      iT:'اللي عاوزين نعمله',iS:'الحاجة اللي فوق بتاخد الفلوس الأول. غيّر الترتيب بالأسهم.',iRent:'محسوب مع الالتزامات',gPd:'اتدفع {a} من {n}',gOpen:'اضغط تشوف البنود وتعلّم على اللي اتدفع',iNone:'مفيش حاجة في الخطة لسه.',iOf:'{a} من {b}',iFin:'متوقع {m}',iBy:'ميعادها {m}',iLate:'هتتأخر عن ميعادها ({m})',iReady:'المبلغ جاهز',iNo:'مش هتكمل بالدخل ده',iDebt:'دين',
       iUp:'قدّم',iDn:'أخّر',iEd:'تعديل',iAmt:'المبلغ',iByL:'الميعاد',iMx:'أقصى مبلغ في الشهر',iNt:'ملاحظة',iBuy:'اشتريتها',iKeep:'خلصت',oT2:'الاختيارات',oS2:'الخطة محسوبة على اللي متعلّم عليه بس.',oLk:'صفحة المحل',oAdd:'أضف اختيار',oLkL:'لينك المحل (اختياري)',iDel:'حذف',iBuyN:'"اشتريتها" بتسجّل السعر مصروف في الشهر ده.',iDoneL:'خلصت',iBack:'رجّعها',iDebtN:'السداد والحذف من الحسابات ← الديون.',
       aT:'أضف حاجة للخطة',aN:'اسم الحاجة',aB:'إضافة',aBad:'اكتب الاسم والمبلغ',
       mT:'شهر بشهر',mM:'الشهر',mI:'الدخل',mO:'الالتزامات',mL:'للتحويش',mG:'بيروح لـ',mAll:'كل الشهور ({n})',mLess:'أول 6 شهور',mShort:'عجز {a}',
-      oT:'الالتزامات الشهرية',oS:'علّم على اللي اتدفع. اللي مكتوب هنا هو نفسه المصروفات الثابتة في الحسابات.',om:'في عمان',eg:'في مصر',oNone:'مفيش التزامات',oTot:'الإجمالي',oEco:'وقت التوفير',oDay:'يوم {d}',oOnce:'مرة واحدة',oTo:'لحد {m}',oFam:'سجّل التحويل',oFamN:'بيتعلّم مدفوع لوحده لما تسجّل تحويل في صفحة تحويلات الأهل.',
+      oT:'الالتزامات الشهرية',oS:'علّم على اللي اتدفع. اللي مكتوب هنا هو نفسه المصروفات الثابتة في الحسابات.',om:'في عمان',eg:'في مصر',omT:'التزامات عمان',egT:'التزامات مصر',oNone:'مفيش التزامات',oTot:'الإجمالي',oEco:'وقت التوفير',oDay:'يوم {d}',oOnce:'مرة واحدة',oTo:'لحد {m}',oFam:'سجّل التحويل',oFamN:'بيتعلّم مدفوع لوحده لما تسجّل تحويل في صفحة تحويلات الأهل.',
       oA:'أضف التزام',oN:'الاسم',oAmt:'المبلغ',oD:'يوم الدفع',oW:'فين',oF:'تحويل للأهل',oEnd:'آخر شهر (اختياري)',oStop:'إيقاف',
       sT:'أرقام الخطة',sInc:'المرتب الصافي في الشهر',sExt:'أوفر تايم وعمولة متوقعين في الشهر',sFrom:'الخطة تبدأ من',sEco:'وضع التوفير',sEcoTo:'التوفير لحد شهر',sN:'لو سجلت دخل أكبر من المتوقع في الشهر الحالي، الخطة بتتحسب عليه لوحدها. وضع التوفير بيغيّر حساب الخطة بس، مش المصروفات المتسجلة.',
       oSumN:'مجموع: {x}',oEgp:'بالجنيه',oCur:'العملة',oRial:'ريال عماني',oPnd:'جنيه مصري',oRep:'بيتكرر',oM1:'كل شهر',oEv:'كل {n} شهور',oRate:'سعر الريال بالجنيه',oRateN:'التزامات مصر المكتوبة بالجنيه بتتحول بالسعر ده.',oRateL:'استخدم آخر سعر حوّلت بيه ({r})',oFamP:'لما تسجّل تحويل لمصر، بيتعلّم مدفوع على قد المبلغ اللي حوّلته.',mKeep:'محجوز للشهر الجاي {a}',impOth:'التزامات تانية متسجلة عندك من قبل كده وداخلة في المجموع، امسح اللي مش محتاجه: {x}',impOk2:'الخطة والالتزامات اتحدّثت ✓',
@@ -27,11 +27,11 @@
       nowT:'To do in {m}',nowPay:'Pay {t}: {a}',nowSave:'Save for {t}: {a}',nowNone:'Nothing left to save in {m}. Obligations exceed income by {a}.',nowEmpty:'Add something to the list to see the plan.',
       need:'To meet every date you need {a} more each month (commission or extra overtime).',needT:'First date that slips: {t}. To meet that one alone you need {a} more each month.',okAll:'On track for every date ✓',
       dT:'How much did you put aside?',dS:'Type the amount and the app gives it to the next thing in line.',dB:'Split it',dOk:'Log this',dNo:'Cancel',dPay:'Pay {t}',dSave:'Save for {t}',dLeft:'{a} left over with nowhere to go',dBad:'Enter a valid amount',dDone:'Logged ✓',
-      iT:'Order',iS:'The top item gets the money first. Use the arrows to reorder.',iNone:'Nothing in the plan yet.',iOf:'{a} of {b}',iFin:'Expected {m}',iBy:'Wanted by {m}',iLate:'Will miss its date ({m})',iReady:'Money ready',iNo:'Not reachable on this income',iDebt:'Debt',
+      iT:'What we want to do',iRent:'Counted with the obligations',gPd:'{a} of {n} paid',gOpen:'Tap to see the items and tick what is paid',iS:'The top item gets the money first. Use the arrows to reorder.',iNone:'Nothing in the plan yet.',iOf:'{a} of {b}',iFin:'Expected {m}',iBy:'Wanted by {m}',iLate:'Will miss its date ({m})',iReady:'Money ready',iNo:'Not reachable on this income',iDebt:'Debt',
       iUp:'Move up',iDn:'Move down',iEd:'Edit',iAmt:'Amount',iByL:'Wanted by',iMx:'Most per month',iNt:'Note',iBuy:'Bought it',iKeep:'Done',oT2:'Options',oS2:'The plan counts only the ticked one.',oLk:'Shop page',oAdd:'Add an option',oLkL:'Shop link (optional)',iDel:'Delete',iBuyN:'"Bought it" logs the price as an expense this month.',iDoneL:'Done',iBack:'Bring back',iDebtN:'Pay or delete it from Accounts → Debts.',
       aT:'Add to the plan',aN:'Name',aB:'Add',aBad:'Enter a name and an amount',
       mT:'Month by month',mM:'Month',mI:'Income',mO:'Obligations',mL:'To save',mG:'Goes to',mAll:'All months ({n})',mLess:'First 6 months',mShort:'Short by {a}',
-      oT:'Monthly obligations',oS:'Tick what you have paid. These are the same fixed expenses shown in Accounts.',om:'In Oman',eg:'In Egypt',oNone:'No obligations',oTot:'Total',oEco:'When saving',oDay:'Day {d}',oOnce:'Once',oTo:'until {m}',oFam:'Log transfer',oFamN:'Ticked by itself once you log a transfer on the Family transfers page.',
+      oT:'Monthly obligations',oS:'Tick what you have paid. These are the same fixed expenses shown in Accounts.',om:'In Oman',eg:'In Egypt',omT:'Oman obligations',egT:'Egypt obligations',oNone:'No obligations',oTot:'Total',oEco:'When saving',oDay:'Day {d}',oOnce:'Once',oTo:'until {m}',oFam:'Log transfer',oFamN:'Ticked by itself once you log a transfer on the Family transfers page.',
       oA:'Add obligation',oN:'Name',oAmt:'Amount',oD:'Due day',oW:'Where',oF:'Family transfer',oEnd:'Last month (optional)',oStop:'Stop',
       sT:'Plan numbers',sInc:'Net salary per month',sExt:'Expected overtime and commission per month',sFrom:'Plan starts',sEco:'Saving mode',sEcoTo:'Saving mode until',sN:'If you log more income than expected this month, the plan uses it. Saving mode only changes the plan, not logged expenses.',
       oSumN:'Adds up: {x}',oEgp:'In EGP',oCur:'Currency',oRial:'Omani rial',oPnd:'Egyptian pound',oRep:'Repeats',oM1:'Every month',oEv:'Every {n} months',oRate:'EGP per Omani rial',oRateN:'Egypt obligations written in pounds are converted at this rate.',oRateL:'Use the rate of my last transfer ({r})',oFamP:'When you log a transfer to Egypt, these are ticked as paid up to the amount sent.',mKeep:'Kept for next month {a}',impOth:'Other obligations you already had are in the total too, delete what you do not need: {x}',impOk2:'Plan and obligations updated ✓',
@@ -182,10 +182,11 @@
       h('div',{class:'row',style:'margin-top:8px'},acts),h('div',{class:'sub',textContent:g?(x.q.kp?'':s('iBuyN')):s('iDebtN')})));
     return box;
   }
+  const gOpen={};
   function obBox(){
     const m=obM&&obM>=thisM()?obM:(obM||start()),its=expItems(m).filter(x=>x.e.cat!=='daily');
     const grp=lo=>{const a=its.filter(x=>(x.e.loc==='eg'?'eg':'om')===lo),tot=a.reduce((r,x)=>r+amtOf(x.e,m),0);
-      return h('div',{class:'plG'},h('div',{class:'row sp'},h('b',{textContent:s(lo)}),h('b',{textContent:money(tot)})),
+      return h('details',{class:'plG',open:!!gOpen[lo],ontoggle:e=>{gOpen[lo]=e.currentTarget.open;}},h('summary',{},h('span',{class:'plN',textContent:lo==='om'?'1':'2'}),h('span',{class:'plOt'},h('b',{textContent:s(lo+'T')}),a.length?h('span',{class:'sub',textContent:s('gPd',{a:a.filter(x=>x.pd).length,n:a.length})}):''),h('b',{textContent:money(tot)})),
         a.length>1?h('div',{class:'sub',textContent:s('oSumN',{x:a.map(x=>x.e.title+(priv?'':' '+n3(amtOf(x.e,m)))).join(' + ')})}):'',
         a.length?a.map(x=>{const e=x.e,ec=ecoOn(m)&&typeof e.eco==='number';
           return h('div',{class:'plO'+(x.pd?' pd':'')},
@@ -200,7 +201,7 @@
     const pickS=(k,o)=>{const x=h('select',{onchange:e=>{of[k]=e.target.value;}},o.map(v=>h('option',{value:v[0],textContent:v[1]})));x.value=of[k];return x;};
     const nb=d=>h('button',{type:'button',class:'lfNb',ariaLabel:mName(addM(m,d)),textContent:(lang==='ar')===(d<0)?'›':'‹',onclick:()=>{obM=addM(m,d);render();}});
     return h('div',{class:'lfBox',id:'plOb'},h('div',{class:'row sp'},h('h3',{textContent:s('oT')}),h('div',{class:'row lfMp'},nb(-1),h('b',{textContent:mName(m)}),nb(1))),
-      h('div',{class:'sub',textContent:s('oS')}),grp('om'),grp('eg'),
+      h('div',{class:'sub',textContent:s('gOpen')}),grp('om'),grp('eg'),
       h('div',{class:'sum'},h('b',{textContent:s('oTot')}),h('b',{class:'bad',textContent:money(outOf(m))})),sv>0?h('div',{class:'sub okc',textContent:s('sEcoN',{a:money(sv),m:mName(m)})}):'',
       its.some(x=>x.e.fam)?h('div',{class:'sub',textContent:'💌 '+s(its.filter(x=>x.e.fam).length>1?'oFamP':'oFamN')}):'',
       Object.keys(exps).some(i=>exps[i].eg>0)?h('div',{class:'plE',style:'margin-top:12px'},h('div',{class:'row',style:'align-items:flex-end'},fld(s('oRate'),h('input',{type:'number',min:1,step:0.01,inputmode:'decimal',value:rate(),style:'width:110px',onchange:e=>setRate(parseFloat(e.target.value))})),
@@ -213,6 +214,14 @@
           const dy=Math.min(31,Math.max(1,+of.d||1)),e={title:of.t.trim(),cat:'commit',amt:of.c==='eg'?toOmr(a):n3(a),rec:of.r!=='0',note:'',paid:{},cd:today(),loc:of.l};if(of.c==='eg')e.eg=n3(a);if(of.f)e.fam=1;
           if(e.rec){e.day=dy;e.sm=m;if(+of.r>1)e.ev=+of.r;if(YM.test(of.em)&&of.em>=m)e.em=of.em;}else e.date=m+'-'+String(Math.min(dy,dim(m))).padStart(2,'0');
           of={t:'',a:'',d:1,l:of.l,f:false,em:'',c:of.c,r:'1'};oMsg='';saveE('e-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),e);}}),h('span',{class:'lfMsg bad',textContent:oMsg}))));
+  }
+  // a one-time home payment (the first rent) is an obligation, but it is also one of the things on the way: shown in its place, after the steps wanted by that month
+  function withRent(C){
+    const rows=C.it.map((x,i)=>itemRow(x,i,C.it.length,C)),at={};
+    Object.keys(exps).forEach(i=>{const e=exps[i];if(e.rec||e.cat!=='home'||e.loc==='eg'||(e.paid||{}).o||!e.date||e.date.slice(0,7)<thisM())return;
+      let k=-1;C.it.forEach((x,j)=>{if(x.by&&x.by.slice(0,7)<=e.date.slice(0,7))k=j;});
+      (at[k]=at[k]||[]).push(h('div',{class:'plI plRt'},h('div',{class:'plN',textContent:'🏠'}),h('div',{class:'plB'},h('div',{class:'row sp'},h('b',{textContent:e.title}),h('b',{textContent:money(e.amt)})),h('div',{class:'sub',textContent:s('iBy',{m:mName(e.date.slice(0,7))})+' • '+s('iRent')}))));});
+    const o=(at[-1]||[]).slice();rows.forEach((r,j)=>{o.push(r);(at[j]||[]).forEach(z=>o.push(z));});return o;
   }
   function render(){
     const c=$('#plCard');if(!c||sec!=='plan')return;
@@ -235,18 +244,18 @@
       note?h('div',{class:'lfMsg ok',style:'margin-bottom:10px',textContent:note}):'',
       now,
       h('div',{class:'lfStats'},stat(s('inc'),money(r0.inn),'c1',mName(r0.m)),stat(s('out'),money(r0.out),'c4',['om','eg'].map(l=>s(l)+' '+money(expItems(r0.m).filter(x=>(x.e.loc==='eg'?'eg':'om')===l).reduce((a,x)=>a+amtOf(x.e,r0.m),0))).join(' • ')),stat(s('left'),money(r0.av),r0.av<0?'bad':'okc',mName(r0.m)),C.it.length?stat(s('end'),C.end?mName(C.end):'—','c2',C.end?'':s('never')):''),
-      depBox,
-      h('div',{class:'lfBox'},h('h3',{textContent:s('iT')}),h('div',{class:'sub',textContent:s('iS')}),C.it.length?C.it.map((x,i)=>itemRow(x,i,C.it.length,C)):h('div',{class:'mut',textContent:s('iNone')}),
+      obBox(),
+      h('div',{class:'lfBox',id:'plIt'},h('h3',{class:'plH'},h('span',{class:'plN',textContent:'3'}),s('iT')),h('div',{class:'sub',textContent:s('iS')}),C.it.length?withRent(C):h('div',{class:'mut',textContent:s('iNone')}),
         done.length?h('details',{},h('summary',{textContent:s('iDoneL')+' ('+done.length+')'}),done.map(i=>h('div',{class:'row sp',style:'padding:6px 0'},h('span',{textContent:'✓ '+mny[i].title+' • '+PL.m[i].done}),h('button',{type:'button',textContent:s('iBack'),onclick:()=>unbuy(i)})))):'',
         h('details',{open:!!(nMsg||nf.t)},h('summary',{textContent:'+ '+s('aT')}),h('div',{class:'grid2'},fld(s('aN'),h('input',{type:'text',maxLength:60,value:nf.t,oninput:e=>{nf.t=e.target.value;}})),fld(s('iAmt'),h('input',{type:'number',min:0,step:0.5,inputmode:'decimal',value:nf.a,oninput:e=>{nf.a=e.target.value;}})),fld(s('iByL'),h('input',{type:'date',value:nf.by,onchange:e=>{nf.by=e.target.value;}}))),
           h('div',{class:'row',style:'margin-top:8px'},h('button',{type:'button',class:'pri',textContent:s('aB'),onclick:async()=>{const a=parseFloat(nf.a);if(!nf.t.trim()||!(a>0)){nMsg=s('aBad');render();return;}
             const id=mid();PL.ord=items().map(x=>x.id).concat(id);const g={k:'gl',title:nf.t.trim().slice(0,60),target:n3(a),date:nf.by};nf={t:'',a:'',by:''};nMsg='';await saveM(id,g);await save();}}),h('span',{class:'lfMsg bad',textContent:nMsg})))),
+      depBox,
       h('div',{class:'lfBox'},h('h3',{textContent:s('mT')}),
         h('div',{class:'plR'},rows.map(r=>h('div',{class:'plMr'},h('div',{class:'row sp'},h('b',{textContent:mName(r.m)}),h('b',{class:r.av<0?'bad':'okc',textContent:money(r.av)})),
           h('div',{class:'sub',textContent:s('mI')+' '+money(r.inn)+' • '+s('mO')+' '+money(r.out)}),
           r.parts.map(p=>h('div',{class:'row sp plP'},h('span',{textContent:(p.f?'✓ ':'')+p.x.t}),h('span',{textContent:money(p.a)}))),r.hold>0?h('div',{class:'sub',textContent:s('mKeep',{a:money(r.hold)})}):'',r.carry<0?h('div',{class:'bad',textContent:s('mShort',{a:money(-r.carry)})}):''))),
         C.rows.length>6?h('button',{type:'button',style:'margin-top:8px',textContent:all?s('mLess'):s('mAll',{n:C.rows.length}),onclick:()=>{all=!all;render();}}):''),
-      obBox(),
       h('div',{class:'lfBox'},h('h3',{textContent:s('sT')}),h('div',{class:'grid2'},
         fld(s('sInc'),num(incF()||'',v=>{PL.inc=v==null?undefined:v;save();})),fld(s('sExt'),num(PL.ext||'',v=>{PL.ext=v||0;save();})),
         fld(s('sFrom'),h('input',{type:'month',value:PL.from||addM(thisM(),1),onchange:e=>{if(e.target.value){PL.from=e.target.value;save();}}})),
