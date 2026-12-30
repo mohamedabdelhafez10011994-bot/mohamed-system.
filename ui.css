@@ -714,3 +714,12 @@ details.plG>summary .plN{flex:none}details.plG>summary .plOt{min-width:0}details
 
 .wbCt{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}.plFrR{padding:8px 0;border-bottom:1px solid var(--bd)}
 .qsW{text-align:center;font-weight:700;margin-top:6px}
+
+/* v29: commissions and the work system */
+.cmDue{display:block;margin:6px 0 10px}
+.cmBar,.cmSb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.cmRv{border:1px solid var(--ot);border-radius:16px;padding:12px;margin:10px 0}.cmRv h3{margin:0 0 8px}.cmr.off{opacity:.5}
+.cmT{font-size:12px;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;color:var(--mut)}.cmT.g{border-color:var(--ok);color:var(--ok)}.cmT.w{border-color:var(--ot);color:var(--ot)}
+.cmSt{margin:0 0 10px;padding-inline-start:20px;line-height:1.8}
+#cmRows{width:100%;box-sizing:border-box;font-family:monospace;font-size:13px;text-align:left}
+.cmA{align-self:center;color:var(--pri);padding:8px}
