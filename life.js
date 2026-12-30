@@ -46,7 +46,7 @@
       wMsg:'📊 ملخص أسبوعي {a} → {b}\n🕘 {d} يوم شغل • {h} ساعة\n⏱ أوفر {o}\n🧾 مصاريف {s}',
       yT:'التقرير السنوي',ySub:'إجمالي الشغل والأوفر والدخل والمصاريف للسنة كلها.',yMonth:'الشهر',yPrint:'🖨 طباعة / PDF',yTot:'إجمالي السنة',yLv:'إجازات',yRepS:'السنة كلها شهر بشهر',
       /* home */
-      hBud:'💸 {c}: صرفت {p}% من الميزانية',hBudO:'⚠ {c}: عدّيت الميزانية',hWk:'📊 ملخص أسبوعك جاهز',hSick:'🤒 باقيلك {n} أيام مرضية',
+      wbT:'مصروف الأسبوع',wbS:'الأكل والشخصي من {a} لـ {b}',wbL:'الحد في الأسبوع',wbM:'الحد في الشهر',wbA:'محسوب من التزامات الأكل والمصروف الشخصي',wbH:'رقم انت كاتبه',wbR:'ارجع للحساب التلقائي',wbSp:'صرفت',wbLf:'باقي',wbD:'تقدر تصرف {a} في اليوم لحد آخر الأسبوع.',wbN:'قربت من حد الأسبوع ({p}%)',wbO:'عدّيت حد الأسبوع بـ {a}',wbC:'إيه اللي يتحسب',wbI:'بيتحسب من المصاريف اللي بتسجّلها من "صرفت" أو صورة فاتورة. الالتزامات اللي بتعلّم عليها مدفوعة مش داخلة.',wbNo:'اكتب الحد في الشهر عشان التنبيه يشتغل.',hWb:'💸 الأسبوع ده: صرفت {p}%، باقي {a}',hWbO:'⚠ عدّيت مصروف الأسبوع بـ {a}',ntWb:'💸 مصروف الأسبوع',ntFr:'🎯 قسط خلص',hBud:'💸 {c}: صرفت {p}% من الميزانية',hBudO:'⚠ {c}: عدّيت الميزانية',hWk:'📊 ملخص أسبوعك جاهز',hSick:'🤒 باقيلك {n} أيام مرضية',
       /* quick add */
       qRc:'صوّر فاتورة',qFam:'تحويل للأهل',qLv:'سجّل إجازة',
       /* notifications */
@@ -97,7 +97,7 @@
       wDays:'Work days',wHours:'Hours',wOt:'Overtime',wXt:'Extra time logged',wSpent:'Spending',wIn:'Income',wShare:'Send summary',wCopy:'Copy',wCopied:'Copied ✓',
       wMsg:'📊 Weekly summary {a} → {b}\n🕘 {d} work days • {h} h\n⏱ Overtime {o}\n🧾 Spending {s}',
       yT:'Yearly report',ySub:'Total work, overtime, income and spending for the whole year.',yMonth:'Month',yPrint:'🖨 Print / PDF',yTot:'Year total',yLv:'Leave',yRepS:'The whole year month by month',
-      hBud:'💸 {c}: {p}% of the budget spent',hBudO:'⚠ {c}: over the budget',hWk:'📊 Your weekly summary is ready',hSick:'🤒 {n} sick days left',
+      wbT:'This week’s spending',wbS:'Food and personal, {a} to {b}',wbL:'Weekly limit',wbM:'Monthly limit',wbA:'Taken from your food and personal obligations',wbH:'Set by you',wbR:'Back to automatic',wbSp:'Spent',wbLf:'Left',wbD:'You can spend {a} a day until the week ends.',wbN:'Close to the weekly limit ({p}%)',wbO:'Over the weekly limit by {a}',wbC:'What counts',wbI:'Counts what you log with "I spent" or a receipt photo. Obligations you tick as paid are not included.',wbNo:'Enter a monthly limit to turn the alert on.',hWb:'💸 This week: {p}% spent, {a} left',hWbO:'⚠ Over this week’s spending by {a}',ntWb:'💸 Weekly spending',ntFr:'🎯 Instalment finished',hBud:'💸 {c}: {p}% of the budget spent',hBudO:'⚠ {c}: over the budget',hWk:'📊 Your weekly summary is ready',hSick:'🤒 {n} sick days left',
       qRc:'Scan a receipt',qFam:'Family transfer',qLv:'Add leave',
       nT:'🔔 Notifications',nSub:'Notifications work while the app is open or in the background. To get them with the app fully closed, add the calendar file below to your phone calendar.',
       nPerm:'Turn on notifications',nOn:'Notifications are on ✓',nDenied:'Notifications are blocked in the browser. Allow them in the site settings (lock icon next to the address).',nNo:'This browser does not support notifications',
@@ -159,6 +159,27 @@
   const catCol=c=>COLS[BUDC().indexOf(c)%COLS.length]||'#8c8c8c';
   function spendBy(mk){const S=monSum(mk),o={};S.ouM.forEach(x=>{const k=BUDC().indexOf(x.cat)>=0?x.cat:'other';o[k]=(o[k]||0)+x.amt;});return {o:o,tot:S.tout};}
   const limOf=c=>+((P.budC||{})[c])||0;
+  /* ---------- weekly spending: food + personal, a week of the monthly figure ---------- */
+  const WB_IN=['food','health','fun','other'],WB_T=/(^|\s)(ال)?[أا]كل|طعام|شخصي|food|personal/i;
+  const wbCats=()=>Array.isArray(P.wbC)?P.wbC:WB_IN;
+  const wbAuto=()=>{const m=thisM();let v=0;Object.keys(exps).forEach(i=>{const e=exps[i];if(!e.rec||e.loc==='eg'||e.cat==='inst'||e.cat==='home'||(e.em&&e.em<m)||!WB_T.test(e.title||''))return;v+=e.amt/(e.ev||1);});return v;};
+  function wbOf(){
+    const td=today(),own=+P.wbM>0,mon=own?+P.wbM:wbAuto(),a=wkStart(0),b=addD(a,6),C=wbCats(),bt=window.WHPlanD&&WHPlanD.boughtIds?WHPlanD.boughtIds():{};
+    let sp=0;mlist('ou').forEach(i=>{const x=mny[i];if(x.date<a||x.date>b||bt[i])return;const k=MCATS.out.indexOf(x.cat)>=0&&x.cat!=='fam'?x.cat:(BCATS.indexOf(x.cat)>=0||x.cat==='fam'?'':'other');if(k&&C.indexOf(k)>=0)sp+=x.amt;});
+    const lim=mon*12/52,left=lim-sp,n=Math.round((new Date(b+'T12:00:00')-new Date(td+'T12:00:00'))/864e5)+1;
+    return {a:a,b:b,own:own,mon:mon,lim:lim,sp:sp,left:left,days:n,p:lim>0?Math.round(sp/lim*100):0,st:!(lim>0)?'':(sp>lim+0.0005?'bad':(sp>=lim*0.8?'wrn':'okc'))};
+  }
+  function wbBox(){
+    const W=wbOf(),C=wbCats(),hid=typeof priv!=='undefined'&&priv,dn=d=>new Date(d+'T12:00:00').toLocaleDateString(t('loc2'),{weekday:'long',day:'numeric',month:'long'});
+    return h('div',{class:'lfBox',id:'lfWb'},h('b',{textContent:'📅 '+s('wbT')}),h('div',{class:'sub',textContent:s('wbS',{a:dn(W.a),b:dn(W.b)})}),
+      W.lim>0?h('div',{},h('div',{class:'lfStats',style:'margin-top:8px'},stat(s('wbSp'),money(W.sp),'c4'),stat(s('wbL'),money(W.lim),'c1'),stat(s('wbLf'),money(W.left),W.left<0?'bad':'okc')),
+        h('div',{class:'pbar'},h('i',{class:W.st,style:'width:'+Math.min(100,W.p)+'%'})),
+        h('div',{class:'sub '+(W.st==='okc'?'':W.st),style:'margin-top:6px',textContent:W.st==='bad'?'⚠ '+s('wbO',{a:money(-W.left)}):(W.st==='wrn'?'⚠ '+s('wbN',{p:W.p})+'. ':'')+s('wbD',{a:money(Math.max(0,W.left)/W.days)})})):h('div',{class:'mut',style:'margin-top:6px',textContent:s('wbNo')}),
+      h('div',{class:'row',style:'margin-top:10px;gap:8px;flex-wrap:wrap'},h('span',{textContent:s('wbM')}),
+        hid&&W.mon>0?h('b',{textContent:'•••'}):h('input',{type:'number',id:'lfWbM',min:0,step:1,inputmode:'decimal',ariaLabel:s('wbM'),value:W.mon>0?Math.round(W.mon*1000)/1000:'',style:'width:100px',onchange:e=>{const n=parseFloat(e.target.value);if(n>0)P.wbM=n;else delete P.wbM;saveSettings();renderBud();}}),
+        h('span',{class:'sub',textContent:W.own?s('wbH'):(W.mon>0?s('wbA'):'')}),W.own&&wbAuto()>0?h('button',{type:'button',textContent:s('wbR'),onclick:()=>{delete P.wbM;saveSettings();renderBud();}}):''),
+      h('details',{},h('summary',{textContent:s('wbC')}),h('div',{class:'wbCt'},MCATS.out.filter(c=>c!=='fam').map(c=>h('label',{class:'lfCk'},h('input',{type:'checkbox',checked:C.indexOf(c)>=0,onchange:e=>{P.wbC=wbCats().filter(z=>z!==c).concat(e.target.checked?[c]:[]);saveSettings();renderBud();}}),h('span',{textContent:mcL(c)})))),h('div',{class:'sub',textContent:s('wbI')})));
+  }
   function budWarn(mk){const sp=spendBy(mk).o,r=[];BUDC().forEach(c=>{const l=limOf(c),v=sp[c]||0;if(l>0&&v>=l*0.8)r.push({c:c,p:Math.round(v/l*100),over:v>l});});return r;}
 
   /* ================= calendar ================= */
@@ -395,6 +416,7 @@
       h('div',{class:'lfStats'},stat(s('bSpent'),money(sp.tot),'c4'),stat(s('bLim'),limT>0?money(limT):s('bNoLim'),'c1'),limT>0?stat(s('bLeft'),money(limT-sp.tot),limT-sp.tot<0?'bad':'okc'):''),
       h('div',{class:'lfBox'},h('b',{textContent:s('bWhere')}),
         parts.length?h('div',{class:'lfWh'},donut(parts,tot),h('div',{class:'lfLg2'},parts.map(p=>h('div',{class:'row sp'},h('span',{},h('i',{class:'dot',style:'background:'+p.col}),mcL(p.k)),h('span',{},h('b',{textContent:money(p.v)}),h('span',{class:'mut',textContent:' '+Math.round(p.v/tot*100)+'%'})))))):h('div',{class:'mut',style:'margin-top:6px',textContent:s('bNoSp')})),
+      wbBox(),
       rcBox(),
       h('div',{class:'lfBox'},h('b',{textContent:s('bLims')}),h('div',{class:'sub',style:'margin:2px 0 8px',textContent:s('bTip')}),cats.map(limRow)),
       h('div',{class:'lfBox'},h('div',{class:'row sp'},h('b',{textContent:'🎯 '+s('bGoals')}),h('button',{type:'button',textContent:s('bGoalsOpen'),onclick:()=>{if(gl)gl[2]();else go('acc');}})),
@@ -669,6 +691,8 @@
       if(N.ph&&dw===+N.phD&&hr>=+N.phH)notify('ph-'+td,s('ntPhT'),s('ntPhB'),{go:'sps'});
       if(N.wk&&dw===5&&hr>=21){const W=wkData(0);notify('wk-'+td,s('ntWkT'),wkText(W),{go:'wky'});}
       if(N.bud){budWarn(td.slice(0,7)).forEach(w=>{notify('bud-'+td.slice(0,7)+'-'+w.c+'-'+(w.over?'o':'n'),s('ntBudT'),s('ntBudB',{c:mcL(w.c),p:w.p}),{go:'bud'});});}
+      if(N.bud){const W=wbOf();if(W.st==='wrn'||W.st==='bad')notify('wb-'+W.a+'-'+W.st,s('ntWb'),raw(()=>W.st==='bad'?s('wbO',{a:money(-W.left)}):s('hWb',{p:W.p,a:money(W.left)})),{go:'bud'});}
+      if(N.ob&&hr>=9&&window.WHPlanD&&WHPlanD.freeMsg){const F=raw(()=>WHPlanD.freeMsg());if(F)notify('fr-'+td.slice(0,7),s('ntFr'),F,{go:'plan'});}
       if(N.wid&&now-lastWid>10*60000){lastWid=now;widNote();}
     }catch(e){console.error(e);}
   }
@@ -731,6 +755,7 @@
     let x=$('#lfHome');if(!x){x=h('div',{id:'lfHome'});}
     if(x.parentNode!==c)c.append(x);
     const it=[],mk=thisM();
+    try{const W=wbOf();if(W.st==='wrn'||W.st==='bad')it.push(h('button',{type:'button',id:'lfWbH',class:'lfHi '+W.st,textContent:W.st==='bad'?s('hWbO',{a:money(-W.left)}):s('hWb',{p:W.p,a:money(W.left)}),onclick:()=>{go('bud');const e=$('#lfWb');if(e)e.scrollIntoView({block:'center'});}}));}catch(e){}
     try{budWarn(mk).forEach(w=>it.push(h('button',{type:'button',class:'lfHi '+(w.over?'bad':'wrn'),textContent:w.over?s('hBudO',{c:mcL(w.c)}):s('hBud',{c:mcL(w.c),p:w.p}),onclick:()=>{budM=mk;go('bud');}})));}catch(e){}
     if(new Date().getDay()===5)it.push(h('button',{type:'button',class:'lfHi',textContent:s('hWk'),onclick:()=>{wkO=0;go('wky');}}));
     try{const C=lvCount(new Date().getFullYear()),lf=sickQ()-sickUsed(new Date().getFullYear());if(C.sick>0)it.push(h('button',{type:'button',class:'lfHi'+(lf<=1?' wrn':''),textContent:s('hSick',{n:Math.max(0,lf)}),onclick:()=>go('lvb')}));}catch(e){}
@@ -785,5 +810,5 @@
   tick();setInterval(tick,15000);window.WHTicks=(window.WHTicks||[]).concat(tick);
   setTimeout(nfTick,4000);setInterval(nfTick,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(nfTick,800);});
-  window.WHLife={get:()=>LF,famAdd:famAdd,famNew:famNew,forecast:forecast,wk:wkData,yr:yrData,lv:lvCount,ics:icsAll,parse:rcParse,notify:notify,budWarn:budWarn};
+  window.WHLife={get:()=>LF,famAdd:famAdd,famNew:famNew,forecast:forecast,wk:wkData,yr:yrData,lv:lvCount,ics:icsAll,parse:rcParse,notify:notify,budWarn:budWarn,wb:wbOf,wbMsg:()=>{const W=wbOf();return !W.st?null:{c:W.st,x:W.st==='bad'?s('hWbO',{a:money(-W.left)}):s('hWb',{p:W.p,a:money(W.left)})};}};
 })();

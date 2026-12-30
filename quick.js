@@ -59,7 +59,7 @@
         h('span',{class:'v'},h('b',{textContent:money(x.e.amt)}),x.e.eg>0&&!priv?h('span',{class:'sub',textContent:egp(x.e.eg)+' '+s('eg')}):''))];}).flat()),
       h('div',{class:'row',style:'margin-top:14px'},h('button',{type:'button',textContent:s('close'),onclick:close}))];
   }
-  function fin(){const b=bg&&bg.querySelector('#qs');if(!b)return;b.replaceChildren(h('div',{class:'qsD',role:'status',textContent:s('ok')}));const me=bg;setTimeout(()=>{if(bg===me)close();},900);}
+  function fin(){const b=bg&&bg.querySelector('#qs');if(!b)return;b.replaceChildren(h('div',{class:'qsD',role:'status',textContent:s('ok')}));const me=bg;let w=null;try{if(f.k==='sp'&&window.WHLife&&WHLife.wbMsg)w=WHLife.wbMsg();}catch(e){}if(w)b.append(h('div',{class:'qsW '+w.c,textContent:w.x}));setTimeout(()=>{if(bg===me)close();},w?2600:900);}
   function draw(){
     const b=bg&&bg.querySelector('#qs');if(!b)return;const T2={sp:['🧾','qSp',spent],eg:['💌','qEg',sent],ob:['✅','qOb',paid]}[f.k];
     b.replaceChildren(h('h3',{textContent:T2[0]+' '+s(T2[1])}),...T2[2]().filter(Boolean));b.setAttribute('aria-label',s(T2[1]));msg='';
