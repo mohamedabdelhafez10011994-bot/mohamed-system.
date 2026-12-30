@@ -734,3 +734,5 @@ details.plG>summary .plN{flex:none}details.plG>summary .plOt{min-width:0}details
 .cuBt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cuBt button{min-height:56px;font-weight:800;white-space:normal}.cuBk{border:2px solid var(--ok)}
 .cuBig{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;padding:12px 0}.cuBig b{font-size:24px}
 .cuR{border-bottom:1px solid var(--bd);padding:12px 0}.cuK{font-weight:700}.cuK.g{color:var(--pri)}.cuK.b{color:var(--ok)}.cuK.p{color:var(--bad)}.cuAc{margin-top:8px}.cuAc button{padding:8px 12px;font-size:13px}
+.cuTw{position:relative}.cuX{position:absolute;top:0;inset-inline-end:0;width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:0 10px 0 10px;background:rgba(0,0,0,.65);color:#fff}
+#cuH:empty{display:none}.cuE{padding:3px 10px;font-size:12px;min-height:0}

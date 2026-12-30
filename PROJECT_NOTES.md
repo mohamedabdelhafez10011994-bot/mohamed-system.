@@ -208,9 +208,15 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 
 ## v32 (2026-12-30) Custody page: photos and one number (custody.js)
 - MOHAMED's ask: upload invoice photos to the custody and type only a number, either "handed to the company" or "the company gave it back". Custody existed since v5 but was hidden as the third switch of Money flow; it is now its own tab `cu` in the accounts section and an item in "+". `go('cus')` leads there.
-- Same records: `ci-*` (invoice; handed = `deliv:true`, `dd`) and `cf-*` (money from the company). Photos: `aid`/`ct` first one, `im:[{id,ct}]` the rest, on both kinds; kept when a backup is restored (cxIm). "Still owed" = handed invoices minus money returned (WHCus.stat); it does not use the base amount and does not touch personal accounts.
+- Same records: `ci-*` (invoice; handed = `deliv:true`, `dd`) and `cf-*` (money from the company). Photos: `aid`/`ct` first one, `im:[{id,ct}]` the rest, on both kinds; kept when a backup is restored (cxIm). It does not touch personal accounts. The balance changed in v34.
 - The earlier card (base amount, invoice number, statements) is whole, folded under the new one.
 
 ## v33 (2026-12-30) A confirmed day that lost its record comes back
 - 4 Dec 2026 showed as "?" in the calendar: its attendance was in `sp.att` and its shift in the roster, but the `d-2026-12-04` record was gone. The two are saved separately, so one write can be lost (probably a reload of `sp` between them; not reproduced on his data).
 - `followRoster` (shift.js) now writes `sp` before the days, and puts back a past confirmed day whose record is missing (seen on two rounds, no leave on it, not wiped by "start from today" after it was confirmed).
+
+## v34 (2026-12-30) Custody: the float first, then his own money; photos kept at once
+- MOHAMED: the company gave him a fixed float (`cusBase`, editable on the page); whatever he pays above it is his own money. WHCus.stat uses cusStat: left = float + returned - invoices, own = what is above it. A hint under the amount shows the split before saving.
+- Rule: every photo he uploads must be kept. Photos are stored when picked, on a `ci-*` record with `dr:1` and amount 0 that waits for the number (survives closing, syncs). `dr` records are left out of sums, lists, statements and the Excel file.
+- Deleting an entry no longer deletes its photos (undo used to bring the entry back without them); only the ✕ on a waiting photo or in the old card does.
+- cloud.js flush: one file that fails to upload no longer blocks the files after it; it is tried again every 15 seconds.

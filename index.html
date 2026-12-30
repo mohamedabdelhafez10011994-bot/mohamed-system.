@@ -360,7 +360,7 @@ function photoEl(id,x){
 }
 function cusHTML(only){
   const s=cusStat(),R=(l,v,b)=>'<tr><td>'+(b?'<b>':'')+esc(l)+(b?'</b>':'')+'</td><td>'+(b?'<b>':'')+esc(v)+(b?'</b>':'')+'</td></tr>';
-  let ids=Object.keys(cinv).sort((a,b)=>cinv[a].date.localeCompare(cinv[b].date));if(only==='un')ids=ids.filter(i=>!cinv[i].deliv);
+  let ids=Object.keys(cinv).filter(i=>!cinv[i].dr).sort((a,b)=>cinv[a].date.localeCompare(cinv[b].date));if(only==='un')ids=ids.filter(i=>!cinv[i].deliv);
   const sum=ids.reduce((a,i)=>a+cinv[i].amt,0);
   const trs=Object.keys(cfund).sort((a,b)=>cfund[a].date.localeCompare(cfund[b].date));
   return '<div class="rp"><div class="rh"><div><div class="rt">'+esc(t('title'))+'</div><div class="rs">'+esc(t('stmtT'))+(only==='un'?' — '+esc(t('cusUnd')):'')+'</div></div><div class="rm">'+esc(t('gen'))+': '+esc(today())+'</div></div>'
@@ -371,9 +371,10 @@ function cusHTML(only){
    +'<div class="sg"><div>'+esc(t('sigE'))+'</div><div>'+esc(t('sigM'))+'</div></div></div>';
 }
 const cusBase=()=>P.cus==null?20:(+P.cus||0);
-function cusStat(){let f=cusBase(),s=0,dl=0,nd=0,n=0;Object.values(cfund).forEach(x=>{f+=x.amt;});Object.values(cinv).forEach(x=>{s+=x.amt;n++;if(x.deliv){dl+=x.amt;nd++;}});return {funds:f,spent:s,left:Math.max(0,f-s),pers:Math.max(0,s-f),dl:dl,nd:nd,n:n,un:s-dl};}
+function cusStat(){let f=cusBase(),s=0,dl=0,nd=0,n=0;Object.values(cfund).forEach(x=>{f+=x.amt;});Object.values(cinv).forEach(x=>{if(x.dr)return;s+=x.amt;n++;if(x.deliv){dl+=x.amt;nd++;}});return {funds:f,spent:s,left:Math.max(0,f-s),pers:Math.max(0,s-f),dl:dl,nd:nd,n:n,un:s-dl};}
 async function saveCx(id,x,kind){const mp=kind==='ci'?cinv:cfund;mp[id]=x;renderAll();try{if(col)await col.doc(id).set(Object.assign({kind:kind},x));else saveLocal();}catch(e){setStatus('saveerr','bad');}}
-async function delCx(id,kind){const old=(kind==='ci'?cinv:cfund)[id];if(old&&old.aid){try{const A=await claude.use('assets');if(A)await A.delete(old.aid);}catch(e){}}delete (kind==='ci'?cinv:cfund)[id];renderAll();try{if(col)await col.doc(id).delete();else saveLocal();}catch(e){setStatus('saveerr','bad');}}
+// the photos stay stored, so undo brings them back too
+async function delCx(id,kind){delete (kind==='ci'?cinv:cfund)[id];renderAll();try{if(col)await col.doc(id).delete();else saveLocal();}catch(e){setStatus('saveerr','bad');}}
 let ivf={date:today(),no:'',note:'',amt:''},tff={date:today(),amt:'',note:''};
 // more photos of a custody entry, kept when a backup is restored
 function cxIm(x,to){const a=(Array.isArray(x.im)?x.im:[]).filter(i=>i&&/^[0-9a-f]{32}$/.test(i.id||'')).slice(0,40).map(i=>({id:i.id,ct:i.ct==='application/pdf'?'application/pdf':'image'}));if(a.length)to.im=a;}
@@ -381,7 +382,7 @@ const nid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)
 function renderCus(){
   const c=$('#cusCard');if(!c)return;
   const s=cusStat(),sm=(l,v,cl)=>h('div',{class:'sum'},h('span',{textContent:l}),h('b',{class:cl||'',textContent:money(v)})),ie=h('span',{class:'warn',id:'ierr'}),te=h('span',{class:'warn'});
-  const inv=Object.keys(cinv).sort((a,b)=>cinv[b].date.localeCompare(cinv[a].date)||b.localeCompare(a)),trs=Object.keys(cfund).sort((a,b)=>cfund[b].date.localeCompare(cfund[a].date));
+  const inv=Object.keys(cinv).filter(i=>!cinv[i].dr).sort((a,b)=>cinv[b].date.localeCompare(cinv[a].date)||b.localeCompare(a)),trs=Object.keys(cfund).sort((a,b)=>cfund[b].date.localeCompare(cfund[a].date));
   const invRow=id=>{const x=cinv[id];return h('div',{class:'xi'},h('div',{class:'xh',style:'cursor:default;flex-wrap:wrap;gap:8px'},
     h('input',{type:'checkbox',checked:!!x.deliv,style:'width:20px;height:20px',title:t('cusDelvd'),onchange:()=>{const k=Object.assign({},x);k.deliv=!x.deliv;k.dd=k.deliv?today():'';saveCx(id,k,'ci');}}),
     h('span',{class:'tag',textContent:x.date.slice(5)}),h('span',{textContent:(x.no?'#'+x.no+' ':'')+(x.note||''),style:'flex:1;min-width:100px'}),
@@ -1381,7 +1382,7 @@ function cleanBk(o){
   if(Array.isArray(o.tpl))c.tpl=o.tpl.filter(x=>x&&typeof x.n==='string'&&Array.isArray(x.p)).slice(0,12).map(x=>({n:x.n.slice(0,30),p:x.p.filter(q=>q&&typeof q.i==='number'&&typeof q.o==='number').map(q=>({i:q.i,o:q.o}))})).filter(x=>x.p.length);
   c.exps={};c.cinv={};c.cfund={};c.mny={};
   Object.keys(o.exps||{}).forEach(id=>{const x=o.exps[id];if(/^e-[0-9a-z]+$/.test(id)&&x&&typeof x.title==='string'&&typeof x.amt==='number'){const e={title:x.title.slice(0,80),cat:['inst','commit','home','daily'].indexOf(x.cat)>=0?x.cat:'other',amt:x.amt,rec:!!x.rec,note:String(x.note||'').slice(0,200),paid:{},cd:DRE.test(x.cd||'')?x.cd:''};if(x.rec){e.day=Math.min(31,Math.max(1,+x.day||1));e.sm=/^\d{4}-\d{2}$/.test(x.sm||'')?x.sm:'';if(/^\d{4}-\d{2}$/.test(x.em||''))e.em=x.em;}else e.date=DRE.test(x.date||'')?x.date:'';if(/^m-[0-9a-z]+$/.test(x.acc||''))e.acc=x.acc;if(x.loc==='eg'||x.loc==='om')e.loc=x.loc;if(x.fam)e.fam=1;if(typeof x.eco==='number'&&x.eco>=0)e.eco=x.eco;if(x.eg>0)e.eg=+x.eg;if(x.lo>0)e.lo=+x.lo;if(x.ev>1&&x.ev<=12)e.ev=Math.round(x.ev);Object.keys(x.paid||{}).forEach(k=>{if((k==='o'||/^\d{4}-\d{2}$/.test(k))&&DRE.test(x.paid[k]||''))e.paid[k]=x.paid[k];});c.exps[id]=e;}});
-  Object.keys(o.cinv||{}).forEach(id=>{const x=o.cinv[id];if(/^ci-[0-9a-z]+$/.test(id)&&x&&DRE.test(x.date||'')&&typeof x.amt==='number')c.cinv[id]={date:x.date,no:String(x.no||'').slice(0,30),note:String(x.note||'').slice(0,120),amt:x.amt,deliv:!!x.deliv,dd:DRE.test(x.dd||'')?x.dd:'',aid:/^[0-9a-f]{32}$/.test(x.aid||'')?x.aid:'',ct:x.ct==='application/pdf'?'application/pdf':(x.aid?'image':'')};cxIm(x,c.cinv[id]);});
+  Object.keys(o.cinv||{}).forEach(id=>{const x=o.cinv[id];if(/^ci-[0-9a-z]+$/.test(id)&&x&&DRE.test(x.date||'')&&typeof x.amt==='number')c.cinv[id]={date:x.date,no:String(x.no||'').slice(0,30),note:String(x.note||'').slice(0,120),amt:x.amt,deliv:!!x.deliv,dd:DRE.test(x.dd||'')?x.dd:'',aid:/^[0-9a-f]{32}$/.test(x.aid||'')?x.aid:'',ct:x.ct==='application/pdf'?'application/pdf':(x.aid?'image':'')};cxIm(x,c.cinv[id]);if(x.dr)c.cinv[id].dr=1;});
   Object.keys(o.cfund||{}).forEach(id=>{const x=o.cfund[id];if(/^cf-[0-9a-z]+$/.test(id)&&x&&DRE.test(x.date||'')&&typeof x.amt==='number'){c.cfund[id]={date:x.date,amt:x.amt,note:String(x.note||'').slice(0,120)};if(/^[0-9a-f]{32}$/.test(x.aid||'')){c.cfund[id].aid=x.aid;c.cfund[id].ct=x.ct==='application/pdf'?'application/pdf':'image';}cxIm(x,c.cfund[id]);}});
   Object.keys(o.mny||{}).forEach(id=>{const q=cleanM(id,o.mny[id]);if(q)c.mny[id]=q;});
   return c;
@@ -1655,7 +1656,7 @@ function shData(){
   const cm=today().slice(0,7),d7=[['الاسم','الفئة','المبلغ','النوع','يوم الاستحقاق / التاريخ','من شهر','الحالة (الشهر الحالي)','تاريخ الدفع','ملاحظة']];
   Object.keys(exps).sort().forEach(id=>{const e=exps[id],pd=e.rec?(e.paid||{})[cm]||'':(e.paid||{}).o||'';d7.push([e.title,catL(e.cat),e.amt,e.rec?'شهري':'مرة واحدة',e.rec?e.day:(e.date||''),e.rec?(e.sm||''):'',pd?'مدفوع':'لم يُدفع',pd,e.note||'']);});o['المصروفات']=d7;
   const d8=[['التاريخ','رقم الفاتورة','البيان','المبلغ','اتسلمت؟','تاريخ التسليم']];
-  Object.values(cinv).sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>d8.push([x.date,x.no||'',x.note||'',x.amt,x.deliv?'نعم':'لا',x.dd||'']));o['فواتير العهدة']=d8;
+  Object.values(cinv).filter(x=>!x.dr).sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>d8.push([x.date,x.no||'',x.note||'',x.amt,x.deliv?'نعم':'لا',x.dd||'']));o['فواتير العهدة']=d8;
   const d9=[['التاريخ','المبلغ','ملاحظة'],['—',cusBase(),'العهدة الأساسية']];
   Object.values(cfund).sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>d9.push([x.date,x.amt,x.note||'']));o['تحويلات العهدة']=d9;
   const y0=new Date().getFullYear(),d10=[['الشهر','أيام العمل','الساعات','أوفر تايم (ساعات)','المستحق','المصروفات','المدفوع','الصافي بعد المصروفات']];

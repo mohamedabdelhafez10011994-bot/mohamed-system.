@@ -187,7 +187,7 @@
     if(!sb||!uid||offlineMode||!fresh)return; /* nothing goes up before the first read of the cloud */
     if(flushing){again=true;return;}
     flushing=true;again=false;
-    let failed=false;
+    let failed=false,ferr=null;
     try{
       if(!pending()){setSt('ok');return;}
       setSt('syncing');
@@ -211,6 +211,8 @@
       for(const k of Object.keys(queue)){
         if(k.indexOf('b:')!==0)continue;
         const id=k.slice(2),q=queue[k];
+        /* one file that fails must not hold back the others: go on, and try it again later */
+        try{
         if(q.op==='set'){
           const o=await idb('blobs','readonly',s=>s.get(id));
           if(o&&o.blob){const r=await sb.storage.from('files').upload(uid+'/'+id,o.blob,{contentType:o.type||'application/octet-stream',upsert:true});if(r.error)throw r.error;}
@@ -218,7 +220,9 @@
           const r=await sb.storage.from('files').remove([uid+'/'+id]);if(r.error)throw r.error;
         }
         if(queue[k]===q){delete queue[k];await idb('queue','readwrite',s=>s.delete(k));}
+        }catch(e){ferr=e||new Error('file');}
       }
+      if(ferr)throw ferr;
       setSt('ok');lastErr='';
     }catch(e){
       failed=true;noteErr(e);setSt(navigator.onLine===false?'offline':'error');
