@@ -191,3 +191,9 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Moving out: rows for "Add commission entries > Paste or import": `RNT-1048,type,category,days,rate,charge[,notes]`. Only `rental` and `baby_seat` are names the system itself shows; the others are guesses, editable in the sheet, and confirmed when he presses "pasted and saved". Finished / Paid are tick boxes there, not columns. RES numbers cannot be pasted.
 - Work system lists: types Cross Boarder (UAE), Out of Zone, Seniour Driver, WIFI, Young Driver, Rental, Upgrade, Baby Seat, Additional Driver, Full Coverage; categories Haval, Jeep, Pajero, PATROL, Sportage.
 - A rental can be saved with no commission amount (the system works it out); the next photo fills it.
+
+## v30 (2026-12-30) One entry per obligation
+- Cause of the doubled phone bill: the first plan link matched his own phone entry (same amount) and kept it; the next link had a new amount, matching was by equal amount only, so a second entry was added beside it.
+- Now a refreshed plan (`fin.re`) looks for a similar own entry (same place, close amount, a shared meaningful word; phone words count as one) and that entry gives way (`giveWay`): months before the new start stay on the old entry, months ticked later move to the new one.
+- `fin.exp[].one` = words. The obligation must stand alone, any other entry in the same place with one of these words and a close amount gives way.
+- Plan page: a "may be the same obligation" box (dups/dupBox) with keep one / they differ (`PL.nd`).
