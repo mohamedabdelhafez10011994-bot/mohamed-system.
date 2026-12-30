@@ -210,3 +210,7 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - MOHAMED's ask: upload invoice photos to the custody and type only a number, either "handed to the company" or "the company gave it back". Custody existed since v5 but was hidden as the third switch of Money flow; it is now its own tab `cu` in the accounts section and an item in "+". `go('cus')` leads there.
 - Same records: `ci-*` (invoice; handed = `deliv:true`, `dd`) and `cf-*` (money from the company). Photos: `aid`/`ct` first one, `im:[{id,ct}]` the rest, on both kinds; kept when a backup is restored (cxIm). "Still owed" = handed invoices minus money returned (WHCus.stat); it does not use the base amount and does not touch personal accounts.
 - The earlier card (base amount, invoice number, statements) is whole, folded under the new one.
+
+## v33 (2026-12-30) A confirmed day that lost its record comes back
+- 4 Dec 2026 showed as "?" in the calendar: its attendance was in `sp.att` and its shift in the roster, but the `d-2026-12-04` record was gone. The two are saved separately, so one write can be lost (probably a reload of `sp` between them; not reproduced on his data).
+- `followRoster` (shift.js) now writes `sp` before the days, and puts back a past confirmed day whose record is missing (seen on two rounds, no leave on it, not wiped by "start from today" after it was confirmed).

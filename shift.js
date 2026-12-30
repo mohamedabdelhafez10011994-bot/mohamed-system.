@@ -152,13 +152,20 @@
     if(cur!==JSON.stringify(ps)||!realDay(d))await save(d,ps);
   }
   // a confirmed day that followed the roster moves with it when the roster changes
+  const gone={};
   async function followRoster(){
-    let ch=false;
-    for(const d of Object.keys(SP.att)){const a=SP.att[d];if(a.ab||(a.p&&a.p.length))continue;const pl=planOf(d);if(!pl)continue;
+    let ch=false;const fix=[],td=today();
+    for(const d of Object.keys(SP.att)){const a=SP.att[d];
+      /* attendance kept in "sp" while the day's own record is missing (the two are saved apart, one write can be lost): put the day back.
+         Seen missing on two rounds first; never a leave day, nor days wiped by "start from today" after they were confirmed. */
+      if(!a.ab&&d<td&&!realDay(d)&&!leaves[d]&&piecesFor(d)&&(!P.startDate||d>=P.startDate||(a.at&&ymd(new Date(a.at))>P.startDate))){gone[d]=(gone[d]||0)+1;if(gone[d]>=2){delete gone[d];fix.push(d);}}else delete gone[d];
+      if(a.ab||(a.p&&a.p.length))continue;const pl=planOf(d);if(!pl)continue;
       // a day counted "as rostered" that the roster now shows as off was not worked
-      if(pl.off){if(a.src==='sp'){delete SP.att[d];ch=true;if(realDay(d))await save(d,[]);}continue;}
-      if(a.sg!==plSig(pl)){a.sg=plSig(pl);ch=true;await applyAtt(d);}}
+      if(pl.off){if(a.src==='sp'){delete SP.att[d];ch=true;fix.push(d);}continue;}
+      if(a.sg!==plSig(pl)){a.sg=plSig(pl);ch=true;fix.push(d);}}
+    // "sp" is written before the days, so a reload in between cannot bring back the old answer
     if(ch)await spSave();
+    for(const d of fix){if(SP.att[d])await applyAtt(d);else if(realDay(d))await save(d,[]);}
   }
   /* day edits made in the calendar: src 'man', pv = what was there before (to undo the edit) */
   window.WHDayAtt={
