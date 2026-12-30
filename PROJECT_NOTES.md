@@ -191,3 +191,8 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Moving out: rows for "Add commission entries > Paste or import": `RNT-1048,type,category,days,rate,charge[,notes]`. Only `rental` and `baby_seat` are names the system itself shows; the others are guesses, editable in the sheet, and confirmed when he presses "pasted and saved". Finished / Paid are tick boxes there, not columns. RES numbers cannot be pasted.
 - Work system lists: types Cross Boarder (UAE), Out of Zone, Seniour Driver, WIFI, Young Driver, Rental, Upgrade, Baby Seat, Additional Driver, Full Coverage; categories Haval, Jeep, Pajero, PATROL, Sportage.
 - A rental can be saved with no commission amount (the system works it out); the next photo fills it.
+
+## v31 (2026-12-30) After-midnight work linked to its request, roster weeks start on Saturday
+- A request for work after midnight can carry the date of the next day (shift of the 10th, request dated the 11th, 00:10-01:15). review.js `covered` and shift.js `outP` compare real clock times with the day before and after, so it is not shown as uncounted and not added twice to the hours worked.
+- `FP0` (review.js): the fingerprint machine was not working 1-11 Dec 2026, so missing days or punches before the 12th are not flagged. Rows that exist are still checked for uncounted time.
+- rosterparse.js: `ws` is always the Saturday of the week, also for a photo that starts on another day (old entries are shown under their Saturday by rsLoad). A day name OCR missed between two others gets its column back; before, every later day moved by one. Photos of the same week show when they were uploaded; none is deleted.

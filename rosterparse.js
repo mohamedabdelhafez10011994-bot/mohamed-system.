@@ -7,6 +7,8 @@
   const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d);};
   const toMin=(t,ap)=>{const m=t.match(/^(\d{1,2}):(\d{2})$/);if(!m)return null;let h=+m[1];const mi=+m[2];if(h>12||mi>59)return null;h=h%12;if(/^p/i.test(ap))h+=12;return h*60+mi;};
+  // the work system's week starts on Saturday, also when the photo shows only a part of it
+  const satOf=s=>addDays(s,-((new Date(s+'T12:00:00').getDay()+1)%7));
   const cx=w=>(w.x0+w.x1)/2;
   const clean=s=>String(s||'').trim();
 
@@ -41,6 +43,12 @@
     heads=heads.filter(w=>Math.abs(w.y0-topY)<40);
     const seen={};heads=heads.filter(w=>{const k=w.text.toUpperCase();if(seen[k])return false;seen[k]=1;return true;}).sort((a,b)=>cx(a)-cx(b));
     if(heads.length<3)return {ok:false,error:'headers',days:[],warnings:warnings};
+    // a day name the reader missed between two others: put its column back, or every day after it would move
+    {const dw=w=>DAY[w.text.toUpperCase()],full=[heads[0]];
+      for(let i=1;i<heads.length;i++){const a=heads[i-1],b=heads[i],n=(dw(b)-dw(a)+7)%7;
+        for(let k=1;k<n;k++){const c=cx(a)+(cx(b)-cx(a))*k/n,nm=Object.keys(DAY).find(x=>DAY[x]===(dw(a)+k)%7);full.push({text:nm,x0:c-10,x1:c+10,y0:a.y0,y1:a.y1});}
+        full.push(b);}
+      if(full.length<=7)heads=full;}
     const centers=heads.map(cx),gaps=[];for(let i=1;i<centers.length;i++)gaps.push(centers[i]-centers[i-1]);
     const avg=gaps.reduce((a,b)=>a+b,0)/gaps.length;
     const bounds=centers.map((c,i)=>({lo:i===0?c-avg/2:(centers[i-1]+c)/2,hi:i===centers.length-1?c+avg/2:(c+centers[i+1])/2}));
@@ -130,7 +138,7 @@
     });
     if(th!=null)totalMin=th*60+tm;if(oh!=null)otMin=oh*60+om;
     const parsedMin=out.reduce((a,d)=>a+d.p.reduce((x,y)=>x+y.o-y.i,0),0);
-    return {ok:true,days:out,ws:out[0].date,cols:cols.length,totalMin:totalMin,otMin:otMin,parsedMin:parsedMin,before:before,warnings:warnings};
+    return {ok:true,days:out,ws:satOf(out[0].date),cols:cols.length,totalMin:totalMin,otMin:otMin,parsedMin:parsedMin,before:before,warnings:warnings};
   }
   const api={parse:parse};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RosterParse=api;

@@ -213,7 +213,10 @@
     // a "from my attendance" item is already inside the day's punches
     const inP=x=>x.lk||(x.fa&&SP.att[x.d]&&SP.att[x.d].p&&realDay(x.d));
     // with the fingerprint saved, only the part of an item outside the punches is added to the hours worked
-    const outP=x=>{const a=SP.att[x.d],m=+x.m||0;if(!a||!a.fp||!a.p||!realDay(x.d))return inP(x)?0:m;if(x.i==null||x.o==null)return x.fa?0:m;
+    const outP=x=>{const a=SP.att[x.d];let m=+x.m||0;
+      // a request dated the next day for work after midnight is already in the punches of the day before
+      if(x.i!=null&&x.o!=null)[-1,1].forEach(n=>{const e=addD(x.d,n),b=SP.att[e];if(!b||!b.fp||!b.p||!realDay(e))return;days[e].forEach(q=>{if(q.o!=null)m-=Math.max(0,Math.min(q.o,x.o-n*1440)-Math.max(q.i,x.i-n*1440));});});
+      if(m<=0)return 0;if(!a||!a.fp||!a.p||!realDay(x.d))return inP(x)?0:m;if(x.i==null||x.o==null)return x.fa?0:m;
       let inside=0;days[x.d].forEach(q=>{if(q.o!=null)[-1440,0,1440].forEach(k=>{inside+=Math.max(0,Math.min(q.o,x.o+k)-Math.max(q.i,x.i+k));});});return Math.max(0,m-inside);};
     const xWork=ok.filter(x=>x.k!=='back').reduce((t,x)=>t+outP(x),0);
     const pend=sum(xs.filter(x=>(x.st==='wait'||x.st==='todo')&&x.k!=='back'));
@@ -765,7 +768,7 @@
     const cl=c=>(CATS().find(k=>k[0]===c)||['',c])[1],by={};
     const put=(m,x)=>{(by[m]=by[m]||[]).push(x);};
     SP.img.forEach(x=>put(imgM(x),x));
-    ((RSx()&&RSx().weeks)||[]).forEach(w=>{if(!w.img||SP.img.some(x=>x.c==='r'&&(x.rw||x.ws)===w.ws))return;put(topMonth(Array.from({length:7},(_,i)=>addD(w.ws,i))),{id:w.img,c:'r',at:w.at,ro:1});});
+    ((RSx()&&RSx().weeks)||[]).forEach(w=>{if(!w.img||SP.img.some(x=>x.c==='r'&&WHRS.sat(x.rw||x.ws)===WHRS.sat(w.ws)))return;put(topMonth(Array.from({length:7},(_,i)=>addD(w.ws,i))),{id:w.img,c:'r',at:w.at,ro:1});});
     const cur=today().slice(0,7);if(!by[cur])by[cur]=[];
     const tile=x=>{const im=h('img',{alt:cl(x.c),loading:'lazy'});WHRS.img(x.id).then(u=>{if(u)im.src=u;}).catch(()=>{});im.onclick=()=>{if(im.src)gView(im.src);};
       const at=x.at?ymd(new Date(x.at)):'';

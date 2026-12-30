@@ -79,7 +79,7 @@
     nRost:'جدول الدوام',
     rsT:'جدول الدوام الأسبوعي',rsSub:'ارفع صورة الجدول اللي بينزل على السيستم، وهتتحفظ على حسابك وعلى الدرايف. اكتب مواعيد الأسبوع جنبها عشان التطبيق يفكّرك.',
     rsWk:'بداية الأسبوع',rsPick:'اختار الصورة',rsUp:'احفظ الصورة',rsBusy:'بنحفظ الصورة…',rsSaved:'الصورة اتحفظت ✓',rsNoImg:'اختار صورة الأول',rsBad:'مقدرناش نقرا الصورة',
-    rsList:'الجداول المحفوظة',rsNone:'لسه مفيش جداول محفوظة',rsView:'عرض',rsDel:'حذف',rsEdit:'المواعيد',rsHasPlan:'مواعيد مكتوبة',rsNoPlan:'من غير مواعيد',
+    rsList:'الجداول المحفوظة',rsUpAt:'اترفعت {d}',rsNone:'لسه مفيش جداول محفوظة',rsView:'عرض',rsDel:'حذف',rsEdit:'المواعيد',rsHasPlan:'مواعيد مكتوبة',rsNoPlan:'من غير مواعيد',
     rsPlanT:'مواعيد أسبوع',rsWork:'دوام',rsOff:'راحة',rsAdd:'+ فترة',rsSavePlan:'احفظ المواعيد',rsPlanOk:'اتحفظت ✓',rsClose:'إغلاق',
     rsPaste:'لصق مواعيد جاهزة',rsPasteH:'سطر لكل يوم، مثال:\n2026-12-16 09:00 18:00\n2026-12-17 راحة\n2026-12-18 08:00 12:00 16:00 20:00',rsPasteB:'طبّق',rsPasteN:'اتقرا {n} يوم ✓',rsPasteE:'مفيش سطور مفهومة',
     rsRead:'مفيش قراءة تلقائية للصورة جوه التطبيق. لو عايز، ابعتلي الصورة في المحادثة وأنا أكتبلك المواعيد جاهزة تلصقها هنا.',
@@ -94,7 +94,7 @@
     nRost:'Work schedule',
     rsT:'Weekly work schedule',rsSub:'Upload the photo of the schedule from the work system. It is saved on your account and Drive. Type the week times next to it so the app can remind you.',
     rsWk:'Week starts on',rsPick:'Choose photo',rsUp:'Save photo',rsBusy:'Saving the photo…',rsSaved:'Photo saved ✓',rsNoImg:'Choose a photo first',rsBad:'Could not read the photo',
-    rsList:'Saved schedules',rsNone:'No saved schedules yet',rsView:'View',rsDel:'Delete',rsEdit:'Times',rsHasPlan:'times entered',rsNoPlan:'no times yet',
+    rsList:'Saved schedules',rsUpAt:'uploaded {d}',rsNone:'No saved schedules yet',rsView:'View',rsDel:'Delete',rsEdit:'Times',rsHasPlan:'times entered',rsNoPlan:'no times yet',
     rsPlanT:'Week times',rsWork:'Work',rsOff:'Off',rsAdd:'+ Period',rsSavePlan:'Save times',rsPlanOk:'Saved ✓',rsClose:'Close',
     rsPaste:'Paste ready-made times',rsPasteH:'One line per day, for example:\n2026-12-16 09:00 18:00\n2026-12-17 off\n2026-12-18 08:00 12:00 16:00 20:00',rsPasteB:'Apply',rsPasteN:'Read {n} day(s) ✓',rsPasteE:'No readable lines',
     rsRead:'The app cannot read the photo automatically. If you want, send me the photo in the chat and I will write the times for you to paste here.',
@@ -661,13 +661,15 @@
   let RS={weeks:[],plan:{}},rsNotes=[],rsSel=null,rsDraft=null,rsMsg='',rsFile=null,rsBusyF=false,rsWsPick=null;
   const urlCache={};
   let rsSeen=false; // the account's own schedule has been read on this page load
-  async function rsLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('roster').get();if(syncAt>0)rsSeen=true;if(!g.exists)return false;const d=g.data()||{},n={weeks:d.weeks||[],plan:d.plan||{}};if(JSON.stringify(n)===JSON.stringify(RS))return false;RS=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
+  async function rsLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('roster').get();if(syncAt>0)rsSeen=true;if(!g.exists)return false;const d=g.data()||{},n={weeks:(d.weeks||[]).map(w=>Object.assign({},w,{ws:satOf(w.ws)})),plan:d.plan||{}};if(JSON.stringify(n)===JSON.stringify(RS))return false;RS=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
   async function rsSave(){
     // never write over a schedule that was not read yet: add this page's changes to what is stored
     if(!rsSeen)try{const g=await col.doc('roster').get();if(g.exists){const d=g.data()||{};RS.plan=Object.assign({},JSON.parse(JSON.stringify(d.plan||{})),RS.plan);
       (d.weeks||[]).forEach(w=>{if(!RS.weeks.some(x=>x.ws===w.ws))RS.weeks.push(JSON.parse(JSON.stringify(w)));});}}catch(e){}
     try{await col.doc('roster').set(RS);}catch(e){}try{rsSpread();}catch(e){}}
   const wsOf=d=>weekStart(d);
+  // the work system's week starts on Saturday: a photo that shows only a part of the week is still kept under that week
+  const satOf=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return d;return addD(d,-((new Date(d+'T12:00:00').getDay()+1)%7));};
   const planOf2=d=>RS.plan[d]||null;
   const hasRoster=k=>RS.weeks.some(w=>w.ws===k)||Array.from({length:7},(_,i)=>addD(k,i)).some(d=>RS.plan[d]);
   function shrink(file){return new Promise((res,rej)=>{
@@ -784,7 +786,7 @@
       r.days.forEach(d=>{const pl=RS.plan[d.date];if(!pl||pl.off)return;if(d.k)pl.k=d.k;});
       // the part of the previous day's shift that continues into this week's first day
       if(r.before&&r.before.length){
-        const pd=addD(ws,-1),pl=RS.plan[pd];
+        const pd=addD(r.days[0].date,-1),pl=RS.plan[pd];
         if(pl&&!pl.off){const m=(pl.p||[]).slice();r.before.forEach(x=>{if(!m.some(q=>q.i===x.i&&q.o===x.o))m.push(x);});m.sort((x,y)=>x.i-y.i);
           const mm=[];m.forEach(x=>{const l=mm[mm.length-1];if(l&&x.i<=l.o)l.o=Math.max(l.o,x.o);else mm.push({i:x.i,o:x.o});});
           if(sig({p:mm})!==sig(pl)){const hist=(pl.hist||[]);hist.unshift({off:0,p:pl.p||[],at:Date.now()});RS.plan[pd]={off:0,p:mm,hist:hist.slice(0,5),chg:Date.now()};if(pl.k)RS.plan[pd].k=pl.k;notes.push(s('rsPrevAdded',{d:pd}));}}
@@ -846,7 +848,7 @@
       const im=h('img',{alt:''});imgUrl(w.img).then(u=>{if(u)im.src=u;});
       im.onclick=async()=>{const u=await imgUrl(w.img);if(!u)return;const v=h('div',{id:'rsView',onclick:()=>v.remove()},h('img',{src:u}),h('button',{class:'pri',textContent:s('rsClose')}));document.body.append(v);};
       const hp=Array.from({length:7},(_,i)=>addD(w.ws,i)).some(d=>RS.plan[d]);
-      list.append(h('div',{class:'rsi'},im,h('div',{class:'rsm'},h('b',{textContent:w.ws+' → '+addD(w.ws,6)}),h('div',{class:'sub',textContent:hp?s('rsHasPlan'):s('rsNoPlan')})),
+      list.append(h('div',{class:'rsi'},im,h('div',{class:'rsm'},h('b',{textContent:w.ws+' → '+addD(w.ws,6)}),h('div',{class:'sub',textContent:(hp?s('rsHasPlan'):s('rsNoPlan'))+(w.at&&RS.weeks.filter(x=>x.ws===w.ws).length>1?' • '+s('rsUpAt',{d:new Date(w.at).toLocaleString(t('loc2'),{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}):'')})),
         h('div',{class:'row'},h('button',{textContent:s('rsEdit'),onclick:()=>{rsSel=w.ws;rsDraft=null;renderRost();}}),h('button',{textContent:s('rsReread'),onclick:async()=>{if(rsBusyF)return;rsBusyF=true;try{const b=await blobOf(w.img);if(!b)throw new Error('img');await rsRead(w,b,null);}catch(e){rsMsg=s('rsReadFail');rsBusyF=false;renderRost();}}}),h('button',{textContent:s('rsDel'),onclick:ev=>cf2(ev.currentTarget,async()=>{try{const a=await claude.use('assets');await a.delete(w.img);}catch(e){}RS.weeks=RS.weeks.filter(x=>x!==w);if(rsSel===w.ws)rsSel=null;await rsSave();renderRost();renderRsBar();})}))));
     });
     kids.push(list);
@@ -931,7 +933,7 @@
   const isOff0=isOff;
   isOff=function(d){const p=RS.plan[d];if(p)return !!p.off||isMarked(d)||!!(leaves[d]&&leaves[d].type==='holiday');return isOff0(d);};
   window.WHPlan=d=>RS.plan[d]||null;
-  window.WHRS={get:()=>RS,save:()=>rsSave(),load:async()=>{await rsLoad();return rsSeen;},rescue:()=>rsRescue(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),ocrLines:(f,b,lg)=>ocrLines(f,b,lg),run:(f,ws)=>rsRun(f,ws),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
+  window.WHRS={get:()=>RS,sat:d=>satOf(d),save:()=>rsSave(),load:async()=>{await rsLoad();return rsSeen;},rescue:()=>rsRescue(),apply:l=>applyDays(l),img:id=>imgUrl(id),shrink:f=>shrink(f),ocr:f=>ocrWords(f),ocrLines:(f,b,lg)=>ocrLines(f,b,lg),run:(f,ws)=>rsRun(f,ws),redraw:()=>{try{rsDraft=null;renderRost();renderRsBar();}catch(e){}}};
   window.WHPlanTxt=p=>fmtP(p);
   let rsSigAll='';
   function rsSpread(){const g=JSON.stringify(RS.plan);if(g===rsSigAll)return;rsSigAll=g;try{renderAll();}catch(e){}}

@@ -48,9 +48,15 @@
   const fpDays=mk=>[...new Set(Object.values(SP().fp).map(f=>f.d).filter(d=>d.slice(0,7)===mk))].sort();
 
   /* ---------- time on the fingerprint that no extra-time item covers ---------- */
+  // his fingerprint counts from this day: the machine was not working from 1 to 11 December 2026
+  const FP0='2026-12-12';
   function covered(d,i,o){
+    // work after midnight belongs to the day the shift began, but a request for it can carry the date of the next day:
+    // on the day before or after, the clock times must meet on the same real night
+    const near=x=>{const n=diffD(d,x.d)*1440;if(Math.abs(n)!==1440)return false;
+      return x.i!=null&&x.o!=null?Math.min(o,x.o+n)-Math.max(i,x.i+n)>0:(n>0&&i>=1440&&x.k!=='air'&&Math.abs((+x.m||0)-(o-i))<=2);};
     const m=o-i,hit=x=>[-1440,0,1440].some(k=>Math.min(o,x.o+k)-Math.max(i,x.i+k)>0);
-    return Object.values(SP().xt).some(x=>x.d===d&&x.k!=='back'&&(x.i!=null&&x.o!=null?hit(x):(x.k!=='air'&&Math.abs((+x.m||0)-m)<=2)));
+    return Object.values(SP().xt).some(x=>x.k!=='back'&&(x.d===d?(x.i!=null&&x.o!=null?hit(x):(x.k!=='air'&&Math.abs((+x.m||0)-m)<=2)):near(x)));
   }
   function unclaimed(mk,withIg){
     const S=SP(),out=[],add=(id,d,kind,i,o)=>{if(o-i<grace()||covered(d,i,o)||(!withIg&&S.ig[id]))return;out.push({id:id,d:d,kind:kind,i:i,o:o,m:o-i,deep:bandsOf([{i:i,o:o}]).deep});};
@@ -85,10 +91,10 @@
     const fd=fpDays(mk),R=monthDates(mk).filter(d=>d<td&&planOf(d)&&!planOf(d).off&&(planOf(d).p||[]).length);
     const man=d=>(S.att[d]||{}).src==='man'||leaves[d];
     if(fd.length){
-      const miss=R.filter(d=>d>=fd[0]&&!man(d)&&fpRows(d).length<planOf(d).p.length);if(miss.length)put(s('kMiss',{x:list(miss.map(dd))}));
+      const miss=R.filter(d=>d>=fd[0]&&d>=FP0&&!man(d)&&fpRows(d).length<planOf(d).p.length);if(miss.length)put(s('kMiss',{x:list(miss.map(dd))}));
       const diff=fd.filter(d=>{const p=planOf(d),rs=fpRows(d);if(!p)return false;if(p.off||!(p.p||[]).length)return true;return rs.some(f=>!p.p.some(q=>q.i%1440===f.a%1440&&q.o%1440===f.b%1440));});if(diff.length)put(s('kRost',{x:list(diff.map(dd))}));
       const chk=fd.filter(d=>!man(d)&&fpRows(d).some(f=>f.chk));if(chk.length)put(s('kChk',{x:list(chk.map(dd))}),'no');
-      const pun=fd.filter(d=>d<td&&!man(d)&&fpRows(d).some(f=>f.st==='noin'||f.st==='noout'));if(pun.length)put(s('kPun',{x:list(pun.map(dd))}));
+      const pun=fd.filter(d=>d>=FP0&&d<td&&!man(d)&&fpRows(d).some(f=>f.st==='noin'||f.st==='noout'));if(pun.length)put(s('kPun',{x:list(pun.map(dd))}));
     }
     const unc=R.filter(d=>!realDay(d)&&!S.att[d]&&!leaves[d]);if(unc.length)put(s('kUnc',{n:unc.length,x:list(unc.map(dd))}));
     poDays(mk).forEach(([d,ts])=>{if(ts.length%2&&!S.ig[d+'_odd'])put(s('odd',{d:dd(d),t:t12(ts[ts.length-1])}));});
