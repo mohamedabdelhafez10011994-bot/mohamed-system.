@@ -79,7 +79,7 @@
     nRost:'جدول الدوام',
     rsT:'جدول الدوام الأسبوعي',rsSub:'ارفع صورة الجدول اللي بينزل على السيستم، وهتتحفظ على حسابك وعلى الدرايف. اكتب مواعيد الأسبوع جنبها عشان التطبيق يفكّرك.',
     rsWk:'بداية الأسبوع',rsPick:'اختار الصورة',rsUp:'احفظ الصورة',rsBusy:'بنحفظ الصورة…',rsSaved:'الصورة اتحفظت ✓',rsNoImg:'اختار صورة الأول',rsBad:'مقدرناش نقرا الصورة',
-    rsList:'الجداول المحفوظة',rsUpAt:'اترفعت {d}',rsNone:'لسه مفيش جداول محفوظة',rsView:'عرض',rsDel:'حذف',rsEdit:'المواعيد',rsHasPlan:'مواعيد مكتوبة',rsNoPlan:'من غير مواعيد',
+    rsList:'الجداول المحفوظة',rsUpAt:'اترفعت {d}',rsFixed:'صورة جدول كانت متسجلة على أسبوع {a} بالغلط، واتنقلت لأسبوعها الصح {b}',rsNone:'لسه مفيش جداول محفوظة',rsView:'عرض',rsDel:'حذف',rsEdit:'المواعيد',rsHasPlan:'مواعيد مكتوبة',rsNoPlan:'من غير مواعيد',
     rsPlanT:'مواعيد أسبوع',rsWork:'دوام',rsOff:'راحة',rsAdd:'+ فترة',rsSavePlan:'احفظ المواعيد',rsPlanOk:'اتحفظت ✓',rsClose:'إغلاق',
     rsPaste:'لصق مواعيد جاهزة',rsPasteH:'سطر لكل يوم، مثال:\n2026-12-16 09:00 18:00\n2026-12-17 راحة\n2026-12-18 08:00 12:00 16:00 20:00',rsPasteB:'طبّق',rsPasteN:'اتقرا {n} يوم ✓',rsPasteE:'مفيش سطور مفهومة',
     rsRead:'مفيش قراءة تلقائية للصورة جوه التطبيق. لو عايز، ابعتلي الصورة في المحادثة وأنا أكتبلك المواعيد جاهزة تلصقها هنا.',
@@ -94,7 +94,7 @@
     nRost:'Work schedule',
     rsT:'Weekly work schedule',rsSub:'Upload the photo of the schedule from the work system. It is saved on your account and Drive. Type the week times next to it so the app can remind you.',
     rsWk:'Week starts on',rsPick:'Choose photo',rsUp:'Save photo',rsBusy:'Saving the photo…',rsSaved:'Photo saved ✓',rsNoImg:'Choose a photo first',rsBad:'Could not read the photo',
-    rsList:'Saved schedules',rsUpAt:'uploaded {d}',rsNone:'No saved schedules yet',rsView:'View',rsDel:'Delete',rsEdit:'Times',rsHasPlan:'times entered',rsNoPlan:'no times yet',
+    rsList:'Saved schedules',rsUpAt:'uploaded {d}',rsFixed:'A schedule photo was saved under the week of {a} by mistake and moved to its real week {b}',rsNone:'No saved schedules yet',rsView:'View',rsDel:'Delete',rsEdit:'Times',rsHasPlan:'times entered',rsNoPlan:'no times yet',
     rsPlanT:'Week times',rsWork:'Work',rsOff:'Off',rsAdd:'+ Period',rsSavePlan:'Save times',rsPlanOk:'Saved ✓',rsClose:'Close',
     rsPaste:'Paste ready-made times',rsPasteH:'One line per day, for example:\n2026-12-16 09:00 18:00\n2026-12-17 off\n2026-12-18 08:00 12:00 16:00 20:00',rsPasteB:'Apply',rsPasteN:'Read {n} day(s) ✓',rsPasteE:'No readable lines',
     rsRead:'The app cannot read the photo automatically. If you want, send me the photo in the chat and I will write the times for you to paste here.',
@@ -661,7 +661,7 @@
   let RS={weeks:[],plan:{}},rsNotes=[],rsSel=null,rsDraft=null,rsMsg='',rsFile=null,rsBusyF=false,rsWsPick=null;
   const urlCache={};
   let rsSeen=false; // the account's own schedule has been read on this page load
-  async function rsLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('roster').get();if(syncAt>0)rsSeen=true;if(!g.exists)return false;const d=g.data()||{},n={weeks:(d.weeks||[]).map(w=>Object.assign({},w,{ws:satOf(w.ws)})),plan:d.plan||{}};if(JSON.stringify(n)===JSON.stringify(RS))return false;RS=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
+  async function rsLoad(){try{if(typeof col==='undefined'||!col)return false;const g=await col.doc('roster').get();if(syncAt>0)rsSeen=true;if(!g.exists)return false;const d=g.data()||{},n={weeks:(d.weeks||[]).map(w=>{const k=satOf(w.ws);return k===w.ws?w:Object.assign({},w,{ws:k,nz:w.nz||w.ws});}),plan:d.plan||{}};if(JSON.stringify(n)===JSON.stringify(RS))return false;RS=JSON.parse(JSON.stringify(n));return true;}catch(e){return false;}}
   async function rsSave(){
     // never write over a schedule that was not read yet: add this page's changes to what is stored
     if(!rsSeen)try{const g=await col.doc('roster').get();if(g.exists){const d=g.data()||{};RS.plan=Object.assign({},JSON.parse(JSON.stringify(d.plan||{})),RS.plan);
@@ -756,6 +756,14 @@
     });
     return ch;
   }
+  /* a photo never shows the part of its last day that runs after midnight (it is at the top of the next week's photo):
+     keep that part when it was already read from there */
+  function withCarry(list){
+    return list.map((d,i)=>{const pl=RS.plan[d.date];if(i<list.length-1||d.off||!d.p.length||new Date(d.date+'T12:00:00').getDay()!==5||!pl||pl.off)return d;
+      const p=d.p.map(q=>({i:q.i,o:q.o})),l=p[p.length-1];
+      (pl.p||[]).forEach(q=>{if(q.i>=1440&&q.i>l.o)p.push({i:q.i,o:q.o});else if(l.o===1440&&q.i<1440&&q.o>1440)l.o=q.o;});
+      return Object.assign({},d,{p:p});});
+  }
   async function rsRun(file,again){
     if(rsBusyF)return;if(!file){rsMsg=s('rsNoImg');renderRost();return;}
     rsBusyF=true;rsMsg=s('rsBusy');renderRost();
@@ -773,15 +781,15 @@
   }
   /* read a roster photo and put its days in the plan; pick = the week the person chose (or null) */
   async function rsRead(ent,file,pick){
-    let ws=ent.ws,notes=[],changes=[];
+    let ws=ent.ws,notes=[],changes=[],read=0;
     try{
       rsMsg=s('rsReading');renderRost();
       const words=await ocrWords(file),RP=window.RosterParse;
-      const r=RP.parse(words,{near:pick||today()});
+      const r=RP.parse(words,{near:pick||today(),pick:pick});
       if(!r.ok||!r.days.length)throw new Error('parse');
-      ws=r.ws;
+      ws=r.ws;read=1;
       if(pick&&wsOf(ws)!==pick)notes.push(s('rsWarnWk',{a:ws+' → '+addD(ws,6),b:pick+' → '+addD(pick,6)}));
-      changes=applyDays(r.days);
+      changes=applyDays(withCarry(r.days));
       // shift kind read from the card (call-in hours go to the balance, not to deep-night overtime)
       r.days.forEach(d=>{const pl=RS.plan[d.date];if(!pl||pl.off)return;if(d.k)pl.k=d.k;});
       // the part of the previous day's shift that continues into this week's first day
@@ -795,9 +803,41 @@
       r.days.forEach(d=>{if(d.missing)notes.push(d.date.slice(5)+': '+s('rsWarnMiss',{m:hrsTxt(d.missing)}));});
       rsMsg=s('rsReadOk',{n:r.days.filter(d=>d.off||d.p.length).length})+(changes.length?'  •  '+s('rsChgAlert',{d:changes.map(c=>c.date.slice(5)).join(SEPc())}):'  •  '+(RS.weeks.some(w=>w.ws===ws)?s('rsAllOk'):''));
     }catch(e){rsMsg=s('rsReadFail')+(e&&e.message&&e.message!=='parse'?' ('+e.message+')':'');}
-    ent.ws=ws;RS.weeks.sort((x,y)=>y.ws<x.ws?-1:(y.ws>x.ws?1:y.at-x.at));
+    if(read)ent.ok=1;ent.ws=ws;delete ent.nz;RS.weeks.sort((x,y)=>y.ws<x.ws?-1:(y.ws>x.ws?1:y.at-x.at));
     try{await rsSave();}catch(e){}
     rsNotes=notes;rsSel=ws;rsDraft=null;rsFile=null;rsBusyF=false;renderRost();renderRsBar();
+  }
+  /* photos saved before v31 under a wrong week: the reader took the nearest Saturday when it missed the first day number.
+     Read the suspicious ones again once, move the photo to its real week and take its shifts off the wrong days. Photos stay. */
+  const rsTried={};let rsFixing=false;
+  async function rsFix(){
+    if(rsFixing||rsBusyF||!rsSeen||(window.WHfresh&&!WHfresh())||!window.RosterParse)return;
+    const bad=RS.weeks.filter(w=>w.img&&!w.ok&&!rsTried[w.img]&&(w.nz||(w.at&&w.ws>satOf(ymd(new Date(w.at))))));if(!bad.length)return;
+    rsFixing=true;
+    try{for(const w0 of bad){
+      rsTried[w0.img]=1;
+      const b=await blobOf(w0.img);if(!b)continue;
+      let r=null;try{r=RosterParse.parse(await ocrWords(b),{near:ymd(new Date(w0.at||Date.now()))});}catch(e){continue;}
+      if(!r||!r.ok)continue;
+      // the schedule may have been loaded again meanwhile
+      const w=RS.weeks.find(x=>x.img===w0.img);if(!w)continue;
+      const was=w.nz||w.ws,d0=r.days[0].date;let moved=0;
+      if(was!==d0&&was!==r.ws){moved=1;
+        r.days.forEach((d,i)=>{const e=addD(was,i),pl=RS.plan[e];if(!pl||sig(pl)!==sig(d)||r.days.some(x=>x.date===e))return;
+          const hs=(pl.hist||[]).slice(),o=hs.shift(),mine=o&&(o.at||0)>=(w.at||0)&&(o.at||0)<(w.at||0)+9e5;
+          // back to what this photo replaced; a day it did not change, in a week that has its own photo, stays
+          if(mine)RS.plan[e]={off:o.off?1:0,p:o.p||[],hist:hs};else if(!o&&!RS.weeks.some(x=>x!==w&&x.ws===satOf(e)&&!x.nz))delete RS.plan[e];});
+        const pd=addD(was,-1),pl=RS.plan[pd],o=pl&&(pl.hist||[])[0];
+        if(o&&r.before.length&&!r.days.some(x=>x.date===pd)&&r.before.every(x=>(pl.p||[]).some(q=>q.i<=x.i&&q.o>=x.o)&&!(o.p||[]).some(q=>q.i<=x.i&&q.o>=x.o)))RS.plan[pd]=Object.assign({off:o.off?1:0,p:o.p||[],hist:pl.hist.slice(1)},pl.k?{k:pl.k}:{});
+        // its real days: only when no newer photo of that week was read, and never over a later change
+        const newer=RS.weeks.some(x=>x!==w&&x.ws===r.ws&&(x.at||0)>(w.at||0));
+        const ds=r.days.filter(d=>{const pl=RS.plan[d.date];return !pl||(!newer&&(pl.chg||0)<=(w.at||0));});
+        applyDays(withCarry(ds));ds.forEach(d=>{const pl=RS.plan[d.date];if(d.k&&pl&&!pl.off)pl.k=d.k;});
+        try{const S=window.WHSP&&WHSP.get(),x=S&&S.img.find(x=>x.c==='r'&&x.rw===was&&Math.abs((x.at||0)-(w.at||0))<9e5);if(x){x.rw=r.ws;x.m=d0.slice(0,7)===addD(r.ws,6).slice(0,7)?d0.slice(0,7):r.days[Math.floor((r.days.length-1)/2)].date.slice(0,7);await WHSP.save();}}catch(e){}}
+      w.ws=r.ws;delete w.nz;w.ok=1;RS.weeks.sort((x,y)=>y.ws<x.ws?-1:(y.ws>x.ws?1:y.at-x.at));await rsSave();
+      if(moved){rsNotes=rsNotes.concat(s('rsFixed',{a:was,b:r.ws}));rsDraft=null;try{renderRost();renderRsBar();renderAll();}catch(e){}}
+    }}catch(e){}
+    rsFixing=false;
   }
   function draftFor(ws){
     const d={};for(let i=0;i<7;i++){const dt=addD(ws,i),p=RS.plan[dt];d[dt]=p?JSON.parse(JSON.stringify(p)):{off:0,p:[]};}
@@ -1680,7 +1720,7 @@
   /* ================= start ================= */
   safe(mkQp)();safe(mkNavBtn)();safe(mountRost)();safe(mergeTabs)();safe(orderCards)();
   // read the schedule as soon as the account is ready, then follow changes from the other device (local read, cheap)
-  const rsTick=()=>{if(rsBusyF)return;return rsLoad().then(ch=>{if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
+  const rsTick=()=>{if(rsBusyF)return;return rsLoad().then(ch=>{setTimeout(rsFix,1500);if(!ch)return;try{rsDraft=null;renderRost();renderRsBar();rsSpread();}catch(e){}});};
   rsTick();setInterval(rsTick,3000);cmTick();setInterval(cmTick,3000);psTick();setInterval(psTick,4000);
   window.WHTicks=(window.WHTicks||[]).concat(rsTick,cmTick,psTick);
   setInterval(safe(hook),700);hook();

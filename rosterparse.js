@@ -12,13 +12,19 @@
   const cx=w=>(w.x0+w.x1)/2;
   const clean=s=>String(s||'').trim();
 
-  function nearestDate(dow,dom,near){
-    let best=null,bd=1e9;
-    for(let k=-25;k<=25;k++){
-      const d=addDays(near,k),o=new Date(d+'T12:00:00');
-      if(o.getDay()!==dow)continue;
-      if(dom!=null&&o.getDate()!==dom)continue;
-      if(Math.abs(k)<bd){bd=Math.abs(k);best=d;}
+  const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+  /* the date of the first column: the day that fits the most day numbers and month names of the header, the nearest one when
+     several fit. A header with no readable day number is refused (null) unless the person chose the week. */
+  function firstDate(cols,near,pick){
+    let best=null,bs=0,bd=1e9;
+    for(let k=-200;k<=200;k++){
+      const d=addDays(near,k);if(new Date(d+'T12:00:00').getDay()!==cols[0].dow)continue;
+      let sc=0,hit=0;
+      cols.forEach((c,i)=>{const o=new Date(addDays(d,i)+'T12:00:00');
+        if(c.dom!=null){if(o.getDate()===c.dom){sc+=2;hit++;}else sc-=2;}
+        if(c.mon!=null)sc+=o.getMonth()===c.mon?1:-1;});
+      if(!hit&&!(pick&&Math.abs(k)<7&&cols.every(c=>c.dom==null)))continue;
+      if(best==null||sc>bs||(sc===bs&&Math.abs(k)<bd)){best=d;bs=sc;bd=Math.abs(k);}
     }
     return best;
   }
@@ -56,16 +62,19 @@
     // 2. dates
     const hdrBottom=Math.max(...heads.map(w=>w.y1));
     const numWords=words.filter(w=>/^\d{1,2}$/.test(w.text)&&w.y0>topY&&w.y0<hdrBottom+60);
+    // "27 Dec" is read as two words or as one ("31Dec")
+    const inHdr=w=>w.y0>topY&&w.y0<hdrBottom+60;
+    const monWords=words.filter(w=>inHdr(w)&&/^\d{0,2}(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?$/i.test(w.text));
+    monWords.forEach(w=>{const m=w.text.match(/^(\d{1,2})[A-Za-z]/);if(m)numWords.push(Object.assign({},w,{text:m[1]}));});
     const cols=heads.map((h,i)=>{
       const dow=DAY[h.text.toUpperCase()];
       const nw=numWords.filter(w=>colOf(w)===i).sort((a,b)=>a.y0-b.y0)[0];
-      return {name:h.text.toUpperCase(),dow:dow,dom:nw?+nw.text:null,date:null,ranges:[],labels:[],off:false};
+      const mw=monWords.find(w=>colOf(w)===i);
+      return {name:h.text.toUpperCase(),dow:dow,dom:nw?+nw.text:null,mon:mw?MON[mw.text.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()]:null,date:null,ranges:[],labels:[],off:false};
     });
-    // anchor on the first column whose date we can resolve, then walk by weekday
-    cols.forEach(c=>{c.date=nearestDate(c.dow,c.dom,near);});
-    const ref=cols.findIndex(c=>c.date);
-    if(ref<0)return {ok:false,error:'dates',days:[],warnings:warnings};
-    cols.forEach((c,i)=>{c.date=addDays(cols[ref].date,i-ref);});
+    const d0=firstDate(cols,near,opt.pick);
+    if(!d0)return {ok:false,error:'dates',days:[],warnings:warnings};
+    cols.forEach((c,i)=>{c.date=addDays(d0,i);});
     // 3. body words per column
     const bodyTop=Math.max(hdrBottom,...numWords.map(w=>w.y1))+8;
     const body=words.filter(w=>w.y0>=bodyTop);
