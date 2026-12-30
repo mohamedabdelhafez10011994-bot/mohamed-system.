@@ -5,6 +5,7 @@
 (function(){
   const L={
     ar:{
+      dpT:'ممكن يكونوا نفس الالتزام',dpS:'لو هما حاجة واحدة، خلّيهم التزام واحد. اللي اتعلّم مدفوع بيفضل.',dpK:'خلّي {t} بس',dpN:'لا، مختلفين',impOne:'بقى التزام واحد: {t}، {a} يوم {d} ✓',
       frT:'القسط اللي يخلص يتحوّل تحويش',frS:'بعد آخر قسط، نفس المبلغ بيروح للحاجة اللي عليها الدور في خطتك.',frR:'آخر قسط {e}، ومن {m} يتحوّش {a} كل شهر',frD:'خلص، وبيتحوّش {a} كل شهر',frTt:'لما يخلصوا كلهم: {a} تحويش كل شهر',frN:'أقساط خلصت: {x}. حوّل {a} من مرتب {m} للتحويش.',frB:'حوّلتهم، سجّل {a}',frK:'اتسجل تحويش {m} ✓',frM:'منها {a} من أقساط خلصت',frH:'🎯 {x} خلص، حوّش {a}',
       nPlan:'خطتي',T:'خطتي',S:'التزاماتك كل شهر، واللي بيفضل بيروح للحاجات اللي عليها الدور بالترتيب.',
       inc:'الدخل المتوقع',out:'الالتزامات',left:'فاضل للتحويش',end:'الخطة تخلص',never:'مش هتخلص بالدخل ده',
@@ -23,6 +24,7 @@
       impOk:'اتضافت الالتزامات والخطة ✓',impHad:'كان متسجل عندك قبل كده فمتكررش: {x}'
     },
     en:{
+      dpT:'These may be the same obligation',dpS:'If they are one thing, keep one. What is ticked as paid stays.',dpK:'Keep only {t}',dpN:'No, they differ',impOne:'Now one obligation: {t}, {a} on day {d} ✓',
       frT:'Finished instalments become savings',frS:'After the last instalment, the same amount goes to the next thing in your plan.',frR:'Last one {e}, then {a} saved every month from {m}',frD:'Finished, {a} saved every month',frTt:'Once all are finished: {a} saved every month',frN:'Finished instalments: {x}. Move {a} of your {m} salary to savings.',frB:'Moved it, log {a}',frK:'{m} savings logged ✓',frM:'{a} of it from finished instalments',frH:'🎯 {x} finished, save {a}',
       nPlan:'My plan',T:'My plan',S:'Your monthly obligations, and what is left goes to the next thing in line.',
       inc:'Expected income',out:'Obligations',left:'Left to save',end:'Plan ends',never:'Not reachable on this income',
@@ -60,7 +62,7 @@
   const src=()=>typeof col!=='undefined'&&col?(syncAt>0?'c':''):(window.claude&&!whWhy?'':'l');
   const isR=()=>!!ready&&ready===src();
   const norm=d=>{d=d&&typeof d==='object'?d:{};const o={ord:Array.isArray(d.ord)?d.ord.filter(x=>/^m-[0-9a-z]+$/.test(x)):[],m:{}};
-    ['inc','ext'].forEach(k=>{if(typeof d[k]==='number'&&d[k]>=0)o[k]=d[k];});['from','ecoTo'].forEach(k=>{if(YM.test(d[k]||''))o[k]=d[k];});o.eco=d.eco?1:0;if(d.rate>=1&&d.rate<=10000)o.rate=+d.rate;if(Array.isArray(d.fr)){const f=d.fr.filter(x=>YM.test(x)).slice(-24);if(f.length)o.fr=f;}
+    ['inc','ext'].forEach(k=>{if(typeof d[k]==='number'&&d[k]>=0)o[k]=d[k];});['from','ecoTo'].forEach(k=>{if(YM.test(d[k]||''))o[k]=d[k];});o.eco=d.eco?1:0;if(d.rate>=1&&d.rate<=10000)o.rate=+d.rate;if(Array.isArray(d.nd)){const f=d.nd.filter(x=>typeof x==='string'&&x.length<90).slice(-60);if(f.length)o.nd=f;}if(Array.isArray(d.fr)){const f=d.fr.filter(x=>YM.test(x)).slice(-24);if(f.length)o.fr=f;}
     Object.keys(d.m||{}).forEach(i=>{if(!/^m-[0-9a-z]+$/.test(i))return;const x=d.m[i]||{},r={};if(x.mx>0)r.mx=+x.mx;if(DT.test(x.by||''))r.by=x.by;if(x.n)r.n=String(x.n).slice(0,200);if(x.kp)r.kp=1;const op=opts(x.op);if(op.length){r.op=op;if(Number.isInteger(x.o)&&op[x.o])r.o=x.o;}if(DT.test(x.done||''))r.done=x.done;if(/^m-[0-9a-z]+$/.test(x.exp||''))r.exp=x.exp;o.m[i]=r;});
     return o;};
   async function load(){
@@ -219,7 +221,7 @@
     const pickS=(k,o)=>{const x=h('select',{onchange:e=>{of[k]=e.target.value;}},o.map(v=>h('option',{value:v[0],textContent:v[1]})));x.value=of[k];return x;};
     const nb=d=>h('button',{type:'button',class:'lfNb',ariaLabel:mName(addM(m,d)),textContent:(lang==='ar')===(d<0)?'›':'‹',onclick:()=>{obM=addM(m,d);render();}});
     return h('div',{class:'lfBox',id:'plOb'},h('div',{class:'row sp'},h('h3',{textContent:s('oT')}),h('div',{class:'row lfMp'},nb(-1),h('b',{textContent:mName(m)}),nb(1))),
-      h('div',{class:'sub',textContent:s('gOpen')}),grp('om'),grp('eg'),
+      h('div',{class:'sub',textContent:s('gOpen')}),dupBox(),grp('om'),grp('eg'),
       h('div',{class:'sum'},h('b',{textContent:s('oTot')}),h('b',{class:'bad',textContent:money(outOf(m))})),sv>0?h('div',{class:'sub okc',textContent:s('sEcoN',{a:money(sv),m:mName(m)})}):'',
       its.some(x=>x.e.fam)?h('div',{class:'sub',textContent:'💌 '+s(its.filter(x=>x.e.fam).length>1?'oFamP':'oFamN')}):'',
       Object.keys(exps).some(i=>exps[i].eg>0)?h('div',{class:'plE',style:'margin-top:12px'},h('div',{class:'row',style:'align-items:flex-end'},fld(s('oRate'),h('input',{type:'number',min:1,step:0.01,inputmode:'decimal',value:rate(),style:'width:110px',onchange:e=>setRate(parseFloat(e.target.value))})),
@@ -301,11 +303,35 @@
   const words=x=>nz(x).split(/[^\w\u0621-\u064A]+/).filter(w=>w.length>2);
   const share=(a,b)=>{const w=words(b);return words(a).some(x=>w.indexOf(x)>=0);};
   const S=(v,n)=>String(v==null?'':v).slice(0,n);
+  // the same obligation under two entries (typed by hand and sent in a link, or an old name and a new one)
+  const GEN=['فاتوره','اشتراك','قسط','ايجار','شحن','مصاريف','مصروف','تحويل','شهري','شهر','bill','monthly','rent','subscription'];
+  const TEL=['تليفون','تلفون','موبايل','محمول','اوريدو','ooredoo','phone','mobile'];
+  const keyW=x=>words(x).map(w=>w.length>4?w.replace(/^ال/,''):w).map(w=>TEL.indexOf(w)>=0?'tel':w).filter(w=>GEN.indexOf(w)<0);
+  const near=(a,b)=>Math.abs(a-b)<=0.4*Math.max(a,b);
+  const alike=(a,b)=>(a.loc==='eg')===(b.loc==='eg')&&(a.cat==='inst')===(b.cat==='inst')&&near(a.amt,b.amt)&&(nz(a.title).trim()===nz(b.title).trim()||keyW(a.title).some(w=>keyW(b.title).indexOf(w)>=0));
+  // "id" gives way to the entry e: months before e starts stay as they were, months ticked after that move to e
+  async function giveWay(id,e){
+    const k=clone(exps[id]),last=addM(e.sm,-1);e.paid=e.paid||{};
+    Object.keys(k.paid||{}).forEach(m=>{if(m>=e.sm){if(!e.paid[m])e.paid[m]=k.paid[m];delete k.paid[m];}});if(k.acc&&!e.acc)e.acc=k.acc;
+    if((k.sm||'')<=last){if(!k.em||k.em>last)k.em=last;await saveE(id,k);}else await delE(id);
+  }
+  const live=()=>Object.keys(exps).filter(i=>{const e=exps[i];return e.rec&&e.cat!=='daily'&&(!e.em||e.em>=thisM());});
+  const over=(a,b)=>(!a.em||a.em>=(b.sm||''))&&(!b.em||b.em>=(a.sm||''));
+  function dups(){
+    const a=live(),r=[];a.forEach((i,n)=>a.slice(n+1).forEach(j=>{const x=exps[i],y=exps[j];if(!over(x,y)||!(alike(x,y)||((x.loc==='eg')===(y.loc==='eg')&&x.cat===y.cat&&Math.abs(x.amt-y.amt)<0.0005&&!(i.indexOf('e-pl')===0&&j.indexOf('e-pl')===0))))return;
+      const k=[i,j].sort().join('|');if((PL.nd||[]).indexOf(k)<0)r.push({k:k,a:i,b:j});}));return r;
+  }
+  function dupBox(){
+    const D=dups();if(!D.length)return '';
+    const keep=(i,j)=>async()=>{const e=clone(exps[i]);if(!e.sm)e.sm=thisM();await giveWay(j,e);await saveE(i,e);render();};
+    return h('div',{class:'plNow',id:'plDup',style:'margin:8px 0'},h('b',{textContent:s('dpT')}),h('div',{class:'sub',textContent:s('dpS')}),D.slice(0,4).map(d=>h('div',{class:'plFrR'},[d.a,d.b].map(i=>h('div',{class:'row sp'},h('span',{textContent:exps[i].title+' • '+s('oDay',{d:exps[i].day||1})}),h('b',{textContent:money(exps[i].amt)}))),
+      h('div',{class:'row',style:'margin-top:6px;gap:6px;flex-wrap:wrap'},[[d.a,d.b],[d.b,d.a]].map(p=>h('button',{type:'button',textContent:s('dpK',{t:exps[p[0]].title+' ('+money(exps[p[0]].amt)+')'}),onclick:keep(p[0],p[1])})),h('button',{type:'button',textContent:s('dpN'),onclick:()=>{PL.nd=(PL.nd||[]).concat(d.k);save();}})))));
+  }
   function readFin(f){
     if(!f||typeof f!=='object')return null;const r={exp:[],it:[]},key=v=>/^[a-z0-9]{1,16}$/.test(v||'');if(f.rate>=1&&f.rate<=10000)r.rate=+f.rate;if(f.re){r.re=1;r.rm=(f.rm||[]).filter(key).map(k=>'e-pl'+k);}
     (f.exp||[]).forEach(x=>{if(!x||!key(x.k)||!x.t)return;if(x.g>0)x=Object.assign({},x,{a:n3(x.g/(r.rate||rate()))});if(!(x.a>0))return;const e={title:S(x.t,80),cat:['inst','commit','home'].indexOf(x.c)>=0?x.c:'commit',amt:n3(x.a),note:S(x.n,200),paid:{},cd:today(),loc:x.l==='eg'?'eg':'om'};
       if(DT.test(x.dt||'')){e.rec=false;e.date=x.dt;}else{e.rec=true;e.day=Math.min(31,Math.max(1,+x.d||1));e.sm=YM.test(x.sm||'')?x.sm:thisM();if(YM.test(x.em||''))e.em=x.em;}
-      if(x.g>0){e.eg=n3(x.g);if(x.lo>0)e.lo=n3(x.lo/(r.rate||rate()));}if(e.rec&&x.ev>1&&x.ev<=12)e.ev=Math.round(x.ev);if(x.f)e.fam=1;if(typeof x.e==='number'&&x.e>=0)e.eco=n3(x.e);r.exp.push({id:'e-pl'+x.k,e:e});});
+      if(x.g>0){e.eg=n3(x.g);if(x.lo>0)e.lo=n3(x.lo/(r.rate||rate()));}if(e.rec&&x.ev>1&&x.ev<=12)e.ev=Math.round(x.ev);if(x.f)e.fam=1;if(typeof x.e==='number'&&x.e>=0)e.eco=n3(x.e);const o={id:'e-pl'+x.k,e:e};if(e.rec&&Array.isArray(x.one))o.one=x.one.filter(w=>typeof w==='string'&&w.length>2).slice(0,12).map(nz);r.exp.push(o);});
     (f.it||[]).forEach(x=>{if(!x||!key(x.k)||!x.t||!(x.a>0))return;const by=DT.test(x.by||'')?x.by:'',m={};if(x.mx>0)m.mx=n3(x.mx);if(x.n)m.n=S(x.n,200);if(x.kp)m.kp=1;if(by)m.by=by;
       const op=opts(x.o);if(op.length){m.op=op;m.o=Math.max(0,op.findIndex(o=>Math.abs(o.a-x.a)<0.0005));}
       r.it.push({id:'m-pl'+x.k,m:m,up:x.up?1:0,v:x.r==='db'?{k:'db',who:S(x.t,60),dir:'they',amt:n3(x.a),date:today(),due:by,acc:'',note:''}:{k:'gl',title:S(x.t,60),target:n3(x.a),date:by}});});
@@ -315,13 +341,23 @@
   async function applyFin(r){
     for(let i=0;i<60;i++){await load();if(isR())break;await new Promise(z=>setTimeout(z,1000));}
     if(!isR())throw new Error('sync');
-    const had=[],ord=[];
+    const had=[],ord=[],one=[];
     // "re": a newer version of his plan. Obligations are brought to the new amounts and months (what he ticked as paid stays), the listed old ones go,
     // the steps take the new order and dates, and a step he had deleted or finished is not brought back.
     const mineB=r.re&&Object.keys(mny).some(i=>i.indexOf('m-pl')===0&&i!=='m-pllaptop');
     if(r.rate&&(r.re||!PL.rate))PL.rate=r.rate;
     if(r.re)for(const i of r.rm)if(exps[i]){if(Object.keys(exps[i].paid||{}).length&&exps[i].rec){const k=clone(exps[i]);k.em=Object.keys(k.paid).sort().pop();await saveE(i,k);}else await delE(i);}
-    for(const x of r.exp){if(exps[x.id]){if(r.re){const k=clone(x.e);k.paid=exps[x.id].paid||{};k.cd=exps[x.id].cd||k.cd;if(exps[x.id].acc)k.acc=exps[x.id].acc;await saveE(x.id,k);}continue;}
+    for(const x of r.exp){
+      // "one": this obligation must stand alone, so other names of it give way
+      if(x.one){const e=clone(x.e),c=exps[x.id];if(c){e.paid=clone(c.paid||{});e.cd=c.cd||e.cd;if(c.acc)e.acc=c.acc;}
+        for(const i of live())if(i!==x.id&&i.indexOf('e-pl')!==0&&exps[i].loc!=='eg'===(e.loc!=='eg')&&exps[i].cat!=='inst'&&near(exps[i].amt,e.amt)&&x.one.some(w=>nz(exps[i].title).indexOf(w)>=0))await giveWay(i,e);
+        // the same bill typed as a one-time payment in a month this one already covers
+        for(const i of Object.keys(exps)){const o=exps[i],m=(o.date||'').slice(0,7);if(o.rec||!m||m<e.sm||o.loc==='eg'||!near(o.amt,e.amt)||!x.one.some(w=>nz(o.title).indexOf(w)>=0))continue;if((o.paid||{}).o&&!e.paid[m])e.paid[m]=o.paid.o;await delE(i);}
+        await saveE(x.id,e);one.push(s('impOne',{t:e.title,a:money(e.amt),d:e.day}));continue;}
+      // a newer plan with an amount he had under his own entry: that entry gives way, otherwise both would show
+      if(r.re&&x.e.rec){const e=clone(x.e),c=exps[x.id];if(c)e.paid=clone(c.paid||{});let n=0;for(const i of live())if(i!==x.id&&i.indexOf('e-pl')!==0&&alike(exps[i],e)){await giveWay(i,e);n++;}
+        if(n){e.cd=(c&&c.cd)||e.cd;if(c&&c.acc)e.acc=c.acc;await saveE(x.id,e);continue;}}
+      if(exps[x.id]){if(r.re){const k=clone(x.e);k.paid=exps[x.id].paid||{};k.cd=exps[x.id].cd||k.cd;if(exps[x.id].acc)k.acc=exps[x.id].acc;await saveE(x.id,k);}continue;}
       const old=x.e.rec&&Object.keys(exps).find(i=>exps[i].rec&&!exps[i].em&&Math.abs(exps[i].amt-x.e.amt)<0.0005&&share(exps[i].title,x.e.title));
       if(old){const k=clone(exps[old]);k.loc=x.e.loc;if(x.e.fam)k.fam=1;if(x.e.eco!=null&&k.eco==null)k.eco=x.e.eco;had.push(k.title);await saveE(old,k);}else await saveE(x.id,x.e);}
     for(const x of r.it){let id=x.id;
@@ -336,7 +372,7 @@
     PL.ord=r.re?ord.concat(PL.ord.filter(i=>ord.indexOf(i)<0)):PL.ord.length?PL.ord.concat(ord.filter(i=>PL.ord.indexOf(i)<0)):ord;
     ['inc','ext','from','ecoTo'].forEach(k=>{if(r[k]!=null&&PL[k]==null)PL[k]=r[k];});if(r.ecoTo)PL.eco=1;else if(r.re)PL.eco=0;
     const oth=r.re?expItems(addM(thisM(),1)).filter(x=>x.e.cat!=='daily'&&!r.exp.some(y=>y.id===x.id)&&had.indexOf(x.e.title)<0).map(x=>x.e.title):[];
-    note=s(r.re?'impOk2':'impOk')+(had.length?' '+s('impHad',{x:had.join(sepc())}):'')+(oth.length?' '+s('impOth',{x:oth.join(sepc())}):'');obM='';
+    note=(one.length&&one.length===r.exp.length&&!r.it.length?one.join(' '):s(r.re?'impOk2':'impOk'))+(had.length?' '+s('impHad',{x:had.join(sepc())}):'')+(oth.length?' '+s('impOth',{x:oth.join(sepc())}):'');obM='';
     await save();
   }
 

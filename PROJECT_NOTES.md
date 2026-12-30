@@ -192,6 +192,12 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Work system lists: types Cross Boarder (UAE), Out of Zone, Seniour Driver, WIFI, Young Driver, Rental, Upgrade, Baby Seat, Additional Driver, Full Coverage; categories Haval, Jeep, Pajero, PATROL, Sportage.
 - A rental can be saved with no commission amount (the system works it out); the next photo fills it.
 
+## v30 (2026-12-30) One entry per obligation
+- Cause of the doubled phone bill: the first plan link matched his own phone entry (same amount) and kept it; the next link had a new amount, matching was by equal amount only, so a second entry was added beside it.
+- Now a refreshed plan (`fin.re`) looks for a similar own entry (same place, close amount, a shared meaningful word; phone words count as one) and that entry gives way (`giveWay`): months before the new start stay on the old entry, months ticked later move to the new one.
+- `fin.exp[].one` = words. The obligation must stand alone, any other entry in the same place with one of these words and a close amount gives way.
+- Plan page: a "may be the same obligation" box (dups/dupBox) with keep one / they differ (`PL.nd`).
+
 ## v31 (2026-12-30) After-midnight work linked to its request, roster weeks start on Saturday
 - A request for work after midnight can carry the date of the next day (shift of the 10th, request dated the 11th, 00:10-01:15). review.js `covered` and shift.js `outP` compare real clock times with the day before and after, so it is not shown as uncounted and not added twice to the hours worked.
 - `FP0` (review.js): the fingerprint machine was not working 1-11 Dec 2026, so missing days or punches before the 12th are not flagged. Rows that exist are still checked for uncounted time.
