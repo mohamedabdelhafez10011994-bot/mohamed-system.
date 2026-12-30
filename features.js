@@ -1354,11 +1354,11 @@
   let mvView='a';
   function mvSeg(){
     let b=$('#mvSeg');if(!b){const sc=$('#monCard');if(!sc)return;b=h('div',{id:'mvSeg',class:'seg2'});sc.before(b);}
-    b.replaceChildren(...[['a','mvSegA'],['b','mvSegB'],['c','mvSegC']].map(([k,l])=>h('button',{class:mvView===k?'sel':'',textContent:s(l),onclick:()=>{mvView=k;mvSeg();applyMv();}})));
+    b.replaceChildren(...[['a','mvSegA'],['b','mvSegB'],['c','mvSegC']].map(([k,l])=>h('button',{class:mvView===k?'sel':'',textContent:s(l),onclick:()=>{if(k==='c'){go('cus');return;}mvView=k;mvSeg();applyMv();}})));
   }
-  function applyMv(){if(sec!=='mon')return;const m={monCard:'a',expCard:'b',cusCard:'c'};Object.keys(m).forEach(id=>{const e=$('#'+id);if(e)e.hidden=mvView!==m[id];});}
+  function applyMv(){if(sec!=='mon')return;const m={monCard:'a',expCard:'b'};Object.keys(m).forEach(id=>{const e=$('#'+id);if(e)e.hidden=mvView!==m[id];});}
   // links that used to open the expenses tab now open the fixed-expenses view
-  const goV=go;go=function(id){if(id==='exp')mvView='b';else if(id==='cus')mvView='c';else if(id==='mon')mvView=mvView||'a';try{mvSeg();}catch(e){}return goV.apply(this,arguments);};
+  const goV=go;go=function(id){if(id==='exp')mvView='b';else if(id==='mon')mvView=mvView||'a';try{mvSeg();}catch(e){}return goV.apply(this,arguments);};
   const rnV=renderNav;renderNav=function(){rnV.apply(this,arguments);try{applyMv();}catch(e){}};
 
   /* ================= v10: shorter Home ================= */
@@ -1437,7 +1437,7 @@
     {id:'tk',cards:['taskCard']},
     {id:'month',cards:['monthCard','report']},
     {id:'sal',cards:['salSeg','salCard','slipCard','yrCard']},
-    {id:'mon',cards:['mvSeg','monCard','expCard','cusCard']},
+    {id:'mon',cards:['mvSeg','monCard','expCard']},
     {id:'acc',cards:['accCard','dbtCard','glCard']},
     {id:'com',cards:['comCard']}];
   const ALIAS={extra:'spx',cal:'day',dayed:'cal2',lv:'rost',rep:'month',yr:'sal',exp:'mon',cus:'mon',dbt:'acc',gl:'acc'};

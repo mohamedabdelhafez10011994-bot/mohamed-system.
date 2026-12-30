@@ -205,3 +205,8 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Bug found while testing: when OCR missed the first day number (today's highlighted day, or a cropped edge) the reader took the nearest such weekday to today, so the 26 Dec roster read on 30 Dec landed on 2-8 Jan and the 1-4 Dec one on 29 Dec-1 Jan. `firstDate` now takes the date that fits the most day numbers and month names; a header with no day number is refused unless a week was picked.
 - `rsFix` (features.js, once per suspicious photo: week not starting on Saturday, or later than the week it was uploaded in) reads it again, moves it to its real week and puts back the days it had overwritten (from `hist`). Entries read by v31 carry `ok:1`.
 - `withCarry`: reading a week again keeps the after-midnight part of its Friday, which only the next week's photo shows.
+
+## v32 (2026-12-30) Custody page: photos and one number (custody.js)
+- MOHAMED's ask: upload invoice photos to the custody and type only a number, either "handed to the company" or "the company gave it back". Custody existed since v5 but was hidden as the third switch of Money flow; it is now its own tab `cu` in the accounts section and an item in "+". `go('cus')` leads there.
+- Same records: `ci-*` (invoice; handed = `deliv:true`, `dd`) and `cf-*` (money from the company). Photos: `aid`/`ct` first one, `im:[{id,ct}]` the rest, on both kinds; kept when a backup is restored (cxIm). "Still owed" = handed invoices minus money returned (WHCus.stat); it does not use the base amount and does not touch personal accounts.
+- The earlier card (base amount, invoice number, statements) is whole, folded under the new one.
