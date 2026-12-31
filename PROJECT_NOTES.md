@@ -232,3 +232,8 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - tidy.js (loaded before boot.js): Accounts pages in four sets (`WHSets`, drawn by ui.js as #side + #sideS); Tasks moved beside Home.
 - review.js `wizBox`: closing the month in four steps (photos, notes, close, report), from the last day of the month.
 - offStats: a day marked sick / annual / absent is not a rest day, even when the roster shows it off (20 Dec 2026 is sick leave: rest days 5 of 5).
+
+## v36 (2026-12-31) All section pages visible, adhkar counter fixed
+- `#side` no longer scrolls sideways: equal columns with the icon above the name in one row from 900px, rows of up to 4 below that. Settings tabs wrap on a phone.
+- Adhkar counter: `.zkTap>span{position:relative}` also matched the touch ripple (`.rpl`, a span added by ui.js) and put it in the flow, so the button grew to about 1700px. The rule now names `.zkL`, and `.rpl` is always absolute.
+- Cache `wh-v51`.
