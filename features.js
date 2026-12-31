@@ -1601,7 +1601,7 @@
   function psCmp(mk){
     const o=PS.m[mk],c=psCalc(o),p=monthPay(mk),st=offStats(mk);
     const rows=[];const row=(l,a,b,isM)=>{const d=(a===''||a==null||b==null)?null:r3(+a-b);rows.push(h('tr',{},h('td',{textContent:l}),h('td',{textContent:a===''||a==null?'—':(isM?money(+a):String(+a))}),h('td',{textContent:b==null?'—':(isM?money(b):String(b))}),h('td',{class:d==null||Math.abs(d)<0.0005?'':(d<0?'bad':'ot'),textContent:d==null?'':(Math.abs(d)<0.0005?'✓':(d>0?'+':'')+(isM?money(d):String(d)))})));};
-    row(s('psBas'),c.bp,r3(p.base),true);
+    row(s('psBas'),c.bp,r3(p.base-(p.abs||0)),true);
     row(s('psOtS'),o.ot===''?0:o.ot,r3((p.o1+p.o2+p.ex)*P.otRate),true);
     row(s('psComS'),o.com===''?0:o.com,r3(p.com||0),true);
     row(s('psRest'),(+o.pl||0)+(+o.ul||0),st.taken,false);
@@ -1681,16 +1681,32 @@
   const salOnly=mk=>{if(!hasPay())return 0;if(P.startDate&&mk<P.startDate.slice(0,7))return 0;const p=monthPay(mk);return r3(p.total-(p.com||0));};
   // commissions waiting to be paid in month m: the batch that closed on the 15th of m
   const comWait=m=>{const b=prevM(m);return r3(CM.list.filter(e=>bmOf(e)===b&&(e.st==='sub'||e.st==='ok')).reduce((a,e)=>a+comOf(e),0));};
+  // the month a received salary belongs to: one that lands up to 5 days before pay day is that pay day's
+  const payOf=d=>{const m=d.slice(0,7),n=nextM(m)+'-'+pad(PD());return d>=addD(n,-5)&&d<n?nextM(m):m;};
+  const payGot=m=>{const g={sal:0,ot:0,com:0,slip:false},tag='['+prevM(m)+']';mlist('in').forEach(i=>{const x=mny[i];
+    if(x.cat==='salary'&&payOf(x.date)===m){g.sal+=x.amt;if((x.note||'').indexOf('🧾')===0&&x.note.indexOf(tag)>=0)g.slip=true;}
+    else if(x.cat==='ot'&&(OTID.test(i)?i===otId(prevM(m)):payOf(x.date)===m))g.ot+=x.amt;
+    else if((x.cat==='com'||(x.cat==='bonus'&&/عمول|commission/i.test(x.note||'')))&&x.date.slice(0,7)===m)g.com+=x.amt;});return g;};
+  // overtime received for a work month: one entry in money flow (id m-ot<yyyymm>), typed on the salary page or in the month close
+  const OTID=/^m-ot\d{6}$/,otId=mk=>'m-ot'+mk.replace('-','');
+  window.WHOtGot={get:mk=>{const v=payGot(nextM(mk)).ot;return v>0?r3(v):null;},own:mk=>mny[otId(mk)]||null,
+    set:async(mk,v)=>{const id=otId(mk),o=mny[id];if(!(v>0)){if(o)await delM(id);return;}await saveM(id,{k:'in',date:o?o.date:today(),amt:r3(v),acc:o?o.acc:'',cat:'ot',note:s('otN',{m:mk})});}};
+  Object.assign(L.ar,{otN:'أوفر تايم شهر {m}',pdOt:'⏱ أوفر تايم {m} (لسه ما اتسجلش إنك استلمته)'});Object.assign(L.en,{otN:'Overtime of {m}',pdOt:'⏱ Overtime of {m} (not logged as received yet)'});
   const msV=monSum;monSum=function(m){const r=msV.apply(this,arguments);try{
-    const salAct=r.inM.some(x=>x.cat==='salary'),pm=prevM(m);
-    const sal=salAct?0:salOnly(pm),cp=r3(comPaidIn(m)),ce=comWait(m);
-    r.salParts={sal:sal,pm:pm,cp:cp,ce:ce};const tot=r3(sal+cp+ce);r.tin=r.tin-r.salExp+tot;r.salExp=tot;
+    const pm=prevM(m),g=payGot(m),sl=PS.m[pm]||{};
+    // overtime is paid apart from the payslip: logging the salary must not hide it, only overtime that was received does
+    const all=salOnly(pm),otE=all?Math.min(all,r3(monthPay(pm).otPay)):0;
+    const otL=g.ot||(g.slip&&+sl.ot>0)?0:(g.sal&&!g.slip?Math.max(0,Math.min(otE,r3(all-g.sal))):otE);
+    const sal=r3((g.sal?0:all-otE)+otL);
+    // a commission logged by hand, or inside the payslip, is not expected again
+    let cg=g.com+(g.slip?+sl.com||0:0);const cp0=r3(comPaidIn(m)),ce0=comWait(m),cp=r3(cp0>0?Math.max(0,cp0-cg):cp0);cg=Math.max(0,cg-Math.max(0,cp0));const ce=r3(Math.max(0,ce0-cg));
+    r.salParts={sal:sal,ot:otL,pm:pm,cp:cp,ce:ce,only:!!g.sal};const tot=r3(sal+cp+ce);r.tin=r.tin-r.salExp+tot;r.salExp=tot;
   }catch(e){}return r;};
   const rmV=renderMon;renderMon=function(){rmV.apply(this,arguments);try{
     const c=$('#monCard');if(!c)return;const S=monSum(mm),sp=S.salParts;if(!sp)return;
     const row=[...c.querySelectorAll('.sum')].find(e=>(e.firstChild&&e.firstChild.textContent)===t('mnSal'));if(!row)return;
     const sub=(l,v)=>h('div',{class:'sum',style:'font-size:13px;opacity:.85;padding-inline-start:14px'},h('span',{textContent:l}),h('b',{textContent:money(v)}));
-    const add=[];if(sp.sal)add.push(sub(s('pdSal',{m:sp.pm,d:PD()}),sp.sal));if(sp.cp)add.push(sub(s('pdComP'),sp.cp));if(sp.ce)add.push(sub(s('pdComE',{a:CF(),b:CT2()}),sp.ce));
+    const add=[];if(sp.sal)add.push(sub(sp.only?s('pdOt',{m:sp.pm}):s('pdSal',{m:sp.pm,d:PD()}),sp.sal));if(sp.cp)add.push(sub(s('pdComP'),sp.cp));if(sp.ce)add.push(sub(s('pdComE',{a:CF(),b:CT2()}),sp.ce));
     add.push(h('div',{class:'sub',style:'font-size:12px;margin:2px 0 6px',textContent:s('pdNote')}));
     row.after(...add);
   }catch(e){}};

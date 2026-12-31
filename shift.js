@@ -13,6 +13,7 @@
   const RSx=()=>(window.WHRS?WHRS.get():{weeks:[],plan:{}});
   const planOf=d=>RSx().plan[d]||null;
   const L={ar:{
+    sSince:'منها {h} من الجدول من يوم صورة الرصيد ({d})',fRev:'اللي اتراجع ({n})',fDone:'اللي خلص: معتمد أو مرفوض أو اترد ({n})',fNone:'مفيش حاجة محتاجة منك خطوة',
     nSp:'الأوفر تايم والرصيد',gHome:'الرئيسية',gRep:'التقارير',gMeS:'الحسابات',nReps:'كل التقارير',nMonS:'ملخص الشهر',hiM:'صباح الخير',hiE:'مساء الخير',hToday:'دوامك النهارده',hOff:'النهارده راحة',hNoPlan:'مفيش دوام متسجل للنهارده',hWork:'الدوام',hWorkS:'ساعات الشهر من {r} في الجدول',hOt:'الأوفر المتوقع',hOtS:'ساعات أوفر الشهر ده',hSal:'المرتب',hSalS:'المتوقع للشهر',hExp:'المصاريف',hExpS:'اللي خرج الشهر ده',hDbt:'الديون',hDbtS:'عليك {a} • ليك {b}',hRep:'التقارير',hRepS:'تقارير جاهزة للطباعة',hNoPay:'ضيف مرتبك',qT:'إضافة سريعة',qAtt:'سجّل حضور النهارده',qShot:'ارفع صور السيستم',qExp:'ضيف مصروف',qXt:'ضيف وقت إضافي',kAll:'الكل',nSpA:'الحضور',nSpX:'الوقت الإضافي والحضور',nSpS:'المطابقة مع السيستم',pgA:'كل يوم من الشهر: الدوام المجدول قدام اللي اشتغلته فعلًا. اليوم اللي مش متأكد يتسألك عنه فوق.',pgX:'نفس صفحة My extra time and attendance في السيستم بالظبط: الحضور، الوقت الإضافي، الرصيد. ارفع صورها مرة أو اتنين في الأسبوع، والجديد بيتضاف والقديم بيتحدث لوحده من غير تكرار.',pgB:'حسبة الشهر زي السيستم بالظبط: الأوفر الليلي + الرصيد اللي ما اترجعش = اللي هيتدفعلك أوفر تايم.',pgS:'هنا بس ترفع صور سيستم الشغل (الجدول، الوقت الإضافي، الحضور، الرصيد). الأبلكيشن بيقراها ويضيفها لوحده، وبيقولك إيه اللي اتغير وإيه المختلف عن حسابه.',stp1:'١. ارفع الصور',stp2:'٢. الأبلكيشن بيقراها ويضيفها',stp3:'٣. شوف الفروقات',lastRes:'آخر تحديث',diffT:'الفروقات بين الأبلكيشن والسيستم',appV:'الأبلكيشن {v}',diffNone:'كل أرقام الرصيد مطابقة للسيستم ✓',diffNoSys:'لسه مرفعتش صورة الرصيد للشهر ده.',advT:'متقدم: كود تحديث',gSaveB:'⬇ تنزيل',appliedN:'✓ اتضاف للأبلكيشن: {x}',chgNew:'{n} جديد',chgUpd:'{n} اتعدل',nReps:'التقارير',gMe:'الحسابات الشخصية',kTx:'المعاملات',kDbt:'الديون',kGl:'الأهداف',kAcc:'الحسابات',kSlip:'كشف الشركة',kYr:'السنة',kSal:'المرتب',
     askBtn:'✓ أكّد الحضور والانصراف',askPick:'أكّد يوم تاني',askEditT:'تعديل التأكيد',
     gT:'صور السيستم',gSub:'أي صورة ترفعها بتتقري وتتضاف، وبعدها بتتحفظ لوحدها في قايمة الشهر بتاعها. تقدر تنزّل أي صورة أو تمسحها.',gRead:'بقرا الصورة {a} من {b}…',gReadOk:'اتقرا من الصور: {x}. راجع التغييرات تحت ودوس «طبّق».',gNoRead:'اتحفظت الصور بس مقدرتش أقرا منها بيانات. اتأكد إنها صور الرصيد أو الوقت الإضافي أو الحضور أو الجدول وإنها واضحة.',gRos:'جدول {n} أسبوع',gBalW:'الرصيد',gXtW:'{n} وقت إضافي',gAtW:'حضور {n} يوم',gPlanW:'{n} يوم حسب الجدول من غير ملاحظات',gNoChg:'اتقرت البيانات، وكل حاجة فيها متطابقة مع الأبلكيشن ✓',lnkDone:'✓ اتضافت البيانات اللي بعتهالك Claude ({n} تحديث). الأرقام دلوقتي زي السيستم.',gReadB:'📷 اقرا صور السيستم',
@@ -48,6 +49,7 @@
     rBasisTxt:'اليوم بيتقسم لفترات: ليلي 1-5 ص، باكر 5-8 ص، مكتب 8 ص-10 م، متأخر 10 م-1 ص. أي ساعات في الجدول بين 1 و5 الفجر (في الدوام الأساسي) أوفر تايم ليلي بيتدفع، ومعاها الطلبات المعتمدة "ليلي". الرصيد = التغطية + الطلبات + رحلات المطار + اليدوي − اللي اترد، واللي ما يترجعش آخر الشهر بيتدفع أوفر تايم. القطع اللي بعد نص الليل بتتنسب ليوم بداية الدوام. ساعات العمل الفعلية = الدوامات المتأكدة (من البصمة أو التأكيد) + الوقت الإضافي المعتمد خارج الدوام.',
     rMoney:'المبلغ المتوقع',rH:'س',noData:'مفيش بيانات',total:'الإجمالي',inT:'الداخل',outT:'الخارج',netT:'الصافي',accT:'الحسابات',dbtT:'الديون',dMe:'ليا',dThey:'عليا',dPaid:'اتدفع',dLeft:'الباقي',due:'الاستحقاق'
   },en:{
+    sSince:'{h} of it from the roster since the balance photo ({d})',fRev:'Reviewed ({n})',fDone:'Finished: approved, rejected or given back ({n})',fNone:'Nothing needs a step from you',
     nSp:'Overtime & balance',gHome:'Home',gRep:'Reports',gMeS:'Accounts',nReps:'All reports',nMonS:'Month summary',hiM:'Good morning',hiE:'Good evening',hToday:'Your shift today',hOff:'Day off today',hNoPlan:'No shift saved for today',hWork:'Work',hWorkS:'Hours this month of {r} rostered',hOt:'Expected overtime',hOtS:'Overtime hours this month',hSal:'Salary',hSalS:'Expected this month',hExp:'Expenses',hExpS:'Money out this month',hDbt:'Debts',hDbtS:'You owe {a} • owed to you {b}',hRep:'Reports',hRepS:'Ready-to-print reports',hNoPay:'Add your salary',qT:'Quick add',qAtt:"Log today's attendance",qShot:'Upload system screenshots',qExp:'Add an expense',qXt:'Add extra time',kAll:'All',nSpA:'Attendance',nSpX:'Extra time & attendance',nSpS:'Match with the system',pgA:'Every day of the month: the rostered shift next to what you actually worked. A day the app is unsure of is asked at the top.',pgX:'The same page as My extra time and attendance in the work system: attendance, extra time, balance. Upload its screenshots once or twice a week: new items are added and old ones updated, never doubled.',pgB:'The month worked out exactly like the work system: deep-night overtime + balance not given back = the overtime you get paid.',pgS:'Upload the work system screenshots here only (roster, extra time, attendance, balance). The app reads and adds them by itself, and tells you what changed and what differs from its own numbers.',stp1:'1. Upload the screenshots',stp2:'2. The app reads and adds them',stp3:'3. See the differences',lastRes:'Last update',diffT:'Differences between the app and the system',appV:'app {v}',diffNone:'All balance figures match the system ✓',diffNoSys:'No balance screenshot uploaded for this month yet.',advT:'Advanced: update code',gSaveB:'⬇ Download',appliedN:'✓ Added to the app: {x}',chgNew:'{n} new',chgUpd:'{n} updated',nReps:'Reports',gMe:'Personal accounts',kTx:'Transactions',kDbt:'Debts',kGl:'Goals',kAcc:'Accounts',kSlip:'Company payslip',kYr:'Year',kSal:'Salary',
     askBtn:'✓ Confirm arrival and leaving',askPick:'Confirm another day',askEditT:'Edit confirmation',
     gT:'Work system photos',gSub:'Every photo you upload is read, added, then saved by itself in the list of its month. You can download or delete any of them.',gRead:'Reading photo {a} of {b}…',gReadOk:'Read from the photos: {x}. Check the changes below and press Apply.',gNoRead:'The photos are saved but no data could be read from them. Make sure they are My balance, My extra time, My attendance or roster screenshots and that they are clear.',gRos:'roster of {n} week(s)',gBalW:'balance',gXtW:'{n} extra time items',gAtW:'attendance of {n} day(s)',gPlanW:'{n} day(s) as rostered with no remarks',gNoChg:'Data read, everything in it already matches the app ✓',lnkDone:'✓ The data Claude sent you was added ({n} updates). The numbers now match the system.',gReadB:'📷 Read work system screenshots',
@@ -228,11 +230,13 @@
     const xWork=ok.filter(x=>x.k!=='back').reduce((t,x)=>t+outP(x),0);
     const pend=sum(xs.filter(x=>(x.st==='wait'||x.st==='todo')&&x.k!=='back'));
     const deep=deepR+deepX;
+    // the balance photo stops at its day: roster nights from that day up to today are added, so every page shows one figure
+    let since=0;if(offV('deep')!=null&&off.at)ds.forEach(d=>{const p=R[d];if(d>=off.at&&d<=td&&p&&!p.off&&p.p&&kindOf(p)==='core')since+=bandsOf(p.p).deep;});
     return {why:{cnt:cnt,req:ok.filter(isReq),air:ok.filter(isAir),deep:ok.filter(isDeep),hand:hands,back:backs},handSys:handSys,mk:mk,deepR:deepR,deepX:deepX,deep:deep,req:req,air:air,hand:hand,back:back,cov:cov,covEst:covEst,left:left,ot:otB,off:off,offV:offV,
       worked:worked+xWork,shiftW:worked,xWork:xWork,unconf:unconf,pend:pend,rost:rost,rostAll:rostAll,daysW:daysW,
       // the work system's own figures win when its balance screenshot was read (it is what gets paid)
-      deepPay:offV('deep')!=null?offV('deep'):deep,leftPay:offV('left')!=null?offV('left'):left,
-      paidMin:(offV('deep')!=null?offV('deep'):deep)+Math.max(0,offV('left')!=null?offV('left'):left)+otB,xs:xs};
+      since:since,deepPay:offV('deep')!=null?offV('deep')+since:deep,leftPay:offV('left')!=null?offV('left'):left,
+      paidMin:(offV('deep')!=null?offV('deep')+since:deep)+Math.max(0,offV('left')!=null?offV('left'):left)+otB,xs:xs};
   }
   window.WHCo=co;window.WHBands=bandsOf;
 
@@ -247,6 +251,11 @@
     try{const c=co(mk),dh=c.deepPay/60,bh=(Math.max(0,c.leftPay)+c.ot)/60,ex0=(xs||[]).reduce((a,x)=>a+x.mins/60,0);
       const otPay=(dh+bh+ex0)*P.otRate;r.total=r.total-r.otPay+otPay;r.o1=dh;r.o2=0;r.ex=bh+ex0;r.otPay=otPay;r.co=c;}catch(e){}
     return r;};
+  // absent days: the company pays basic / 30 for each paid day
+  const absDays=mk=>monthDates(mk).filter(d=>d<=today()&&((leaves[d]&&leaves[d].type==='absent')||(!leaves[d]&&(SP.att[d]||{}).ab))).length;
+  const pp1=payParts;payParts=function(dates,xs,mk){const r=pp1.apply(this,arguments);r.abs=r.absN=0;
+    if(mk&&P.salary>0)try{const n=absDays(mk);if(n){r.absN=n;r.abs=Math.round(Math.min(r.base,n*P.salary/30)*1000)/1000;r.total-=r.abs;}}catch(e){}
+    return r;};
   const pr0=payRows;
   payRows=function(mk){
     if(!isMode('co')||!hasPay())return pr0.apply(this,arguments);
@@ -254,6 +263,7 @@
     const rows=[h('h2',{style:'margin:14px 0 6px',textContent:t('payH')}),r(t('salT'),p.base),
       r(s('bDeep')+' ('+hmm(p.o1*60)+')',p.o1*P.otRate,'ot'),r(s('bLeft')+' ('+hmm(p.ex*60)+')',p.ex*P.otRate,'ot')];
     if(p.com)rows.push(r(t('nCom'),p.com,'ok'));
+    if(p.abs)rows.push(r(absTxt(p),-p.abs,'bad'));
     if(p.adj)rows.push(r(t('adjT'),p.adj,p.adj<0?'bad':'ok'));
     rows.push(h('div',{class:'sum',style:'border-top:1px solid var(--bd);margin-top:4px;padding-top:8px;font-size:17px'},h('b',{textContent:t('payTot')}),h('b',{class:'ok',textContent:money(p.total)})));
     return h('div',{},rows);};
@@ -362,7 +372,7 @@
     const it=(l,v,sub,cls)=>h('div',{class:'spt '+(cls||'')},h('small',{textContent:l}),h('b',{textContent:v}),sub?h('span',{class:'sub',textContent:sub}):'');
     return h('div',{class:'spg'},
       it(s('sWorked'),hmm(c.worked),s('sWorkedSub'),'main'),it(s('sRost'),hmm(c.rost)),it(s('sUnconf'),hmm(c.unconf),'',c.unconf?'warnc':''),it(s('sPend'),hmm(c.pend),'',c.pend?'warnc':''),
-      it(s('sPay'),hmm(c.paidMin),s('sPaySub',{d:hmm(c.deepPay),b:hmm(Math.max(0,c.leftPay)+c.ot)}),'deep'),
+      it(s('sPay'),hmm(c.paidMin),s('sPaySub',{d:hmm(c.deepPay),b:hmm(Math.max(0,c.leftPay)+c.ot)})+(c.since?' • '+s('sSince',{h:hmm(c.since),d:dLbl(c.off.at)}):''),'deep'),
       hasPay()?it(s('rMoney'),money(c.paidMin/60*P.otRate),s('sRate',{r:P.otRate})):'');
   }
   function xtForm(){
@@ -418,17 +428,22 @@
   }
   /* "My attendance: send the reason", kept as the system shows it: doc sp.rc */
   const rcId=c=>[c.d,c.kind,c.pi,c.po].join('_').replace(/:/g,'');
+  const foldO={};
+  function fold(k,l){const b=h('details',{class:'spwk spfold',ontoggle:e=>{foldO[k]=e.target.open;}},h('summary',{},h('b',{textContent:l})));if(foldO[k])b.open=true;return b;}
   function rcBox(mk){
     const cs=Object.values(SP.rc).filter(c=>String(c.d).slice(0,7)===mk).sort((a,b)=>a.d<b.d?1:(a.d>b.d?-1:(a.q||0)-(b.q||0)));
     const box=h('div',{class:'xsec',id:'spRc'},h('h3',{class:'dx-h',textContent:'🕘 '+s('rcT')}),h('div',{class:'sub',style:'margin:2px 0 6px',textContent:s('rcS')}));
     if(!cs.length){box.append(h('div',{class:'sub',textContent:s('rcNone')}));return box;}
     const tm=v=>v?t12(toMin(v)):s('rcNR'),kv=(k,v)=>h('span',{},s(k)+': ',h('bdi',{textContent:v}));
-    cs.forEach(c=>box.append(h('div',{class:'spx xc',style:'cursor:default'},
+    const old=cs.filter(c=>c.st==='rev'),more=fold('rc',s('fRev',{n:old.length}),old.length);
+    if(old.length===cs.length)box.append(h('div',{class:'sub ok',textContent:'✓ '+s('fNone')}));
+    cs.forEach(c=>(c.st==='rev'?more:box).append(h('div',{class:'spx xc',style:'cursor:default'},
       h('div',{class:'xhd'},h('span',{class:'xls'},chip(s(c.st==='rev'?'rcRev':'rcSent'),c.st==='rev'?'rev':'bal'),chip(s('rk_'+c.kind),c.kind==='miss'?'no':(c.kind==='late_in'||c.kind==='early'?'wait':'bal')),c.min!=null?h('b',{textContent:s('rcMin',{m:c.min})}):''),
         h('span',{class:'xdt',textContent:dLbl(c.d)})),
       h('div',{class:'xn xkv'},kv('rcP',tm(c.pi)+' - '+tm(c.po)),kv('rcI',tm(c.ai)),kv('rcO',tm(c.ao))),
       c.n?h('div',{class:'xrs'},h('bdi',{dir:'auto',textContent:c.n})):'',
       c.acc!=null?h('div',{class:'xn',textContent:s('rcAcc')+': '+hmm(c.acc)}):'')));
+    if(old.length)box.append(more);
     return box;
   }
   function xtBox(c){
@@ -440,7 +455,11 @@
     if(!xs.length){box.append(h('div',{class:'sub',textContent:s('xNone')}));return box;}
     const f=xs.filter(x=>x.k!=='back'),part=(st,k)=>{const a=f.filter(x=>x.st===st);return a.length?' • '+s(k)+' '+a.length+' ('+hmm(a.reduce((n,x)=>n+(+x.m||0),0))+')':'';};
     box.append(h('div',{class:'sub',style:'margin:4px 0 8px',textContent:s('xCnt',{n:xs.length})+part('ok','stOk')+part('wait','stWait')+part('todo','stTodo')+part('no','stNo')}));
-    xs.slice().reverse().forEach(x=>box.append(xe&&xe.id===x.id?xtForm():xtCard(x)));
+    // what needs a step stays open; approved, rejected and given-back items are folded
+    const live=x=>x.st==='todo'||x.st==='wait'||!!(xe&&xe.id===x.id),done=xs.filter(x=>!live(x)),more=fold('xt',s('fDone',{n:done.length}),done.length);
+    if(done.length===xs.length)box.append(h('div',{class:'sub ok',textContent:'✓ '+s('fNone')}));
+    xs.slice().reverse().forEach(x=>(live(x)?box:more).append(xe&&xe.id===x.id?xtForm():xtCard(x)));
+    if(done.length)box.append(more);
     return box;
   }
   /* "My balance" under the list: the system's own figures when its photo was read */
@@ -1085,5 +1104,5 @@
     document.body.append(menu,fab);
   }
   window.WHSP={get:()=>SP,save:spSave,co:co,readCode:readCode,readObj:readObj,readShots:readShots,preview:preview,applyCode:applyCode,waiting:waiting,spReport:spReport,
-    kit:{s:s,hmm:hmm,toMin:toMin,chip:chip,t12:t12,tt:tt,dLbl:dLbl,monTxt:m=>monTxt(m),bandsOf:bandsOf,kindOf:kindOf,planOf:planOf,xtList:xtList,xid:xid,kName:kName,grace:grace,realDay:realDay,fpRows:fpRows,render:()=>renderSp(),jump:jump,month:m=>{spM=m;}}};
+    kit:{s:s,hmm:hmm,toMin:toMin,chip:chip,t12:t12,tt:tt,dLbl:dLbl,monTxt:m=>monTxt(m),bandsOf:bandsOf,kindOf:kindOf,planOf:planOf,xtList:xtList,xid:xid,kName:kName,grace:grace,realDay:realDay,fpRows:fpRows,render:()=>renderSp(),jump:jump,pick:c=>gPick(c),month:m=>{spM=m;}}};
 })();

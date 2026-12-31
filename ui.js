@@ -43,6 +43,16 @@
       b.dataset.g=g.id;return b;
     }));
   }
+  /* v35: a section with many pages shows a few sets (window.WHSets, tidy.js); the pages of the open set are the row under them */
+  const setsOf=g=>{const S=window.WHSets&&WHSets[g.id];if(!S)return null;const tb=tabsOf(g),r=S.map(x=>({id:x.id,k:x.k,ic:x.ic,p:x.p.filter(i=>tb.indexOf(i)>=0)})).filter(x=>x.p.length);
+    tb.forEach(i=>{if(!r.some(x=>x.p.indexOf(i)>=0))r.push({id:i,p:[i]});});return r;};
+  const lastP={};
+  function setRow(g,p){
+    let r=$('#sideS');const sd=$('#side');if(!r){r=h('nav',{id:'sideS',class:'side2 sideS'});sd.parentNode.insertBefore(r,sd.nextSibling);}
+    const S=setsOf(g),c=S&&S.find(x=>x.p.indexOf(p)>=0);if(c)lastP[c.id]=p;
+    if(!c||c.p.length<2){r.hidden=true;r.replaceChildren();return;}
+    r.hidden=false;r.replaceChildren(...c.p.map(id=>{const x=SECTIONS.find(q=>q.id===id);return h('button',{class:'chip2'+(id===p?' sel':''),type:'button',onclick:()=>go(id)},ico(id,16),h('span',{textContent:t(x.k)}));}));
+  }
   let kidSel={};window.WHKidSel=(p,k)=>{kidSel[p]=k;};
   function subTabs(){
     let r=$('#side2');const sh=$('#shell');if(!sh)return;
@@ -82,14 +92,16 @@
     SECTIONS.forEach(s=>s.cards.forEach(c=>{const e=$('#'+c);if(e)e.hidden=s.id!==sec;}));
     try{const ks=kidSel[sec],k=ks&&((window.WHNavKids&&WHNavKids[sec])||[]).find(x=>x[0]===ks);if(k&&k[3]){const S=SECTIONS.find(x=>x.id===sec);S.cards.forEach(c=>{const e=$('#'+c);if(e)e.hidden=c!==k[3];});}}catch(e){}
     const items=tabsOf(g).map(id=>SECTIONS.find(s=>s.id===id)).filter(Boolean),ps0=parentOf(sec);
-    document.documentElement.setAttribute('data-g',g.id);
+    document.documentElement.setAttribute('data-g',g.id);document.documentElement.setAttribute('data-s',sec);
     if(lastSec!==sec){Object.keys(kidSel).forEach(k=>{if(k!==sec)kidSel[k]='';});lastSec=sec;}
     $('#shell').classList.toggle('one',items.length<2);
     const bk=lang+'|'+GROUPS.map(x=>x.id+':'+x.items.join(',')).join(';');if(built!==bk){buildNav();built=bk;firstPlace=true;}
     all('#rnav .ri').forEach(b=>{const on=b.dataset.g?b.dataset.g===g.id:b.dataset.id===sec;b.classList.toggle('sel',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     all('#grp .gb').forEach(b=>b.classList.toggle('sel',b.dataset.g===g.id));
     applyOpen();
-    $('#side').replaceChildren(...items.map(s=>h('button',{class:'chip'+(s.id===ps0?' sel':''),type:'button',onclick:()=>go(s.id)},ico(s.id,17),h('span',{textContent:t(s.k)}))));
+    const sets=setsOf(g);setRow(g,ps0);
+    $('#side').replaceChildren(...sets?sets.map(x=>{const on=x.p.indexOf(ps0)>=0,one=x.p.length===1?SECTIONS.find(q=>q.id===x.p[0]):null;
+      return h('button',{class:'chip'+(on?' sel':''),type:'button',onclick:()=>{if(!on)go(lastP[x.id]&&x.p.indexOf(lastP[x.id])>=0?lastP[x.id]:x.p[0]);}},ico(x.ic||x.p[0],17),h('span',{textContent:x.k?t(x.k):t(one.k)}));}):items.map(s=>h('button',{class:'chip'+(s.id===ps0?' sel':''),type:'button',onclick:()=>go(s.id)},ico(s.id,17),h('span',{textContent:t(s.k)}))));
     const cur=SECTIONS.find(s=>s.id===sec);
     const pt=$('#pgT');if(pt&&cur&&pt.textContent!==t(cur.k))pt.textContent=t(cur.k);
     const ps=$('#pgS');

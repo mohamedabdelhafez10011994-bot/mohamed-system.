@@ -220,3 +220,14 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Rule: every photo he uploads must be kept. Photos are stored when picked, on a `ci-*` record with `dr:1` and amount 0 that waits for the number (survives closing, syncs). `dr` records are left out of sums, lists, statements and the Excel file.
 - Deleting an entry no longer deletes its photos (undo used to bring the entry back without them); only the ✕ on a waiting photo or in the old card does.
 - cloud.js flush: one file that fails to upload no longer blocks the files after it; it is tried again every 15 seconds.
+
+## v35 (2026-12-31) Calculation review fixes, fewer pages in sight, month close in steps
+- Money flow (`monSum`, features.js): overtime is paid apart from the payslip, so logging the salary keeps it as expected until it is received. A salary that lands up to 5 days before pay day belongs to that pay day (`payOf`). New income kinds `ot` and `com`; a commission logged by hand, or inside the payslip, is not expected again.
+- Overtime received: one entry `m-ot<yyyymm>` in money flow (`WHOtGot`), typed on the salary page (`WHRev.otBox`) or in the month close, compared with what is owed.
+- `e.pa` {month: amount}: what a paid month really cost (`keepPaid`, index.html). An edited amount applies from the current month on; a new pound rate changes nothing already paid.
+- Debt payments (`dp`) show in money flow, category `debt`.
+- Absent days take basic / 30 each off the expected salary (`p.abs`, `p.absN`). Rest days above the quota are only a warning with the amount: whether the company deducts them is not known.
+- co(): with a balance photo, core roster nights from the photo's day up to today are added (`since`), so Home, salary, forecast and the match page show one figure.
+- Due bars (#expBar, #mnBar) show on Home only (html[data-s]). Extra time page: finished items folded (`fold`).
+- tidy.js (loaded before boot.js): Accounts pages in four sets (`WHSets`, drawn by ui.js as #side + #sideS); Tasks moved beside Home.
+- review.js `wizBox`: closing the month in four steps (photos, notes, close, report), from the last day of the month.

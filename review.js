@@ -19,6 +19,7 @@
     exT:'المتوقع آخر الشهر',exA:'على حساب السيستم',exB:'على حساب البنود',exS:'لو ما اترجعلكش وقت ومفيش بنود جديدة',
     ckT:'حاجات محتاجة منك خطوة',ckNone:'مفيش حاجة معلقة ✓',
     kWait:'{n} بند مستني موافقة ({h})',kTodo:'{n} بند لسه ما اتقدمش على السيستم ({h})',kNo:'{n} بند مرفوض ({h})',kMiss:'أيام ناقصة في البصمة: {x}',kRost:'الجدول المحفوظ مختلف عن البصمة: {x}. ارفع My schedule للأسبوع ده تاني.',kChk:'رقم مش متطابق في صف البصمة: {x}. صوّره تاني أو عدّل اليوم من التقويم.',kUnc:'{n} يوم لسه مش متأكد: {x}',kPun:'بصمة ناقصة: {x}',kPlan:'{n} يوم محسوبين من الجدول من غير بصمة',
+    wzT:'قفلة شهر {m}',wzS:'أربع خطوات بالترتيب. الخطوة اللي عليك دلوقتي مفتوحة.',wz1:'ارفع آخر الصور',wz1n:'ناقص أو قديم: {x}. صوّر بعد ما آخر دوام يخلص عشان الرصيد يبقى نهائي.',wz1b:'📷 ارفع الصور',wzSk:'كمّل من غيرها',wz2:'راجع الملاحظات',wz2n:'فيه {n} ملاحظة محتاجة نظرة.',wz2b:'افتح الملاحظات',wzSk2:'راجعتها',wz3:'اقفل الشهر',wz3n:'الأوفر المستحق دلوقتي {h}.',wz4:'التقرير',wz4n:'تقرير الدوام والأوفر تايم للطباعة أو PDF.',wz4b:'📄 افتح التقرير',
     clT:'قفل الشهر',clS:'لما الشهر يخلص وترفع آخر صور، اقفله هنا. الأرقام بتتحفظ زي ما هي، وبعدها تكتب المبلغ اللي استلمته وأقارنه.',clWait:'يتقفل من آخر يوم في الشهر ({d}).',clBad:'لسه فيه {n} حاجة محتاجة مراجعة فوق. تقدر تقفل برضه.',clB:'اقفل شهر {m}',clD:'اتقفل يوم {d}',clH:'الأوفر المستحق',clA:'المبلغ',clW:'ساعات العمل',clR:'المبلغ اللي استلمته',clOk:'استلمت المستحق بالكامل ✓',clLess:'ناقصلك {v}',clMore:'استلمت زيادة {v}',clOpen:'افتح الشهر تاني',clCh:'الأرقام اتغيرت بعد القفل: دلوقتي {h}. افتح الشهر واقفله تاني لو عايز تحدّثها.',clDet:'ليلي {a} + الرصيد {b}',
     fpT:'البصمة (Shift by shift)',fpS:'صفوفك إنت بس من جدول البصمة، زي ما هي في السيستم.',fpNo:'لسه مفيش بصمة محفوظة للشهر ده. ارفع صور Attendance ← Shift by shift.',fpOff:'خارج الجدول',fpTot:'{n} دوام • {h} ساعة',
     ok:'في المعاد',late:'متأخر',early:'خرج بدري',lateearly:'متأخر وخرج بدري',noin:'من غير بصمة دخول',noout:'من غير بصمة خروج',on:'لسه في الدوام',wait:'لسه ما بدأش',out:'استدعاء برا',abs:'غياب',
@@ -36,6 +37,7 @@
     exT:'Expected at month end',exA:'By the system figures',exB:'By the items',exS:'if no time is given back and no new items come',
     ckT:'Needs a step from you',ckNone:'Nothing pending ✓',
     kWait:'{n} item(s) awaiting approval ({h})',kTodo:'{n} item(s) not filed in the system yet ({h})',kNo:'{n} item(s) rejected ({h})',kMiss:'Days missing from the fingerprint: {x}',kRost:'The saved schedule differs from the fingerprint: {x}. Upload My schedule for that week again.',kChk:'A fingerprint row does not add up: {x}. Take it again or edit the day in the calendar.',kUnc:'{n} day(s) not confirmed yet: {x}',kPun:'Missing punch: {x}',kPlan:'{n} day(s) counted from the roster, with no fingerprint',
+    wzT:'Closing {m}',wzS:'Four steps in order. The one you are on is open.',wz1:'Upload the last photos',wz1n:'Missing or old: {x}. Take them after the last shift ends so the balance is final.',wz1b:'📷 Upload photos',wzSk:'Continue without them',wz2:'Check the notes',wz2n:'{n} note(s) need a look.',wz2b:'Open the notes',wzSk2:'Checked',wz3:'Close the month',wz3n:'Overtime owed now: {h}.',wz4:'Report',wz4n:'Shifts and overtime report, to print or save as PDF.',wz4b:'📄 Open the report',
     clT:'Close the month',clS:'When the month is over and the last photos are in, close it here. The figures are kept as they are; then enter the amount you received and I compare it.',clWait:'Can be closed from the last day of the month ({d}).',clBad:'{n} thing(s) above still need a look. You can close anyway.',clB:'Close {m}',clD:'Closed on {d}',clH:'Overtime owed',clA:'Amount',clW:'Hours worked',clR:'Amount received',clOk:'Paid in full ✓',clLess:'{v} short',clMore:'{v} over',clOpen:'Reopen the month',clCh:'The figures changed after closing: now {h}. Reopen and close again to update them.',clDet:'deep night {a} + balance {b}',
     fpT:'Fingerprint (Shift by shift)',fpS:'Only your own rows of the fingerprint table, as the system shows them.',fpNo:'No fingerprint saved for this month yet. Upload Attendance > Shift by shift.',fpOff:'Outside the roster',fpTot:'{n} shifts • {h} hours',
     ok:'On time',late:'Late',early:'Left early',lateearly:'Late and left early',noin:'No punch-in',noout:'No punch-out',on:'On shift',wait:'Not started',out:'Called out',abs:'Absent',
@@ -136,26 +138,48 @@
     if(mk>=today().slice(0,7)||f.at<lastD(mk))box.append(h('div',{class:'spt deep',style:'margin-top:10px'},h('small',{textContent:s('exT')}),h('b',{textContent:hmm(f.expA)}),h('span',{class:'sub',textContent:s('exA')+rate(f.expA)}),f.expB!==f.expA?h('span',{class:'sub',textContent:s('exB')+' '+hmm(f.expB)+rate(f.expB)}):'',h('span',{class:'sub',textContent:s('exS')})));
     return box;
   }
+  const shut=async mk=>{const S=SP(),c=WHSP.co(mk);S.cl[mk]={at:today(),paid:c.paidMin,deep:c.deepPay,left:Math.max(0,c.leftPay)+c.ot,worked:c.worked,rate:+P.otRate||0};try{WHok();}catch(e){}await sv();};
+  // what was received lives in money flow (WHOtGot), so the month close, the salary page and the cash flow show one figure
+  const recOf=mk=>{const g=window.WHOtGot&&WHOtGot.get(mk),x=SP().cl[mk];return g!=null?g:(x&&x.rec!=null?x.rec:null);};
+  const recSet=async(mk,v)=>{const x=SP().cl[mk],n=v===''?null:Math.max(0,+v||0);if(x){if(n==null)delete x.rec;else x.rec=n;await WHSP.save();}if(window.WHOtGot)await WHOtGot.set(mk,n);K.render();try{renderAll();}catch(e){}};
+  const diffEl=(rec,due)=>{const df=+(rec-due).toFixed(3),z=Math.abs(df)<0.0015;return h('div',{class:z||df>0?'ok':'warn',textContent:z?s('clOk'):s(df<0?'clLess':'clMore',{v:money(Math.abs(df))})});};
+  function recIn(mk,due){const r=recOf(mk),own=window.WHOtGot&&WHOtGot.own(mk),lock=r!=null&&!own&&WHOtGot&&WHOtGot.get(mk)!=null;
+    return [h('div',{class:'fld',style:'margin-top:8px;max-width:260px'},h('label',{textContent:s('clR')}),priv&&r!=null?h('b',{textContent:money(r)}):h('input',{type:'number',step:'0.001',min:0,inputmode:'decimal',disabled:lock,value:r==null?'':r,onchange:e=>recSet(mk,e.target.value)})),r==null?'':diffEl(r,due)];}
+  const wzS={};
+  function wizBox(mk){
+    if(today()<lastD(mk))return '';const S=SP(),x=S.cl[mk],w=wzS[mk]||(wzS[mk]={}),old=fresh(mk).filter(q=>q[2]||(q[0]==='upB'&&q[1]<lastD(mk))),n=steps(mk).length+unclaimed(mk).length;
+    const done=[!!x||!old.length||!!w.a,!!x||!n||!!w.b,!!x,false],cur=done.indexOf(false),b=(k,fn,p)=>h('button',{type:'button',class:p?'pri':'',textContent:s(k),onclick:fn});
+    const body=[()=>[h('div',{class:'sub',textContent:s('wz1n',{x:old.map(q=>s(q[0])).join(sep())})}),h('div',{class:'row',style:'margin-top:8px'},b('wz1b',()=>K.pick('o'),1),b('wzSk',()=>{w.a=1;K.render();}))],
+      ()=>[h('div',{class:'sub',textContent:s('wz2n',{n:n})}),h('div',{class:'row',style:'margin-top:8px'},b('wz2b',()=>{const e=document.getElementById(unclaimed(mk).length?'rvUn':'rvSt');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},1),b('wzSk2',()=>{w.b=1;K.render();}))],
+      ()=>[h('div',{class:'sub',textContent:s('wz3n',{h:hmm(WHSP.co(mk).paidMin)})}),h('div',{class:'row',style:'margin-top:8px'},h('button',{type:'button',class:'pri',textContent:s('clB',{m:K.monTxt(mk)}),onclick:ev=>cf2(ev.currentTarget,()=>shut(mk))}))],
+      ()=>[h('div',{class:'sub',textContent:s('wz4n')}),h('div',{class:'row',style:'margin-top:8px'},b('wz4b',()=>WHOpenRep('sp',mk),1))]];
+    return h('div',{class:'wz',id:'rvWz'},h('h3',{class:'dx-h',style:'margin:0',textContent:'🔒 '+s('wzT',{m:K.monTxt(mk)})}),h('div',{class:'sub',style:'margin:4px 0 8px',textContent:s('wzS')}),
+      ['wz1','wz2','wz3','wz4'].map((k,i)=>h('div',{class:'wzR '+(done[i]?'ok':(i===cur?'now':'next'))},h('i',{textContent:done[i]?'✓':String(i+1)}),h('div',{},h('b',{textContent:s(k)}),i===cur?body[i]():''))));
+  }
+  // salary page: overtime owed for a finished month against what was received
+  function otBox(mk){
+    if(!hasPay()||mk>today().slice(0,7)||(mk===today().slice(0,7)&&today()<lastD(mk)))return null;
+    const x=SP().cl[mk],due=x?x.paid/60*(x.rate||0):monthPay(mk).otPay,r=recOf(mk);if(!(due>0)&&r==null)return null;
+    return h('div',{class:'otGot',id:'otGot'},h('div',{class:'sum'},h('b',{textContent:'⏱ '+s('clH')}),h('b',{class:'ot',textContent:money(due)})),recIn(mk,due));
+  }
   function closeBox(mk){
     const S=SP(),box=h('div',{class:'xsec',id:'rvCl'},h('h3',{class:'dx-h',textContent:'🔒 '+s('clT')})),c=WHSP.co(mk),x=S.cl[mk],mt=K.monTxt(mk);
     if(!x){
       box.append(h('div',{class:'sub',textContent:s('clS')}));
       if(today()<lastD(mk)){box.append(h('div',{class:'sub',style:'margin-top:6px',textContent:s('clWait',{d:dLbl(lastD(mk))})}));return box;}
       const n=steps(mk).length+unclaimed(mk).length+fresh(mk).filter(q=>q[2]).length;if(n)box.append(h('div',{class:'warn',textContent:s('clBad',{n:n})}));
-      box.append(h('button',{class:'pri',style:'margin-top:8px',textContent:s('clB',{m:mt}),onclick:ev=>cf2(ev.currentTarget,async()=>{S.cl[mk]={at:today(),paid:c.paidMin,deep:c.deepPay,left:Math.max(0,c.leftPay)+c.ot,worked:c.worked,rate:+P.otRate||0};try{WHok();}catch(e){}await sv();})}));
+      box.append(h('button',{class:'pri',style:'margin-top:8px',textContent:s('clB',{m:mt}),onclick:ev=>cf2(ev.currentTarget,()=>shut(mk))}));
       return box;}
     const amt=x.paid/60*(x.rate||0),it=(l,v,u)=>h('div',{class:'spt'},h('small',{textContent:l}),h('b',{textContent:v}),u?h('span',{class:'sub',textContent:u}):'');
     box.append(h('div',{class:'sub ok',textContent:'✓ '+s('clD',{d:dLbl(x.at)})}),h('div',{class:'spg',style:'margin-top:8px'},it(s('clH'),hmm(x.paid),s('clDet',{a:hmm(x.deep),b:hmm(x.left)})),x.rate?it(s('clA'),money(amt)):'',it(s('clW'),hmm(x.worked))));
     if(c.paidMin!==x.paid)box.append(h('div',{class:'warn',textContent:s('clCh',{h:hmm(c.paidMin)})}));
-    if(x.rate){const df=x.rec==null?null:+(x.rec-amt).toFixed(3);
-      box.append(h('div',{class:'fld',style:'margin-top:8px;max-width:260px'},h('label',{textContent:s('clR')}),h('input',{type:'number',step:'0.001',min:0,inputmode:'decimal',value:x.rec==null?'':x.rec,onchange:async e=>{const v=e.target.value;if(v==='')delete x.rec;else x.rec=Math.max(0,+v||0);await sv();}})),
-        df==null?'':h('div',{class:Math.abs(df)<0.0015||df>0?'ok':'warn',textContent:Math.abs(df)<0.0015?s('clOk'):s(df<0?'clLess':'clMore',{v:money(Math.abs(df))})}));}
+    if(x.rate)box.append(...recIn(mk,amt));
     box.append(h('button',{style:'margin-top:8px',textContent:s('clOpen'),onclick:ev=>cf2(ev.currentTarget,async()=>{delete S.cl[mk];await sv();})}));
     return box;
   }
   function box(mk){
     const st=steps(mk),fr=fresh(mk);
-    return h('div',{id:'rvBox'},h('h3',{class:'dx-h',style:'margin-top:14px',textContent:'✅ '+s('rvT',{m:K.monTxt(mk)})}),h('div',{class:'sub',textContent:s('rvS')}),
+    return h('div',{id:'rvBox'},h('h3',{class:'dx-h',style:'margin-top:14px',textContent:'✅ '+s('rvT',{m:K.monTxt(mk)})}),h('div',{class:'sub',textContent:s('rvS')}),wizBox(mk),
       h('div',{class:'rvup'},fr.map(([k,d,old])=>h('div',{class:'rvu'+(old?' old':'')},h('small',{textContent:s(k)}),h('b',{textContent:d?s('upTo',{d:dd(d)}):s('upNo')}),h('span',{class:'sub',textContent:old?'⚠ '+s('upOld'):'✓'})))),
       unBox(mk),
       h('div',{class:'xsec',id:'rvSt'},h('h3',{class:'dx-h',textContent:'📌 '+s('ckT')}),st.length?st.map(x=>h('div',{class:'rvr'},h('span',{textContent:(x.sv==='no'?'⚠ ':'• ')+x.t}))):h('div',{class:'sub ok',textContent:s('ckNone')})),
@@ -190,6 +214,6 @@
     if(x)o.unshift(s('lnCl',{d:dd(x.at),h:hmm(x.paid)}));return o;
   }
   const safe=(f,d)=>function(){try{return f.apply(this,arguments);}catch(e){console.error(e);return d();}};
-  window.WHRev={box:safe(box,()=>h('div',{})),table:safe(table,()=>h('div',{})),alerts:safe(alerts,()=>null),lines:safe(lines,()=>[]),unclaimed:unclaimed,figures:figures,steps:steps,fresh:fresh};
+  window.WHRev={otBox:safe(otBox,()=>null),box:safe(box,()=>h('div',{})),table:safe(table,()=>h('div',{})),alerts:safe(alerts,()=>null),lines:safe(lines,()=>[]),unclaimed:unclaimed,figures:figures,steps:steps,fresh:fresh};
   try{K.render();}catch(e){}
 })();

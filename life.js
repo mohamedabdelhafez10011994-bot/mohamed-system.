@@ -154,8 +154,8 @@
   /* ---------- categories: money-flow kinds + fixed-expense kinds + family ---------- */
   try{if(MCATS.out.indexOf('fam')<0)MCATS.out.splice(MCATS.out.length-1,0,'fam');}catch(e){}
   try{T.ar.mc_fam=L.ar.mc_fam;T.en.mc_fam=L.en.mc_fam;T.ar.lAnn=T.ar.lOff='إجازة أسبوعية';T.en.lAnn=T.en.lOff='Weekly leave';T.ar.lSick='إجازة مرضية';T.en.lSick='Sick leave';}catch(e){}
-  const BUDC=()=>{const a=[];MCATS.out.concat(BCATS).forEach(c=>{if(a.indexOf(c)<0)a.push(c);});const i=a.indexOf('other');if(i>=0){a.splice(i,1);a.push('other');}return a;};
-  const COLS=['#2f80ed','#f2994a','#27ae60','#eb5757','#9b51e0','#00a3bf','#e2b93b','#e056a0','#5fbf8a','#8c8c8c','#56a8f2','#bb6bd9'];
+  const BUDC=()=>{const a=[];MCATS.out.concat(BCATS).forEach(c=>{if(a.indexOf(c)<0)a.push(c);});const i=a.indexOf('other');if(i>=0){a.splice(i,1);a.push('debt','other');}return a;};
+  const COLS=['#2f80ed','#f2994a','#27ae60','#eb5757','#9b51e0','#00a3bf','#e2b93b','#e056a0','#5fbf8a','#56a8f2','#bb6bd9','#8c8c8c'];
   const catCol=c=>COLS[BUDC().indexOf(c)%COLS.length]||'#8c8c8c';
   function spendBy(mk){const S=monSum(mk),o={};S.ouM.forEach(x=>{const k=BUDC().indexOf(x.cat)>=0?x.cat:'other';o[k]=(o[k]||0)+x.amt;});return {o:o,tot:S.tout};}
   const limOf=c=>+((P.budC||{})[c])||0;
@@ -568,7 +568,9 @@
     const fixedPaid=S.ouM.filter(x=>!x.man||x.cat==='fam').reduce((a,x)=>a+x.amt,0),varSp=Math.max(0,spent-fixedPaid),daily=varSp/elapsed;
     const spendExp=spent+fixLeft+daily*left;
     const otherIn=S.inM.filter(x=>x.cat!=='salary').reduce((a,x)=>a+x.amt,0),salIn=S.inM.filter(x=>x.cat==='salary').reduce((a,x)=>a+x.amt,0);
-    const inExp=(salIn>0?salIn:salExp)+otherIn;
+    // salary already received: count the money of this month (what came in and what is still expected in it)
+    const comIn=S.inM.filter(x=>x.cat==='com'||(x.cat==='bonus'&&/عمول|commission/i.test(x.note||''))).reduce((a,x)=>a+x.amt,0);
+    const inExp=salIn>0?S.tin:salExp+otherIn-Math.min(comIn,Math.max(0,pay.com||0));
     return {mk:mk,otNow:otNow,otExp:otExp,deepF:deepF,rostF:rostF,assumed:assumed,salNow:hasPay()?pay.total:0,salExp:salExp,spent:spent,fixLeft:fixLeft,daily:daily,spendExp:spendExp,inExp:inExp,net:inExp-spendExp};
   }
   function mStats(mk){
