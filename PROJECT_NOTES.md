@@ -231,3 +231,4 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - Due bars (#expBar, #mnBar) show on Home only (html[data-s]). Extra time page: finished items folded (`fold`).
 - tidy.js (loaded before boot.js): Accounts pages in four sets (`WHSets`, drawn by ui.js as #side + #sideS); Tasks moved beside Home.
 - review.js `wizBox`: closing the month in four steps (photos, notes, close, report), from the last day of the month.
+- offStats: a day marked sick / annual / absent is not a rest day, even when the roster shows it off (20 Dec 2026 is sick leave: rest days 5 of 5).

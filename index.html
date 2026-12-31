@@ -1051,7 +1051,8 @@ const hasPay=()=>P.salary>0||P.otRate>0;
 const isMarked=d=>!!(leaves[d]&&leaves[d].type==='off');
 function isOff(d){return isMarked(d)||(leaves[d]&&leaves[d].type==='holiday')||new Date(d+'T12:00:00').getDay()===P.offDay;}
 function monthDates(mk){return Array.from({length:new Date(+mk.slice(0,4),+mk.slice(5),0).getDate()},(_,k)=>mk+'-'+pad(k+1));}
-function offStats(mk){const td=today();let taken=0,worked=0;monthDates(mk).forEach(d=>{if(d>td||!isOff(d))return;if(days[d]&&days[d].length)worked++;else taken++;});return {taken:taken,worked:worked};}
+// a day marked sick, annual, absent or other leave is that leave, not one of the monthly rest days, even when the roster shows it off
+function offStats(mk){const td=today();let taken=0,worked=0;monthDates(mk).forEach(d=>{const lv=(leaves[d]||{}).type;if(d>td||!isOff(d)||(lv&&['off','annual','holiday'].indexOf(lv)<0))return;if(days[d]&&days[d].length)worked++;else taken++;});return {taken:taken,worked:worked};}
 async function toggleOff(){
   const d=today();
   if(isMarked(d))return delLeave(d);
