@@ -237,3 +237,6 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 - `#side` no longer scrolls sideways: equal columns with the icon above the name in one row from 900px, rows of up to 4 below that. Settings tabs wrap on a phone.
 - Adhkar counter: `.zkTap>span{position:relative}` also matched the touch ripple (`.rpl`, a span added by ui.js) and put it in the flow, so the button grew to about 1700px. The rule now names `.zkL`, and `.rpl` is always absolute.
 - Cache `wh-v51`.
+
+## v37 (2027-01-01) Custody appears once
+- The third switch inside Money flow (`mvSeg`) only opened the custody tab, so it is removed. The custody page, its data and the "+" item are unchanged. Cache `wh-v52`.
