@@ -1575,9 +1575,9 @@
     PS.m[mk]=o;const c=psCalc(o);await psSave();try{await savePay(mk,{rec:c.net});}catch(e){}
     psMsg=s('psSaved',{v:money(c.net)});
     if(!psFlowOn)return;
-    // saved without being asked: a salary typed by hand around the pay day is not logged a second time
+    // a salary typed by hand (or through the assistant) around the pay day is not logged a second time when the payslip comes
     const pay=payDate(mk);
-    if(auto&&Object.keys(mny).some(i=>{const x=mny[i];return x.k==='in'&&x.cat==='salary'&&(x.note||'').indexOf('🧾')!==0&&x.date>=addD(pay,-5)&&x.date<=addD(pay,10);})){psMsg+='\n'+s('psFlowDup');return;}
+    if(Object.keys(mny).some(i=>{const x=mny[i];return x.k==='in'&&x.cat==='salary'&&(x.note||'').indexOf('🧾')!==0&&x.date>=addD(pay,-5)&&x.date<=addD(pay,10);})){psMsg+='\n'+s('psFlowDup');return;}
     try{const r=await psFlowSave(mk,o);psMsg+='\n'+s('psFlowOk',{g:money(r.g),d:money(r.d)});}catch(e){}
   }
   const payDate=mk=>nextM(mk)+'-'+pad(+P.payDay||1);

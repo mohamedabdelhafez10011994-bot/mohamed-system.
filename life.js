@@ -812,5 +812,5 @@
   tick();setInterval(tick,15000);window.WHTicks=(window.WHTicks||[]).concat(tick);
   setTimeout(nfTick,4000);setInterval(nfTick,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(nfTick,800);});
-  window.WHLife={get:()=>LF,famAdd:famAdd,famNew:famNew,forecast:forecast,wk:wkData,yr:yrData,lv:lvCount,ics:icsAll,parse:rcParse,notify:notify,budWarn:budWarn,wb:wbOf,wbMsg:()=>{const W=wbOf();return !W.st?null:{c:W.st,x:W.st==='bad'?s('hWbO',{a:money(-W.left)}):s('hWb',{p:W.p,a:money(W.left)})};}};
+  window.WHLife={get:()=>LF,famAdd:famAdd,famDel:famDel,famNew:famNew,forecast:forecast,wk:wkData,yr:yrData,lv:lvCount,ics:icsAll,parse:rcParse,notify:notify,budWarn:budWarn,wb:wbOf,wbMsg:()=>{const W=wbOf();return !W.st?null:{c:W.st,x:W.st==='bad'?s('hWbO',{a:money(-W.left)}):s('hWb',{p:W.p,a:money(W.left)})};}};
 })();

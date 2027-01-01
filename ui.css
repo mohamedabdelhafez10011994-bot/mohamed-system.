@@ -755,3 +755,31 @@ details.plG>summary .plN{flex:none}details.plG>summary .plOt{min-width:0}details
 .cuR{border-bottom:1px solid var(--bd);padding:12px 0}.cuK{font-weight:700}.cuK.g{color:var(--pri)}.cuK.b{color:var(--ok)}.cuK.p{color:var(--bad)}.cuAc{margin-top:8px}.cuAc button{padding:8px 12px;font-size:13px}
 .cuTw{position:relative}.cuX{position:absolute;top:0;inset-inline-end:0;width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:0 10px 0 10px;background:rgba(0,0,0,.65);color:#fff}
 #cuH:empty{display:none}.cuE{padding:3px 10px;font-size:12px;min-height:0}
+/* v38 the assistant */
+html[data-s=chat] #qFab{display:none!important}
+#chCard{display:flex;flex-direction:column;min-height:calc(100vh - 190px);padding-bottom:0}
+#chCard[hidden]{display:none}
+#chLog{flex:1;display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
+.chMs{align-self:flex-start;max-width:min(560px,92%);padding:10px 14px;border-radius:16px;border:1px solid var(--bd);background:color-mix(in srgb,var(--tx) 5%,transparent);overflow-wrap:anywhere}
+.chMs.me{align-self:flex-end;background:color-mix(in srgb,var(--acc) 20%,transparent);border-color:transparent;font-weight:600}
+.chCd{align-self:stretch;max-width:600px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--acc);display:grid;gap:8px}
+.chCd.done{border:1px solid var(--bd)}
+.chT{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}.chT .sub,.chT .ok,.chT .mut{font-weight:600;font-size:13px}
+.chB{display:block;font-size:20px;margin:2px 0}.chW{font-weight:600}
+.chQ{font-weight:700;color:var(--acc)}.wrnT{color:var(--ot);font-weight:600;font-size:14px}
+.chBt{display:flex;flex-wrap:wrap;gap:8px}.chBt:empty{display:none}.chMs .chBt{margin-top:8px}
+.chBt button,.chEx button,.chC button{min-height:42px}
+.chEx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chEx button{font-size:13.5px;text-align:start}
+.chC>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chC button{border-radius:999px;padding:6px 12px;font-size:13.5px}.chC button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
+.chFs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.chF{display:grid;gap:4px;font-size:13px;min-width:0}.chF input,.chF select{width:100%;min-width:0;font-size:16px}
+.chAm{display:flex;gap:6px;align-items:center}.chAm input{flex:1}.chK{display:flex;gap:8px;align-items:center;font-size:14px}.chK input{width:20px;height:20px}
+#chBox{position:sticky;bottom:0;z-index:5;margin:0 -18px;padding:10px 18px 12px;background:var(--bg);border-top:1px solid var(--bd);display:grid;gap:8px;border-radius:0 0 16px 16px}
+.chQ2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chQ2::-webkit-scrollbar{display:none}.chQ2 button{flex:none;border-radius:999px;padding:7px 13px;font-size:13.5px;white-space:nowrap}
+.chR{display:flex;gap:8px;align-items:stretch}.chR textarea{flex:1;min-width:0;min-height:46px;height:46px;max-height:120px;resize:none;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;field-sizing:content}
+.chR button{min-width:46px;border-radius:14px}#chMic.on{background:var(--bad);color:#fff}
+.chLk{justify-self:start;border:0;background:none;color:var(--mut);font-size:12.5px;padding:4px 0;text-align:start}
+@media (max-width:899px){#chCard{min-height:calc(100vh - 168px)}#chBox{margin:0 -14px;padding:10px 14px;bottom:calc(70px + env(safe-area-inset-bottom))}html[data-s=chat] main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media (max-width:420px){#grp .gb{font-size:10.5px;padding:7px 0}}
+html[data-s=chat] #xToast{top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important} /* not over the writing box */
+.chMs .sum{gap:16px}
+@media (min-width:900px){html[data-s=chat] main{padding-bottom:36px}}

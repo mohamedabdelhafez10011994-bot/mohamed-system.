@@ -240,3 +240,14 @@ Restore old data via Settings > Data > Import; keep the Android keystore safe (b
 
 ## v37 (2027-01-01) Custody appears once
 - The third switch inside Money flow (`mvSeg`) only opened the custody tab, so it is removed. The custody page, its data and the "+" item are unchanged. Cache `wh-v52`.
+
+## v38 (2027-01-01) The assistant (chatparse.js, chat.js)
+- MOHAMED: too many lists, he wants one place to type or say "spent 5 on food", "received the salary", "paid X". No cost, no outside service. Photos stay on their own pages (his words). Name chosen by him: المساعد (`NAME` in chat.js).
+- New group `chat` after Home (side menu and phone bar). Nothing was removed.
+- chatparse.js: pure (`ChatParse.parse(text, ctx)`, works in node), key words and figures only: Arabic number words, pounds / rials / baisa, dates, several entries in one sentence, questions. Unsure = `pick` (asks) or `none` (saves nothing).
+- chat.js: every entry is a card first, saved only on "سجّل", with "تراجع" after. Writes through the same functions as the pages (saveM, saveE, WHLife.famAdd, WHOtGot, saveCx, saveTask), so totals and sync need nothing new. Warns when a similar entry, or a salary within 12 days, is already there. Questions read monSum / expItems / co / wbOf.
+- An obligation paid with another amount keeps its own amount; only that month gets `pa`.
+- Words he files under a category by hand are remembered in `P.chW`. The conversation is per device (localStorage `whchat:<email>`, last 80); older amounts are covered while amounts are hidden.
+- Voice: browser SpeechRecognition (ar-EG), off until he agrees on that device (`whvoice`), because Chrome sends the audio to Google. No on-device Arabic pack in Chrome as of Jan 2027.
+- Payslip: a salary typed by hand around the pay day is no longer logged again when the payslip is saved after a review either (before: only when it saved itself).
+- Attendance, overtime, leave and commissions are not logged from the chat; it opens their pages. Cache `wh-v53`.
